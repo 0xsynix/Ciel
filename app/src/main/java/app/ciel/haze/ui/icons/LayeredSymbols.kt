@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.composables.sfsymbols.SfEffectScope
 import com.composables.sfsymbols.SfSymbol
@@ -58,10 +58,12 @@ internal object LayeredSymbols {
         SymbolMotion.layered = layered@{ icon, description, modifier, tint, bounces ->
             val symbol = remember(icon) { runCatching { symbolFor(icon) }.getOrNull() } ?: return@layered false
             val color = tint.takeOrElse { LocalContentColor.current }
-            BoxWithConstraints(modifier.size(24.dp)) {
+            // The icon's own size, as the drawn icon takes it, with the symbol drawn
+            // smaller inside so a bounce has room to grow without being cut off.
+            BoxWithConstraints(modifier.size(icon.defaultWidth, icon.defaultHeight), contentAlignment = Alignment.Center) {
                 SfSymbolIcon(
                     symbol = symbol,
-                    size = min(maxWidth, maxHeight),
+                    size = min(maxWidth, maxHeight) * BOUNCE_ROOM,
                     weight = SfWeight.Semibold,
                     tint = color,
                     effect = bounce,
@@ -73,5 +75,7 @@ internal object LayeredSymbols {
         }
     }
 
+    /** The symbol's share of its box; the rest is headroom for the bounce. */
+    private const val BOUNCE_ROOM = 0.8f
     private const val LIBRARY_PREFIX = "Monochrome.SF"
 }

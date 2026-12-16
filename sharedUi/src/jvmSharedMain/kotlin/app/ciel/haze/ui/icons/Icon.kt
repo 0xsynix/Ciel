@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.MotionDurationScale
 import kotlin.math.PI
@@ -36,7 +37,7 @@ import androidx.compose.material3.Icon as MaterialIcon
 
 /**
  * Where SF Symbols are installed (Android and TV), an icon bounces layer by
- * layer, as Apple's `.bounce.byLayer` does, when it appears, is tapped, its
+ * layer, as Apple's `.bounce.byLayer` does, each time it comes on screen, is tapped, its
  * symbol changes or its bounceKey does. Desktop keeps Material icons and draws
  * them still.
  */
@@ -71,8 +72,16 @@ fun Icon(
     val systemScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor
     val reduceMotion by rememberUpdatedState(systemScale == 0f)
     val bounces = remember { mutableIntStateOf(0) }
-    LaunchedEffect(imageVector, bounceKey) { if (!reduceMotion) bounces.intValue++ }
-    val tapping = modifier.pointerInput(Unit) {
+    // Coming on screen is handled below; this is a change of symbol or bounceKey while shown.
+    val first = remember { booleanArrayOf(true) }
+    LaunchedEffect(imageVector, bounceKey) {
+        if (first[0]) first[0] = false else if (!reduceMotion) bounces.intValue++
+    }
+    // Every time it comes into view, scrolling included: lists build rows before
+    // they are on screen, so a bounce on first composition would play unseen.
+    val tapping = modifier.onVisibilityChanged(minFractionVisible = 0.5f) { visible ->
+        if (visible && !reduceMotion) bounces.intValue++
+    }.pointerInput(Unit) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (waitForUpOrCancellation(PointerEventPass.Initial) != null && !reduceMotion) bounces.intValue++
