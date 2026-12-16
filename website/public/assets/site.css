@@ -62,18 +62,36 @@
 }
 
 /* FAQ: question cards, two per row on wide screens. */
-.faq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.faq .panel{min-height:0}
-.faq h3{font:700 17px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 10px;color:#f6f6f7}
-.faq p{margin:0;max-width:none}
-@media(max-width:680px){.faq{grid-template-columns:1fr}.faq .panel{padding:24px}}
+/* FAQ: Apple-style numbered accordion in the site's glass, on native <details> so it works without JS and the answers stay in the HTML. */
+.faq-wrap{max-width:920px}
+#faq .faq-title{text-align:center;margin:0 0 34px}
+.faq{counter-reset:faq;padding:6px clamp(18px,4vw,40px);border:1px solid rgba(255,255,255,.16);border-radius:28px;background-color:rgba(255,255,255,.08);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%,transparent);backdrop-filter:blur(18px) saturate(170%) brightness(1.12);-webkit-backdrop-filter:blur(18px) saturate(170%) brightness(1.12);box-shadow:inset 0 .5px 0 rgba(255,255,255,.45),inset 0 -.5px 0 rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.22)}
+.faq details{counter-increment:faq}
+.faq details+details{border-top:1px solid rgba(255,255,255,.1)}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:34px 1fr 22px;align-items:center;gap:20px;padding:26px 0;color:#d2d2d7;transition:color .2s ease}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover,.faq details[open] summary{color:#f5f5f7}
+.faq summary:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:4px;border-radius:12px}
+.faq summary:before{content:counter(faq);display:grid;place-items:center;width:30px;height:30px;border:2.5px solid currentColor;border-radius:50%;font:800 14px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+.faq summary:after{content:"";width:20px;height:20px;color:#86868b;background:linear-gradient(currentColor,currentColor) center/100% 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 100% no-repeat;border-radius:2px;transition:transform .35s cubic-bezier(.4,0,.2,1),color .2s ease}
+.faq summary:hover:after{color:#d2d2d7}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq h3{margin:0;font:700 clamp(26px,4vw,40px)/1.1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.035em;color:inherit}
+.faq-body{padding:0 42px 30px 54px;animation:faq-in .35s ease}
+.faq h4{margin:0 0 4px;font:600 17px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.01em;color:#f5f5f7}
+.faq-body p{margin:0;max-width:none;color:#c7c7cc;font-size:16px;line-height:1.6}
+.faq-body p+h4{margin-top:22px}
+@keyframes faq-in{from{opacity:0;transform:translateY(-6px)}}
+@media(max-width:680px){.faq{border-radius:22px}.faq summary{grid-template-columns:26px 1fr 18px;gap:14px;padding:20px 0}.faq summary:before{width:24px;height:24px;border-width:2px;font-size:12px}.faq summary:after{width:16px;height:16px}.faq-body{padding:0 0 24px 40px}.faq-body p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.faq-body{animation:none}.faq summary:after{transition:none}}
 .hero-art img,.brand-panel img{height:auto}
 
 /* Compact topbar (~20% smaller): 72px -> 58px tall, smaller mark and controls, narrower scrolled pill. */
 html{scroll-padding-top:74px}
 .nav{height:58px;gap:26px}
-.brand{gap:8px}.brand img{width:22px;height:22px}
-.brand-word{font-size:15px}
+/* Brand 20% bigger than the compact 22px/15px. */
+.brand{gap:10px}.brand img{width:26px;height:26px}
+.brand-word{font-size:18px}
 .gh-glass{width:34px;height:34px}.gh-glass svg{width:17px;height:17px}
 .nav-toggle{width:34px;height:34px;font-size:15px}
 .site-header.is-forward:before{inset:6px max(12px,calc(50% - 480px))}
@@ -90,7 +108,7 @@ html{scroll-padding-top:74px}
 @keyframes page-out{to{opacity:0;transform:translateY(-10px)}}
 @keyframes page-in{from{opacity:0;transform:translateY(14px)}}
 
-/* Loading: animated waves on the first page of a visit. site.js removes .is-loading once the page, fonts and video are ready (max 4.5s); the 5s animation is the no-JS escape. */
+/* Loading: animated waves whenever the site is opened or reloaded (not on clicks between pages). site.js removes .is-loading once the page, fonts and video are ready (max 4.5s); the 5s animation is the no-JS escape. */
 html:after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0;visibility:hidden;background:#02040a url(/assets/ciel-loader.svg) center/72px no-repeat;transition:opacity .45s ease,visibility 0s linear .45s}
 html.is-loading:after{opacity:1;visibility:visible;pointer-events:auto;transition:none;animation:loader-escape .45s ease 5s forwards}
 @keyframes loader-escape{to{opacity:0;visibility:hidden;pointer-events:none}}
@@ -104,3 +122,68 @@ html.is-loading:after{opacity:1;visibility:visible;pointer-events:auto;transitio
 html.fade-nav main,html.fade-nav .site-footer{animation:page-in .38s cubic-bezier(.23,1,.32,1) both}
 html.fade-nav.is-leaving main,html.fade-nav.is-leaving .site-footer{opacity:0;transform:translateY(-10px);transition:opacity .2s ease-in,transform .2s ease-in}
 @media (prefers-reduced-motion:reduce){html.fade-nav main,html.fade-nav .site-footer{animation:none}}
+
+/* Song search: glass pill above the covers; submits to the Worker's /search, which opens the top song on Ciel Web. */
+.song-search{position:relative;display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto 18px;padding:5px 5px 5px 46px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(110deg,rgba(255,255,255,.085),rgba(255,255,255,.018));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:border-color .2s ease}
+.song-search:focus-within{border-color:rgba(255,255,255,.34)}
+.song-search svg{position:absolute;left:18px;width:18px;height:18px;color:#a0a0a6;pointer-events:none}
+.song-search input{flex:1;min-width:0;height:42px;border:0;background:transparent;color:#f4f4f4;font:inherit;font-size:14px;outline:none}
+.song-search input::placeholder{color:#8e8e94}
+.song-search .button{min-height:42px;flex:none}
+@media(max-width:360px){.song-search{padding-left:40px}.song-search svg{left:15px}.song-search .button{padding:0 14px}}
+
+/* Cover field (scatter): site.js adds .is-scatter, sizes the field and places each cover with `translate`, so the
+   hover `transform` still composes. Hovering one cover dims the rest. */
+.cover-grid.is-scatter{display:block;position:relative;max-width:none;margin:0;cursor:pointer}
+.cover-grid.is-scatter .cover{position:absolute;left:0;top:0;width:var(--cover,180px);opacity:0;transition:translate 1.1s cubic-bezier(.16,1,.3,1),opacity .35s ease,transform .25s ease,box-shadow .25s ease}
+.cover-grid.is-scatter.is-gathering .cover{transition:translate .35s cubic-bezier(.7,0,.84,0),opacity .3s ease;transition-delay:0s!important}
+.cover-grid.is-scatter.no-anim .cover{transition:none!important}
+.cover-grid.is-scatter .cover img{transition:filter .3s ease}
+.cover-grid.is-scatter:has(.cover:hover,.cover:focus-visible) .cover:not(:hover,:focus-visible) img{filter:grayscale(.6) brightness(.5)}
+@media (prefers-reduced-motion:reduce){.cover-grid.is-scatter .cover{transition:none}}
+
+/* Search bar stays glass; its suggestions are solid dark, since a backdrop-filter cannot blur inside another one. */
+.song-search{z-index:5;background-color:rgba(255,255,255,.08);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%,transparent);border-color:rgba(255,255,255,.16);backdrop-filter:blur(18px) saturate(170%) brightness(1.12);-webkit-backdrop-filter:blur(18px) saturate(170%) brightness(1.12);box-shadow:inset 0 .5px 0 rgba(255,255,255,.45),inset 0 -.5px 0 rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.22)}
+.song-suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);padding:6px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:#0e0e12;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.song-suggest[hidden]{display:none}
+.song-suggest a{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;color:#f4f4f4}
+.song-suggest a:hover,.song-suggest a[aria-selected="true"]{background:rgba(255,255,255,.09)}
+.song-suggest img,.song-suggest .no-art{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:#1a1a1f}
+.song-suggest span{min-width:0;display:flex;flex-direction:column}
+.song-suggest strong,.song-suggest small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-suggest strong{font-size:14px;font-weight:600}
+.song-suggest small{font-size:12px;color:#9a9aa0}
+
+.faq-body .faq-more{margin-top:18px}.faq-more a{color:#f5f5f7;font-weight:600;text-decoration:none}.faq-more a:hover{text-decoration:underline}
+
+/* Contributors: an overlapping avatar stack (first contributor on top); each avatar opens that person's GitHub,
+   the + opens the contributing guide. */
+.contrib{display:inline-flex;flex-direction:row-reverse;align-items:center;align-self:center}
+.contrib-people{display:flex;flex-direction:row-reverse}
+.contrib-people a,.contrib-add{position:relative;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #050507;outline-offset:3px;transition:margin .25s ease,transform .25s ease}
+.contrib-people a{display:block;overflow:hidden;background:#1a1a1f}
+.contrib-people a:hover,.contrib-people a:focus-visible{transform:translateY(-3px);z-index:2}
+.contrib-people img{display:block;width:100%;height:100%;object-fit:cover}
+.contrib-people a+a{margin-right:-12px}
+.contrib-add{display:grid;place-items:center;margin-left:-12px;color:#f4f4f4;text-decoration:none;font:500 22px/1 Inter,ui-sans-serif,system-ui,sans-serif;background-color:rgba(255,255,255,.08);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%,transparent);backdrop-filter:blur(8px) saturate(170%);-webkit-backdrop-filter:blur(8px) saturate(170%)}
+.contrib:hover .contrib-people a+a{margin-right:-4px}
+.contrib:hover .contrib-add{margin-left:-4px}
+.contrib-add:hover,.contrib-add:focus-visible{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){.contrib-people a,.contrib-add{transition:none}}
+
+/* Hero phrase swap: a soft fade, no movement, so the heading never jumps. */
+.hero h1 [data-rotate]{transition:opacity .3s ease,filter .3s ease}.hero h1 [data-rotate].is-out{opacity:0;filter:blur(6px)}
+
+/* Hero, centred like nuvx: one big white mark, then the copy, actions and platforms. */
+.hero-shell{grid-template-columns:1fr;justify-items:center;text-align:center;min-height:0;padding:60px 40px 52px}
+.hero-shell:after{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.1),transparent 55%)}
+.hero-copy{max-width:760px;display:flex;flex-direction:column;align-items:center}
+.hero-mark{display:block;width:clamp(92px,13vw,148px);height:auto;margin:0 0 10px;filter:drop-shadow(0 10px 36px rgba(255,255,255,.16))}
+.hero h1{min-height:1.98em}
+.hero h1 [data-rotate]{display:block}
+.hero-lede{margin-inline:auto}
+.hero-actions,.hero .platform-row{justify-content:center}
+@media(max-width:680px){.hero-shell{padding:36px 20px 28px}}
+/* Every phrase stays on one line: the longest is ~7.7em, so small screens shrink the heading to fit (81px = card padding). */
+.hero h1 [data-rotate]{white-space:nowrap}
+@media(max-width:480px){.hero h1{font-size:min(36px,calc((100vw - 81px) / 7.8))}}

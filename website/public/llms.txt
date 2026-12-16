@@ -23,4 +23,5 @@ Ciel includes Audio Lab (equalizer, spatial audio, 8D and reverb controls where 
 
 ## Optional
 
-- [New releases API](https://ciel.party/api/new-releases): JSON list of 9 new albums (id, title, artist, art), cached for 6 hours
+- [Top songs API](https://ciel.party/api/top-songs): JSON list of the 20 most-played songs in the US from Apple Music's public chart (title, artist, art), cached for 6 hours
+- [Song suggestions API](https://ciel.party/api/suggest?q=radiohead): JSON list of the top 6 songs, albums and playlists for a query (kind, id, title, sub, art); open them at https://web.ciel.party/watch?v={id}, /album/{id} or /playlist/{id}

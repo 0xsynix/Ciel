@@ -18,9 +18,9 @@ Static multi-page Ciel website using the supplied waves identity and linking the
 
 The repository currently publishes an AI model prerelease, not a stable app release, so no compatible app installer may appear until platform packages are attached to a release.
 
-## New releases and search metadata
+## Top songs and search metadata
 
-The homepage cover grid loads `/api/new-releases` from the Worker (YouTube Music's public new releases, cached 6 hours); each cover opens that album on Ciel Web. When the API fails, the 9 built-in covers stay.
+The homepage cover grid loads `/api/top-songs` from the Worker (Apple Music's public US top 20, cached 6 hours); each cover opens `/play?q=`, which finds the song on YouTube Music and opens it on Ciel Web. When the API fails, the 9 built-in covers stay.
 
 Every page carries JSON-LD (`@graph` linked by `@id`); `public/llms.txt` summarizes the site for AI crawlers. Keep both, and `sitemap.xml`'s `lastmod`, in step with page changes. See `CLAUDE.md` for the content rules.
 
