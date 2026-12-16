@@ -4237,7 +4237,7 @@ private fun CielApp(
                             )
                             replayYearBadge?.let { badge ->
                                 Spacer(Modifier.width(12.dp))
-                                app.ciel.haze.ui.screens.ReplayYearButton(badge, height = 26.dp)
+                                app.ciel.haze.ui.screens.ReplayYearButton(badge, height = 20.8.dp)
                             }
                         }
                     } else null,

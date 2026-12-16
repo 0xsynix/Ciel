@@ -1648,11 +1648,14 @@ private fun rememberHourlyMoods(beforeReorder: () -> Unit): List<TopPickMood> {
     return remember(hour) { TopPicks.moodsForHour(hour) }
 }
 
+/**
+ * Same rule as the Top Picks mood card: the emblems loop whenever artwork may move,
+ * and hold still only when Android's own animations are turned off.
+ */
 @Composable
 private fun moodMotionEnabled(): Boolean {
-    val reduced by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val systemMotion = rememberCoroutineScope().coroutineContext[MotionDurationScale]
-    return LocalArtworkMotion.current && !reduced && systemMotion?.scaleFactor != 0f
+    return LocalArtworkMotion.current && systemMotion?.scaleFactor != 0f
 }
 
 /** A mood's square tile and its name under it, sized like a [ShelfCard]. */
