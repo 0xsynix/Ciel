@@ -1570,4 +1570,6 @@
     <string name="search_popup_subtitle">Open search over the current screen. Turn off to use the Search tab.</string>
     <string name="youtube_off_feed">YouTube Music is switched off in Sources, so nothing here comes from it. Turn it back on in Settings › Sources.</string>
     <string name="ciel_account_locked_needs_screen_lock">This account is locked. Set a screen lock on this device, then sign in again.</string>
+    <string name="nightly_updates">Nightly updates</string>
+    <string name="nightly_updates_subtitle">Include nightly builds when checking for updates. Stable releases remain available.</string>
 </resources>

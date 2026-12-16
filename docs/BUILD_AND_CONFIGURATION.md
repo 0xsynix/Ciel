@@ -1,72 +1,28 @@
 # Build and configuration
 
-Ciel uses Android SDK 37 with JDK 21, Node 22+ and pnpm 12.29.0 for web/Electron, and Go 1.27.5 for the backend. If your workspace provides these toolchains under the parent directory, initialize the local paths from PowerShell at the repository root:
+Use JDK 21, Android SDK 37 and the Gradle wrapper for phone and TV. The
+Gradle projects are named `:app` and `:tv` and live under `apps/`.
 
 ```powershell
-. ..\tools\ciel-env.ps1
-```
-
-Build and unit-test the Android phone and TV targets from the repository root:
-
-```powershell
+.\gradlew.bat :shared:jvmTest :app:testProdDebugUnitTest :tv:testProdDebugUnitTest
 .\gradlew.bat :app:assembleProdDebug :tv:assembleProdDebug
-.\gradlew.bat :app:testProdDebugUnitTest :tv:testProdDebugUnitTest
 ```
 
-TV uses its own application ID, `app.ciel.haze.tv`.
+Run `go test ./...` from `server/`. Web and desktop setup is in
+[Ciel-Desktop](https://github.com/diimhaze/Ciel-Desktop).
 
-From `web/`, install the lockfile dependencies, typecheck, test, and build all workspaces:
+## Android configuration
 
-```powershell
-pnpm install --frozen-lockfile
-pnpm -r typecheck
-pnpm -r test
-pnpm -r build
-```
+- `LISTEN_TOGETHER_SERVER` overrides the default party server.
+- `CIEL_RELEASE_API_URL` overrides the GitHub release endpoint.
+- `CIEL_MODEL_BASE_URL` overrides the pinned
+  [model release](https://github.com/diimhaze/Ciel/releases/tag/aimodels).
+- `ADDON_AUTH_SERVER` configures the addon authentication service.
+- Use `keystore.properties` with the production signing key for signed builds.
+  The release workflow uses `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
+  `KEY_ALIAS` and `KEY_PASSWORD` Actions secrets.
 
-For an Electron bundle and current-platform installer:
-
-```powershell
-pnpm --filter @ciel/desktop build:app
-pnpm --filter @ciel/desktop dist
-```
-
-The extension's Discord entrypoint is in the site's own builds; `$env:CIEL_STORE_BUILD='1'` (a Chrome Web Store upload) leaves it out unless `$env:DISCORD_PRESENCE='1'`. Run backend tests from `server/` after the environment script adds the workspace Go toolchain:
-
-```powershell
-go test ./...
-```
-
-## Own services
-
-- `LISTEN_TOGETHER_SERVER`: optional default for Android/TV; enter a custom party server in the app otherwise.
-- `VITE_PARTY_SERVER_URL`: apps/web/desktop party server; see `apps/web/app/.env.example`.
-- `CIEL_RELEASE_API_URL`: optional GitHub-compatible release API for Android/TV updates, disabled by default.
-- `CIEL_MODEL_BASE_URL`: optional HTTPS directory for the pinned models. Android defaults to the [aimodels release](https://github.com/diimhaze/Ciel/releases/tag/aimodels).
-- `ADDON_AUTH_SERVER`: only configure a service you control; upstream-signed addons may reject the new identity.
-- Discord Rich Presence uses Ciel application `1582195030787887228` on Android and in the extension/desktop. The extension carries it except in store builds (`CIEL_STORE_BUILD=1`).
-- `ciel.party` / `api.ciel.example` are reserved placeholders, not deployed websites. Replace invite host values in `JamInvite`, `JamInviteLink`, Android manifests, web party invites and extension origins with your actual domain; publish Digital Asset Links for Android App Links. Configure `CIEL_SITE_ORIGINS`, `VITE_ANDROID_APP_URL`, and deployment environment as appropriate.
-- Sign releases with your own signing key. The old signing identity and app ID are not used; this is a new install, not an in-place upgrade.
-
-## Release builds (one per platform)
-
-Android release builds are signed only when `keystore.properties` (see `keystore.properties.example`) points at a keystore on disk; without it they come out unsigned. CI signs from the GitHub secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. From the repository root:
-
-```powershell
-.\gradlew.bat :app:assembleProdRelease :tv:assembleProdRelease
-```
-
-The APKs land in `apps/android/build/outputs/apk/prod/release/` and `apps/tv/build/outputs/apk/prod/release/`.
-
-From `web/`:
-
-```powershell
-pnpm --filter ./app build                    # web app: apps/web/app/dist
-pnpm --filter ./extension exec wxt zip       # Chrome extension: apps/web/extension/.output/*-chrome.zip
-pnpm --filter ./desktop dist                 # desktop installer for this OS: apps/web/desktop/release/
-```
-
-On Windows, `build-desktop-windows.bat` at the repository root runs the desktop installer build and finds Node and pnpm on its own.
+See [release channels](RELEASES.md) for nightly and stable publication.
 
 ## Ciel account server
 

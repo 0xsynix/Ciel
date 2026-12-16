@@ -141,7 +141,7 @@ class VocalCutTest {
             true
         }
         val picks = (0 until 24).map { LATENCY * 2 + it * 311 }
-        val file = File("../../apps/web/fixtures/karaoke-vectors.json")
+        val file = File("src/jvmTest/resources/contracts/karaoke-vectors.json")
         if (System.getenv("WRITE_KARAOKE_VECTORS") != null) {
             file.writeText(
                 "{\n  \"level\": 0.25,\n  \"frames\": ${LATENCY * 3},\n  \"indices\": $picks,\n" +

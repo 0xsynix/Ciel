@@ -1626,4 +1626,6 @@
     <string name="onboarding_start">Bắt đầu nghe</string>
     <string name="youtube_off_feed">YouTube Music đang tắt trong Nguồn nên không có nội dung nào từ đó ở đây. Bật lại trong Cài đặt › Nguồn.</string>
     <string name="ciel_account_locked_needs_screen_lock">Tài khoản này đã bị khóa. Hãy đặt khóa màn hình trên thiết bị này rồi đăng nhập lại.</string>
+    <string name="nightly_updates">Cập nhật hằng đêm</string>
+    <string name="nightly_updates_subtitle">Bao gồm bản dựng hằng đêm khi kiểm tra cập nhật. Bản ổn định vẫn có sẵn.</string>
 </resources>

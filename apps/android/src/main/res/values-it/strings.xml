@@ -1656,4 +1656,6 @@
     <string name="onboarding_start">Inizia ad ascoltare</string>
     <string name="youtube_off_feed">YouTube Music è disattivato nelle Fonti, quindi qui non arriva nulla da lì. Riattivalo in Impostazioni › Fonti.</string>
     <string name="ciel_account_locked_needs_screen_lock">Questo account è bloccato. Imposta un blocco schermo su questo dispositivo, poi accedi di nuovo.</string>
+    <string name="nightly_updates">Aggiornamenti nightly</string>
+    <string name="nightly_updates_subtitle">Includi le versioni nightly nella ricerca di aggiornamenti. Le versioni stabili restano disponibili.</string>
 </resources>

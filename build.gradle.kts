@@ -6,8 +6,12 @@
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["cielVersionCode"] = 1
-extra["cielVersionName"] = "2.0.0"
+extra["cielVersionCode"] = System.getenv("CIEL_VERSION_CODE")?.toIntOrNull()?.also {
+    require(it in 1..2_100_000_000) { "Invalid Android version code" }
+} ?: 1
+extra["cielVersionName"] = System.getenv("CIEL_VERSION_NAME")?.takeIf {
+    it.matches(Regex("""\d+\.\d+\.\d+(-nightly\.\d+)?"""))
+} ?: "2.0.0"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",

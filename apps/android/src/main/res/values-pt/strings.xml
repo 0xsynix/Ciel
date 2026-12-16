@@ -1726,4 +1726,6 @@
     <string name="onboarding_start">Começar a ouvir</string>
     <string name="youtube_off_feed">O YouTube Music está desativado em Fontes, então nada aqui vem dele. Ative de novo em Configurações › Fontes.</string>
     <string name="ciel_account_locked_needs_screen_lock">Esta conta está bloqueada. Configure um bloqueio de tela neste aparelho e entre de novo.</string>
+    <string name="nightly_updates">Atualizações noturnas</string>
+    <string name="nightly_updates_subtitle">Incluir versões noturnas na busca por atualizações. As versões estáveis continuam disponíveis.</string>
 </resources>

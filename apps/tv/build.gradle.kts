@@ -47,7 +47,7 @@ val listenTogetherServer: String = (
     localProps.getProperty("LISTEN_TOGETHER_SERVER")
         ?: System.getenv("LISTEN_TOGETHER_SERVER")
         ?: "https://listen.ciel.party"
-    ).trim().trimEnd('/')
+    ).trim().trimEnd('/').ifBlank { "https://listen.ciel.party" }
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",

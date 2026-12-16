@@ -1687,4 +1687,6 @@
     <string name="onboarding_start">聴きはじめる</string>
     <string name="youtube_off_feed">ソースで YouTube Music がオフになっているため、ここには何も表示されません。設定 › ソースでオンに戻せます。</string>
     <string name="ciel_account_locked_needs_screen_lock">このアカウントはロックされています。このデバイスで画面ロックを設定してから、もう一度サインインしてください。</string>
+    <string name="nightly_updates">ナイトリー更新</string>
+    <string name="nightly_updates_subtitle">更新の確認にナイトリービルドを含めます。安定版も引き続き利用できます。</string>
 </resources>

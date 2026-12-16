@@ -76,15 +76,51 @@ object AppUpdateChecker {
     @Volatile
     private var activeCall: Call? = null
 
-    private val LATEST_RELEASE_URL = BuildConfig.CIEL_RELEASE_API_URL
+    private val LATEST_RELEASE_URL = BuildConfig.CIEL_RELEASE_API_URL.trim().ifBlank {
+        "https://api.github.com/repos/diimhaze/Ciel/releases/latest"
+    }
     /** The same releases newest first: how far back the TV app looks for the last release that shipped it. */
-    private val RECENT_RELEASES_URL = LATEST_RELEASE_URL.removeSuffix("/").removeSuffix("/latest") + "?per_page=30"
+    private val RECENT_RELEASES_URL = LATEST_RELEASE_URL.removeSuffix("/").removeSuffix("/latest") + "?per_page=100"
     private const val TV_APK_PREFIX = "CielTV-"
 
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _available = MutableStateFlow<UpdateInfo?>(null)
     val available = _available.asStateFlow()
+
+    private val nightlyBuild = BuildConfig.VERSION_NAME.contains("-nightly.", ignoreCase = true)
+    private val _nightly = MutableStateFlow(nightlyBuild)
+    /** This device's update channel, retained when a nightly is promoted to stable. */
+    val nightly = _nightly.asStateFlow()
+    private val checkScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile private var channelRevision = 0L
+
+    /** Called at process start, before the first update check. */
+    @Synchronized
+    fun init(context: Context) {
+        val prefs = context.getSharedPreferences("ciel_update_channel", Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        // A newly installed nightly opts in once. An explicit opt-out on this
+        // build survives restarts, and a subsequent stable keeps the choice.
+        if (nightlyBuild && prefs.getInt("nightly_build_code", -1) != BuildConfig.VERSION_CODE) {
+            editor.putBoolean("follow_nightly", true).putInt("nightly_build_code", BuildConfig.VERSION_CODE)
+            _nightly.value = true
+        } else {
+            _nightly.value = prefs.getBoolean("follow_nightly", nightlyBuild)
+        }
+        editor.apply()
+    }
+
+    @Synchronized
+    fun setNightly(context: Context, enabled: Boolean) {
+        if (_nightly.value == enabled) return
+        context.getSharedPreferences("ciel_update_channel", Context.MODE_PRIVATE)
+            .edit().putBoolean("follow_nightly", enabled).apply()
+        channelRevision++
+        _nightly.value = enabled
+        _available.value = null
+        checkScope.launch { check() }
+    }
 
     /** Where this update's APK download currently stands, for the dialog's progress row. */
     sealed interface DownloadState {
@@ -106,39 +142,45 @@ object AppUpdateChecker {
         val release: JsonObject,
         val version: String,
         val asset: UpdateAsset?,
+        val code: Int? = null,
     )
 
     suspend fun check() = withContext(Dispatchers.IO) {
-        if (LATEST_RELEASE_URL.isBlank()) return@withContext
+        val revision = channelRevision
+        val includeNightly = _nightly.value
         runCatching {
             val prefix = BuildConfig.UPDATE_APK_PREFIX
             val abis = Build.SUPPORTED_ABIS.toList()
             val isTv = prefix == TV_APK_PREFIX
-            val request = Request.Builder().url(if (isTv) RECENT_RELEASES_URL else LATEST_RELEASE_URL).build()
+            val request = Request.Builder().url(if (isTv || includeNightly) RECENT_RELEASES_URL else LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body?.string()
             } ?: return@runCatching
             val parsed = json.parseToJsonElement(body)
-            val candidate = if (isTv) {
-                findTvUpdate(parsed as? JsonArray ?: return@runCatching, abis, prefix)
-            } else {
-                val release = parsed as? JsonObject ?: return@runCatching
-                val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-                Candidate(release, tag.removePrefix("v"), selectUpdateApk(release, abis, prefix))
-            } ?: return@runCatching
+            val releases = when (parsed) {
+                is JsonArray -> parsed
+                is JsonObject -> JsonArray(listOf(parsed))
+                else -> return@runCatching
+            }
+            val candidate = findUpdate(
+                releases, abis, prefix, includeNightly, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME,
+            )
+            if (revision != channelRevision) return@runCatching
+            if (candidate == null) {
+                _available.value = null
+                return@runCatching
+            }
             val release = candidate.release
             val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
             val asset = candidate.asset
-            if (isNewer(candidate.version, BuildConfig.VERSION_NAME)) {
-                _available.value = UpdateInfo(
+            _available.value = UpdateInfo(
                     version = candidate.version,
                     releaseUrl = url,
                     apkUrl = asset?.url,
                     apkSha256 = asset?.sha256,
                     apkSize = asset?.size,
                     notes = release["body"]?.jsonPrimitive?.contentOrNull,
-                )
-            }
+            )
         }
     }
 
@@ -154,20 +196,72 @@ object AppUpdateChecker {
         releases: JsonArray,
         supportedAbis: List<String>,
         prefix: String,
+    ): Candidate? = findUpdate(releases, supportedAbis, prefix, false, null, null)
+
+    private data class ReleaseMetadata(val code: Int, val channel: String, val version: String, val run: Int)
+    private val metadataMarker = Regex("""<!--\s*ciel-release\s+(\{[^\r\n]*?\})\s*-->""")
+    private val versionPattern = Regex("""\d+\.\d+(?:\.\d+){0,2}""")
+
+    /** A malformed marker is never treated as a legacy stable release. */
+    private fun metadata(body: String): ReleaseMetadata? = runCatching {
+        val raw = metadataMarker.find(body)?.groupValues?.get(1) ?: return null
+        val obj = json.parseToJsonElement(raw) as? JsonObject ?: return null
+        val code = obj["code"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: return null
+        val channel = obj["channel"]?.jsonPrimitive?.contentOrNull ?: return null
+        val version = obj["version"]?.jsonPrimitive?.contentOrNull ?: return null
+        val run = obj["run"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: return null
+        if (code <= 0 || run < 0 || channel !in setOf("stable", "nightly") || !versionPattern.matches(version)) return null
+        ReleaseMetadata(code, channel, version, run)
+    }.getOrNull()
+
+    /**
+     * Select only releases carrying this app's APK. Metadata codes order modern
+     * releases across channels. Older stable releases use their APK version as
+     * a fallback because they predate the code marker.
+     */
+    internal fun findUpdate(
+        releases: JsonArray,
+        supportedAbis: List<String>,
+        prefix: String,
+        includeNightly: Boolean,
+        currentCode: Int?,
+        currentVersion: String?,
     ): Candidate? {
         var best: Candidate? = null
         for (release in releases.filterIsInstance<JsonObject>()) {
-            // What `releases/latest` leaves out on its own.
             if (release["draft"]?.jsonPrimitive?.contentOrNull == "true") continue
-            if (release["prerelease"]?.jsonPrimitive?.contentOrNull == "true") continue
+            val prerelease = release["prerelease"]?.jsonPrimitive?.contentOrNull == "true"
+            val body = release["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val meta = metadata(body)
+            if (meta == null && (prerelease || body.contains("ciel-release"))) continue
+            if (meta?.channel == "nightly" && !includeNightly) continue
+            if (meta?.channel == "stable" && prerelease) continue
             val asset = selectUpdateApk(release, supportedAbis, prefix) ?: continue
-            val version = asset.name.substring(prefix.length)
-                .dropLast(".apk".length)
-                .substringBefore('_')
-                .removePrefix("v")
-            if (version.firstOrNull()?.isDigit() != true) continue
-            if (best == null || isNewer(version, best.version)) {
-                best = Candidate(release, version, asset)
+            val fileVersion = asset.name.substring(prefix.length).dropLast(".apk".length)
+                .substringBefore('_').removePrefix("v")
+            val version = if (meta != null) {
+                val expected = if (meta.channel == "nightly") "${meta.version}-nightly.${meta.run}" else meta.version
+                if (fileVersion != expected) continue
+                expected
+            } else {
+                if (!versionPattern.matches(fileVersion)) continue
+                fileVersion
+            }
+            if (currentCode != null && meta != null && meta.code <= currentCode) continue
+            if (meta == null && currentVersion != null) {
+                val legacyCurrent = if (currentVersion.contains("-nightly.", true)) currentVersion.substringBefore('-') else currentVersion
+                if (!isNewer(version, legacyCurrent)) continue
+            }
+            val candidate = Candidate(release, version, asset, meta?.code)
+            val previous = best
+            if (previous == null || when {
+                    candidate.code != null && previous.code != null -> candidate.code > previous.code
+                    candidate.code != null -> true
+                    previous.code != null -> false
+                    else -> isNewer(candidate.version, previous.version)
+                }
+            ) {
+                best = candidate
             }
         }
         return best

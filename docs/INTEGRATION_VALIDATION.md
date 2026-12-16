@@ -1,3 +1,5 @@
+> Historical validation record. Web and desktop now live in [Ciel-Desktop](https://github.com/diimhaze/Ciel-Desktop).
+
 # Ciel integration validation
 
 ## Current results

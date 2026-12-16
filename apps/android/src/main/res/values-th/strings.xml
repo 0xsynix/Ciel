@@ -1692,4 +1692,6 @@
     <string name="onboarding_start">เริ่มฟังเพลง</string>
     <string name="youtube_off_feed">ปิด YouTube Music ไว้ในแหล่งที่มา จึงไม่มีเนื้อหาจากที่นั่นที่นี่ เปิดอีกครั้งได้ในการตั้งค่า › แหล่งที่มา</string>
     <string name="ciel_account_locked_needs_screen_lock">บัญชีนี้ถูกล็อก ตั้งค่าการล็อกหน้าจอในอุปกรณ์นี้ แล้วลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="nightly_updates">อัปเดตไนต์ลี</string>
+    <string name="nightly_updates_subtitle">รวมบิลด์ไนต์ลีเมื่อตรวจสอบการอัปเดต ยังคงมีรุ่นเสถียรให้ใช้งาน</string>
 </resources>

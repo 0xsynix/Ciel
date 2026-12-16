@@ -1722,4 +1722,6 @@
     <string name="onboarding_start">Commencer l\'écoute</string>
     <string name="youtube_off_feed">YouTube Music est désactivé dans les Sources, donc rien ici n\'en provient. Réactive-le dans Réglages › Sources.</string>
     <string name="ciel_account_locked_needs_screen_lock">Ce compte est verrouillé. Configure un verrouillage d\'écran sur cet appareil, puis reconnecte-toi.</string>
+    <string name="nightly_updates">Mises à jour nocturnes</string>
+    <string name="nightly_updates_subtitle">Inclure les versions nocturnes dans la recherche de mises à jour. Les versions stables restent disponibles.</string>
 </resources>

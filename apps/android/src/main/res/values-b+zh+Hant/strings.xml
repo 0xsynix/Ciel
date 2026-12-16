@@ -1686,4 +1686,6 @@
     <string name="onboarding_start">開始聆聽</string>
     <string name="youtube_off_feed">已在來源中關閉 YouTube Music，因此這裡不會顯示來自它的內容。可在設定 › 來源中重新開啟。</string>
     <string name="ciel_account_locked_needs_screen_lock">此帳號已鎖定。請先在這部裝置上設定螢幕鎖定，然後重新登入。</string>
+    <string name="nightly_updates">每日建置更新</string>
+    <string name="nightly_updates_subtitle">檢查更新時包含每日建置。穩定版仍然可用。</string>
 </resources>

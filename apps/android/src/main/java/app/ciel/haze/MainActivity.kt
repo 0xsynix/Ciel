@@ -65,7 +65,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -184,9 +183,9 @@ import app.ciel.haze.ui.components.VolumeHud
 import app.ciel.haze.ui.navigation.AppDestination
 import app.ciel.haze.ui.navigation.AppRoute
 import app.ciel.haze.ui.screens.EqualizerPresetPage
-import app.ciel.haze.ui.screens.SettingsChoicePage
 import app.ciel.haze.ui.screens.SettingsCategory
 import app.ciel.haze.ui.screens.SettingsChoiceKind
+import app.ciel.haze.ui.screens.SettingsChoicePage
 import app.ciel.haze.ui.components.SpotifyImportAlert
 import app.ciel.haze.ui.screens.DriveBackupScreen
 import app.ciel.haze.ui.screens.DriveDevicesScreen
@@ -3368,6 +3367,7 @@ private fun CielApp(
             contentPadding = contentPadding,
         )
     }
+
 
     @Composable
     fun MainPageContent() {

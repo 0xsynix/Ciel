@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.ciel.haze.BuildConfig
@@ -36,6 +37,7 @@ import app.ciel.haze.ui.tv.components.TvChromePinned
 import app.ciel.haze.ui.tv.components.TvListHeader
 import app.ciel.haze.ui.tv.components.TvListRow
 import app.ciel.haze.ui.tv.dialogs.TvAboutDialog
+import app.ciel.haze.ui.tv.dialogs.TvAudioLabDialog
 import app.ciel.haze.ui.tv.dialogs.TvEqualizerDialog
 import app.ciel.haze.ui.tv.dialogs.TvLyricsSourcesDialog
 import app.ciel.haze.ui.tv.dialogs.TvRefreshRateDialog
@@ -50,7 +52,7 @@ import app.ciel.haze.ui.tv.theme.TvGlass
 import app.ciel.haze.ui.tv.theme.TvType
 
 // Discord Rich Presence is hidden on TV for now; TvDiscordDialog is kept for when it returns.
-private enum class SettingsSheet { CielAccount, NeteaseAccount, Devices, Theme, RefreshRate, Equalizer, Scrobbling, LyricsSources, ResetCustomization, Update, About }
+private enum class SettingsSheet { CielAccount, NeteaseAccount, Devices, Theme, RefreshRate, Equalizer, AudioLab, Scrobbling, LyricsSources, ResetCustomization, Update, About }
 
 private const val DefaultBlurb = "Playback, sound and display preferences for Ciel on this TV."
 
@@ -94,6 +96,8 @@ fun TvSettingsScreen(
     var blurb by remember { mutableStateOf(DefaultBlurb) }
     var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
     val update by AppUpdateChecker.available.collectAsState()
+    val followNightly by AppUpdateChecker.nightly.collectAsState()
+    val context = LocalContext.current
 
     Row(
         modifier = modifier
@@ -241,6 +245,13 @@ fun TvSettingsScreen(
             }
             item {
                 TvListRow(
+                    title = "Audio Lab",
+                    onFocused = { blurb = "Tune spatial audio, 8D movement and room reverb." },
+                    onClick = { sheet = SettingsSheet.AudioLab },
+                )
+            }
+            item {
+                TvListRow(
                     title = "Even out loudness",
                     value = onOff(loudness),
                     onFocused = { blurb = "Plays every song at the same perceived loudness." },
@@ -374,6 +385,14 @@ fun TvSettingsScreen(
             }
 
             item { TvListHeader("General") }
+            item {
+                TvListRow(
+                    title = "Nightly updates",
+                    value = onOff(followNightly),
+                    onFocused = { blurb = "Include nightly builds when checking for updates. Stable releases remain available." },
+                    onClick = { AppUpdateChecker.setNightly(context, !followNightly) },
+                )
+            }
             if (update != null) {
                 item {
                     TvListRow(
@@ -417,6 +436,10 @@ fun TvSettingsScreen(
         SettingsSheet.RefreshRate -> TvRefreshRateDialog(onDismiss = { sheet = null })
         SettingsSheet.ResetCustomization -> app.ciel.haze.ui.tv.dialogs.TvCustomizationResetDialog(onDismiss = { sheet = null })
         SettingsSheet.Equalizer -> TvEqualizerDialog(onDismiss = { sheet = null })
+        SettingsSheet.AudioLab -> TvAudioLabDialog(
+            onDismiss = { sheet = null },
+            onEqualizer = { sheet = SettingsSheet.Equalizer },
+        )
         SettingsSheet.Scrobbling -> TvScrobbleDialog(onDismiss = { sheet = null })
         SettingsSheet.LyricsSources -> TvLyricsSourcesDialog(onDismiss = { sheet = null })
         SettingsSheet.Update -> update?.let { TvUpdateDialog(update = it, onDismiss = { sheet = null }) }

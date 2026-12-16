@@ -105,7 +105,7 @@ object LinkHub {
         var wrong = wrongSoFar
         val (status, payload) = when {
             path == "/pair/hello" -> 200 to JSONObject().put("id", me).put("name", name).put("kind", kind).put("protocol", PROTOCOL).toString()
-            method == "POST" && path == "/pair" -> onPair(body).also { if (it.first == 403) wrong++ }
+            method == "POST" && path == "/pair" -> onPair(body, client.inetAddress as? Inet4Address).also { if (it.first == 403) wrong++ }
             else -> 404 to ""
         }
         if (wrong >= MAX_WRONG) {
@@ -116,7 +116,7 @@ object LinkHub {
         return wrong
     }
 
-    private fun onPair(body: String): Pair<Int, String> {
+    private fun onPair(body: String, address: Inet4Address?): Pair<Int, String> {
         val json = runCatching { JSONObject(body) }.getOrNull() ?: return 400 to ""
         val current = _pairing.value ?: return 409 to "not pairing"
         if (!constantTimeEquals(json.optString("code").trim(), current.code)) return 403 to "wrong code"
@@ -130,8 +130,8 @@ object LinkHub {
             name = json.optString("phoneName").ifEmpty { "Device" },
             key = key,
             kind = json.optString("kind").ifEmpty { "phone" },
-            host = null,
-            port = json.optInt("port", LINK_PORT),
+            host = address?.takeIf { it.isSiteLocalAddress || it.isLinkLocalAddress || it.isLoopbackAddress }?.hostAddress,
+            port = json.optInt("port", LINK_PORT).takeIf { it in 1..65535 } ?: LINK_PORT,
             pairedAt = System.currentTimeMillis(),
         ))
         _pairing.value = current.copy(code = newCode())

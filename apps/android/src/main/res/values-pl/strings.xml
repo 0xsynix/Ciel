@@ -1770,4 +1770,6 @@
     <string name="onboarding_start">Zacznij słuchać</string>
     <string name="youtube_off_feed">YouTube Music jest wyłączone w Źródłach, więc nic tutaj z niego nie pochodzi. Włącz je ponownie w Ustawienia › Źródła.</string>
     <string name="ciel_account_locked_needs_screen_lock">To konto jest zablokowane. Ustaw blokadę ekranu na tym urządzeniu i zaloguj się ponownie.</string>
+    <string name="nightly_updates">Aktualizacje nocne</string>
+    <string name="nightly_updates_subtitle">Uwzględniaj kompilacje nocne podczas sprawdzania aktualizacji. Stabilne wersje pozostają dostępne.</string>
 </resources>

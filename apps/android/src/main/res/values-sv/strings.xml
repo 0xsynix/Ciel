@@ -1555,4 +1555,6 @@
     <string name="onboarding_start">Börja lyssna</string>
     <string name="youtube_off_feed">YouTube Music är avstängt i Källor, så inget här kommer därifrån. Slå på det igen under Inställningar › Källor.</string>
     <string name="ciel_account_locked_needs_screen_lock">Det här kontot är låst. Ställ in ett skärmlås på den här enheten och logga sedan in igen.</string>
+    <string name="nightly_updates">Nattliga uppdateringar</string>
+    <string name="nightly_updates_subtitle">Ta med nattliga byggen när du söker efter uppdateringar. Stabila versioner är fortfarande tillgängliga.</string>
 </resources>

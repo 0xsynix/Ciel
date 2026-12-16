@@ -1,3 +1,5 @@
+> Historical integration record. Web and desktop now live in [Ciel-Desktop](https://github.com/diimhaze/Ciel-Desktop).
+
 # Ciel integration matrix
 
 This matrix records what was present in the canonical snapshot, what was added in this local integration pass, and what still needs implementation. The canonical application is `Ciel-by-haze (1).zip`. Donor source remains isolated in the workspace `sources/` tree unless explicitly listed as imported below.

@@ -1755,4 +1755,6 @@
     <string name="onboarding_start">Начать слушать</string>
     <string name="youtube_off_feed">YouTube Music отключён в источниках, поэтому здесь ничего из него нет. Включите его снова в Настройки › Источники.</string>
     <string name="ciel_account_locked_needs_screen_lock">Этот аккаунт заблокирован. Настройте блокировку экрана на этом устройстве и войдите снова.</string>
+    <string name="nightly_updates">Ночные обновления</string>
+    <string name="nightly_updates_subtitle">Включать ночные сборки при проверке обновлений. Стабильные версии останутся доступны.</string>
 </resources>

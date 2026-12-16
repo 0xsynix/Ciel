@@ -1669,4 +1669,6 @@
     <string name="onboarding_start">Dinlemeye başla</string>
     <string name="youtube_off_feed">YouTube Music Kaynaklar\'da kapalı, bu yüzden burada ondan bir şey gelmiyor. Ayarlar › Kaynaklar\'dan yeniden aç.</string>
     <string name="ciel_account_locked_needs_screen_lock">Bu hesap kilitli. Bu cihazda bir ekran kilidi ayarla, sonra tekrar giriş yap.</string>
+    <string name="nightly_updates">Gece güncellemeleri</string>
+    <string name="nightly_updates_subtitle">Güncelleme denetimine gece sürümlerini de ekle. Kararlı sürümler kullanılabilir kalır.</string>
 </resources>

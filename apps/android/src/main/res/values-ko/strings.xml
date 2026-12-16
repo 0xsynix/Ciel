@@ -1546,4 +1546,6 @@
     <string name="onboarding_start">듣기 시작</string>
     <string name="youtube_off_feed">소스에서 YouTube Music이 꺼져 있어 여기에는 아무것도 표시되지 않습니다. 설정 › 소스에서 다시 켜세요.</string>
     <string name="ciel_account_locked_needs_screen_lock">이 계정은 잠겨 있습니다. 이 기기에 화면 잠금을 설정한 후 다시 로그인하세요.</string>
+    <string name="nightly_updates">나이틀리 업데이트</string>
+    <string name="nightly_updates_subtitle">업데이트 확인에 나이틀리 빌드를 포함합니다. 안정 버전도 계속 제공됩니다.</string>
 </resources>

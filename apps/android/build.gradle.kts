@@ -47,7 +47,7 @@ val listenTogetherServer: String = (
     localProps.getProperty("LISTEN_TOGETHER_SERVER")
         ?: System.getenv("LISTEN_TOGETHER_SERVER")
         ?: "https://listen.ciel.party"
-    ).trim().trimEnd('/')
+    ).trim().trimEnd('/').ifBlank { "https://listen.ciel.party" }
 
 /*
  * The service that checks this app's hardware key attestation and issues addon

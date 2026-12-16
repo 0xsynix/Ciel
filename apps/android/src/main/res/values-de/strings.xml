@@ -1712,4 +1712,6 @@
     <string name="onboarding_start">Los geht\'s</string>
     <string name="youtube_off_feed">YouTube Music ist in den Quellen ausgeschaltet, daher kommt hier nichts davon. Schalte es unter Einstellungen › Quellen wieder ein.</string>
     <string name="ciel_account_locked_needs_screen_lock">Dieses Konto ist gesperrt. Richte auf diesem Gerät eine Displaysperre ein und melde dich dann erneut an.</string>
+    <string name="nightly_updates">Nightly-Updates</string>
+    <string name="nightly_updates_subtitle">Bei der Updatesuche auch Nightly-Builds anzeigen. Stabile Versionen bleiben verfügbar.</string>
 </resources>

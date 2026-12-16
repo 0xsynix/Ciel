@@ -108,7 +108,7 @@ fun TvApp(
     modifier: Modifier = Modifier,
 ) {
     val setupVersionCompleted by TvSettings.tvSetupVersionCompleted.collectAsState()
-    var isRunningSetup by remember(setupVersionCompleted) { mutableStateOf(setupVersionCompleted == 0) }
+    var isRunningSetup by remember { mutableStateOf(setupVersionCompleted == 0) }
     var isNowPlayingOpen by remember { mutableStateOf(false) }
     val googleAccounts by viewModel.googleAccounts.collectAsState()
     val activeAccountId by viewModel.activeAccountId.collectAsState()

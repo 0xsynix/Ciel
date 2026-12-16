@@ -1742,4 +1742,6 @@
     <string name="onboarding_start">להתחיל להאזין</string>
     <string name="youtube_off_feed">‏YouTube Music כבוי במקורות, ולכן שום דבר כאן לא מגיע ממנו. אפשר להפעיל אותו שוב בהגדרות › מקורות.</string>
     <string name="ciel_account_locked_needs_screen_lock">החשבון הזה נעול. יש להגדיר נעילת מסך במכשיר הזה ולהתחבר שוב.</string>
+    <string name="nightly_updates">עדכוני לילה</string>
+    <string name="nightly_updates_subtitle">כלול גרסאות לילה בבדיקת עדכונים. גרסאות יציבות יישארו זמינות.</string>
 </resources>

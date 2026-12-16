@@ -717,7 +717,7 @@ private fun TvAccountSettingsDialog(
 }
 
 @Composable
-private fun TvPinDialog(
+internal fun TvPinDialog(
     title: String,
     message: String,
     errorMessage: String? = null,

@@ -1686,4 +1686,6 @@
     <string name="onboarding_start">Mulai mendengarkan</string>
     <string name="youtube_off_feed">YouTube Music dimatikan di Sumber, jadi tidak ada yang berasal darinya di sini. Nyalakan lagi di Setelan › Sumber.</string>
     <string name="ciel_account_locked_needs_screen_lock">Akun ini terkunci. Pasang kunci layar di perangkat ini, lalu masuk lagi.</string>
+    <string name="nightly_updates">Pembaruan nightly</string>
+    <string name="nightly_updates_subtitle">Sertakan build nightly saat memeriksa pembaruan. Versi stabil tetap tersedia.</string>
 </resources>

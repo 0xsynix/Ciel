@@ -125,6 +125,7 @@ import app.ciel.haze.data.LocalMediaRepository
 import app.ciel.haze.data.NerdStats
 import app.ciel.haze.data.listentogether.ListenTogether
 import app.ciel.haze.data.settings.AppSettings
+import app.ciel.haze.data.AppUpdateChecker
 import app.ciel.haze.data.settings.OutputPcmMode
 import app.ciel.haze.data.settings.BitPerfectMode
 import app.ciel.haze.playback.AudioOutputStatus
@@ -2097,6 +2098,21 @@ fun SettingsScreen(
         // No footer: it only restated the stop-on-close row's own subtitle,
         // which sits four rows above it and says the same thing in fewer words.
         if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search, header = stringResource(R.string.miscellaneous)) {
+            val followNightly by AppUpdateChecker.nightly.collectAsStateWithLifecycle()
+            val nightlyTitle = stringResource(R.string.nightly_updates)
+            row(nightlyTitle, "beta", "preview", "release", "update") {
+                SettingsRow(
+                    title = nightlyTitle,
+                    subtitle = stringResource(R.string.nightly_updates_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = followNightly,
+                            onCheckedChange = { AppUpdateChecker.setNightly(context, it) },
+                        )
+                    },
+                    onClick = { AppUpdateChecker.setNightly(context, !followNightly) },
+                )
+            }
             val playNextOnSwipeTitle = stringResource(R.string.play_next_on_swipe)
             row(playNextOnSwipeTitle, "swipe", "queue") {
                 SettingsRow(
@@ -3443,16 +3459,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
         }
 }
 
-/** The settings whose options are a page of their own — see [SettingsChoicePage]. */
-enum class SettingsChoiceKind(@param:StringRes val title: Int) {
-    AUDIO_QUALITY_WIFI(R.string.on_wifi),
-    AUDIO_QUALITY_CELLULAR(R.string.on_mobile_data),
-    DOWNLOAD_QUALITY(R.string.download_quality),
-    AUTOMIX_PERFORMANCE(R.string.automix_performance),
-    BIT_PERFECT(R.string.bit_perfect_output),
-    FONT(R.string.font),
-}
-
 /** The App lock switch: proves the lock works before turning it on, so nobody is locked out. */
 @Composable
 internal fun AppLockRow(title: String) {
@@ -3474,6 +3480,16 @@ internal fun AppLockRow(title: String) {
         trailing = { IosSwitch(checked = appLock && canLock, onCheckedChange = toggle, enabled = canLock) },
         onClick = { if (canLock) toggle(!appLock) },
     )
+}
+
+/** The settings whose options are a page of their own — see [SettingsChoicePage]. */
+enum class SettingsChoiceKind(@param:StringRes val title: Int) {
+    AUDIO_QUALITY_WIFI(R.string.on_wifi),
+    AUDIO_QUALITY_CELLULAR(R.string.on_mobile_data),
+    DOWNLOAD_QUALITY(R.string.download_quality),
+    AUTOMIX_PERFORMANCE(R.string.automix_performance),
+    BIT_PERFECT(R.string.bit_perfect_output),
+    FONT(R.string.font),
 }
 
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */

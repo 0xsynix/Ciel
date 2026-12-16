@@ -5,13 +5,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * apps/web/shared/src/customization.ts carries the schema's fields between two
+ * The versioned customization contract carries the schema's fields between two
  * marker lines. This renders them from the Kotlin schema and compares; on a
  * mismatch the expected block is in shared/core/build/customization-fields.ts.txt.
  */
 class TsMirrorTest {
-    private val repo = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "apps/web/shared").isDirectory }
-    private val ts = File(repo, "apps/web/shared/src/customization.ts")
+    private val repo = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "shared/core/src/jvmTest/resources/contracts").isDirectory }
+    private val ts = File(repo, "shared/core/src/jvmTest/resources/contracts/customization.ts")
 
     private fun q(s: String) = "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
