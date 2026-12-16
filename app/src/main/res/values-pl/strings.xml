@@ -1887,9 +1887,7 @@
     <string name="recognition_mic_needed">Ciel potrzebuje mikrofonu, by usłyszeć utwór. Słucha tylko, gdy ten panel jest otwarty.</string>
     <string name="recognition_allow">Zezwól na mikrofon</string>
     <string name="recognition_on_phone">Znaleziono na tym telefonie</string>
-    <string name="recognition_online">Znaleziono przez AcoustID</string>
-    <string name="recognition_not_found">Nie udało się rozpoznać utworu.</string>
-    <string name="recognition_not_found_offline">Brak dopasowania na tym telefonie. W tej wersji wyszukiwanie online jest niedostępne.</string>
+    <string name="recognition_not_on_phone">Tego utworu nie ma na tym telefonie.</string>
     <string name="recognition_try_again">Spróbuj ponownie</string>
     <string name="recognition_play">Odtwórz</string>
     <string name="recognition_search">Szukaj w Ciel</string>
@@ -1904,7 +1902,6 @@
     <string name="recognition_capture_cancelled">Przechwytywanie dźwięku anulowano.</string>
     <string name="recognition_listening_device">Nasłuchiwanie dźwięku z urządzenia…</string>
     <string name="recognition_no_device_audio">Nie wykryto dźwięku z urządzenia. Odtwórz muzykę w aplikacji, która pozwala przechwytywać dźwięk.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID nie zakończył wyszukiwania. Spróbuj ponownie.</string>
     <string name="recognition_start">Słuchaj</string>
     <string name="recognition_stop">Zatrzymaj</string>
     <string name="recognition_matching">Wyszukiwanie utworu…</string>

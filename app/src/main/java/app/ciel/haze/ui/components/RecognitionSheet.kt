@@ -133,16 +133,14 @@ fun RecognitionSheet(
         val seconds = listeningTimes.getOrElse(duration) { listeningTimes[1] }
         val onResult: (SongRecognizer.Result) -> Unit = { result ->
             when (result) {
-                is SongRecognizer.Result.OnPhone, is SongRecognizer.Result.Online -> {
+                is SongRecognizer.Result.OnPhone -> {
                     matches.remove(result)
                     matches.add(0, result)
                     if (matches.size > 5) matches.removeAt(matches.lastIndex)
                     notice = null
                 }
-                is SongRecognizer.Result.NotFound -> notice =
-                    if (result.triedOnline) R.string.recognition_not_found else R.string.recognition_not_found_offline
+                SongRecognizer.Result.NotFound -> notice = R.string.recognition_not_on_phone
                 SongRecognizer.Result.NoPlaybackAudio -> notice = R.string.recognition_no_device_audio
-                SongRecognizer.Result.OnlineUnavailable -> notice = R.string.recognition_acoustid_unavailable
                 SongRecognizer.Result.NoMicrophone -> notice = R.string.recognition_mic_needed
             }
         }
@@ -225,10 +223,6 @@ fun RecognitionSheet(
                         match.title, match.artist, stringResource(R.string.recognition_on_phone),
                         onSearch = { onSearch("${match.title} ${match.artist}".trim()); dismiss() },
                         onPlay = { onPlayOnDevice(match.videoId); dismiss() },
-                    )
-                    is SongRecognizer.Result.Online -> Found(
-                        match.title, match.artist, stringResource(R.string.recognition_online),
-                        onSearch = { onSearch("${match.title} ${match.artist}".trim()); dismiss() },
                     )
                     else -> Unit
                 }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -76,6 +77,9 @@ object AppUpdateChecker {
     private var activeCall: Call? = null
 
     private val LATEST_RELEASE_URL = BuildConfig.CIEL_RELEASE_API_URL
+    /** The same releases newest first: how far back the TV app looks for the last release that shipped it. */
+    private val RECENT_RELEASES_URL = LATEST_RELEASE_URL.removeSuffix("/").removeSuffix("/latest") + "?per_page=30"
+    private const val TV_APK_PREFIX = "CielTV-"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -97,30 +101,76 @@ object AppUpdateChecker {
     @Volatile
     private var downloadCancelled = false
 
+    /** The release this app would update to, and the version it would get from it. */
+    internal data class Candidate(
+        val release: JsonObject,
+        val version: String,
+        val asset: UpdateAsset?,
+    )
+
     suspend fun check() = withContext(Dispatchers.IO) {
         if (LATEST_RELEASE_URL.isBlank()) return@withContext
         runCatching {
-            val request = Request.Builder().url(LATEST_RELEASE_URL).build()
+            val prefix = BuildConfig.UPDATE_APK_PREFIX
+            val abis = Build.SUPPORTED_ABIS.toList()
+            val isTv = prefix == TV_APK_PREFIX
+            val request = Request.Builder().url(if (isTv) RECENT_RELEASES_URL else LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body?.string()
             } ?: return@runCatching
-            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching
-            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
+            val parsed = json.parseToJsonElement(body)
+            val candidate = if (isTv) {
+                findTvUpdate(parsed as? JsonArray ?: return@runCatching, abis, prefix)
+            } else {
+                val release = parsed as? JsonObject ?: return@runCatching
+                val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
+                Candidate(release, tag.removePrefix("v"), selectUpdateApk(release, abis, prefix))
+            } ?: return@runCatching
+            val release = candidate.release
             val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val asset = selectUpdateApk(release, Build.SUPPORTED_ABIS.toList(), BuildConfig.UPDATE_APK_PREFIX)
-            val notes = release["body"]?.jsonPrimitive?.contentOrNull
-            val latest = tag.removePrefix("v")
-            if (isNewer(latest, BuildConfig.VERSION_NAME)) {
+            val asset = candidate.asset
+            if (isNewer(candidate.version, BuildConfig.VERSION_NAME)) {
                 _available.value = UpdateInfo(
-                    version = latest,
+                    version = candidate.version,
                     releaseUrl = url,
                     apkUrl = asset?.url,
                     apkSha256 = asset?.sha256,
                     apkSize = asset?.size,
-                    notes = notes,
+                    notes = release["body"]?.jsonPrimitive?.contentOrNull,
                 )
             }
         }
+    }
+
+    /**
+     * A release only carries the TV app when the TV app changed, so the latest
+     * release says nothing about it. This takes the highest-versioned TV APK
+     * among the recent releases instead, reading the version off the file's
+     * name (`CielTV-v1.11.apk`) rather than the release's tag, so an older
+     * TV build attached to a newer release is not offered as that newer one.
+     * Null when none of them has a TV APK for this device.
+     */
+    internal fun findTvUpdate(
+        releases: JsonArray,
+        supportedAbis: List<String>,
+        prefix: String,
+    ): Candidate? {
+        var best: Candidate? = null
+        for (release in releases.filterIsInstance<JsonObject>()) {
+            // What `releases/latest` leaves out on its own.
+            if (release["draft"]?.jsonPrimitive?.contentOrNull == "true") continue
+            if (release["prerelease"]?.jsonPrimitive?.contentOrNull == "true") continue
+            val asset = selectUpdateApk(release, supportedAbis, prefix) ?: continue
+            val version = asset.name.substring(prefix.length)
+                .dropLast(".apk".length)
+                .substringBefore('_')
+                .removePrefix("v")
+            if (version.firstOrNull()?.isDigit() != true) continue
+            if (best == null || isNewer(version, best.version)) {
+                best = Candidate(release, version, asset)
+            }
+        }
+        return best
     }
 
     /**

@@ -2,7 +2,7 @@ package app.ciel.haze.recognition
 
 /**
  * One recording's Chromaprint fingerprint: [encoded] is the compressed base64
- * form AcoustID's lookup takes, [frames] the raw 32-bit frames (about eight a
+ * form, [frames] the raw 32-bit frames (about eight a
  * second) that [FingerprintMatch] compares against songs on the phone.
  */
 class Fingerprint(val encoded: String, val frames: IntArray)
@@ -19,7 +19,7 @@ object Chromaprint {
 }
 
 /**
- * How alike two raw fingerprints are, the way AcoustID compares them: slide the
+ * How alike two raw fingerprints are, by Hamming distance: slide the
  * short one along the long one and count the bits that differ where they overlap.
  */
 object FingerprintMatch {

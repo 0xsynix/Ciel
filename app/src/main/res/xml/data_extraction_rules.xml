@@ -8,7 +8,6 @@
         <exclude domain="sharedpref" path="ciel_auth.xml" />
         <exclude domain="sharedpref" path="ciel_auth_plain.xml" />
         <exclude domain="sharedpref" path="ciel_account.xml" />
-        <exclude domain="sharedpref" path="ciel_acoustid.xml" />
         <exclude domain="sharedpref" path="ciel_sources.xml" />
         <exclude domain="sharedpref" path="ciel_sources_plain.xml" />
         <!-- Tester code and addon token: credentials for this phone's owner
@@ -35,7 +34,6 @@
         <exclude domain="sharedpref" path="ciel_auth.xml" />
         <exclude domain="sharedpref" path="ciel_auth_plain.xml" />
         <exclude domain="sharedpref" path="ciel_account.xml" />
-        <exclude domain="sharedpref" path="ciel_acoustid.xml" />
         <exclude domain="sharedpref" path="ciel_sources.xml" />
         <exclude domain="sharedpref" path="ciel_sources_plain.xml" />
         <!-- Tester code and addon token: credentials for this phone's owner

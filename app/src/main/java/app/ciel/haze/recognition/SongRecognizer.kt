@@ -21,24 +21,20 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 
 /**
- * Listens through the microphone or playback capture and names the song: first among
- * the songs on this phone, then, if that finds nothing and an
- * AcoustID key is built in, by asking AcoustID with the fingerprint alone.
+ * Listens through the microphone or playback capture and names the song from
+ * the songs on this phone. Everything stays on the device.
  */
 object SongRecognizer {
     private const val RATE = 44_100
     /** Above unrelated audio (~0.5) with room for a phone mic's noise. */
     private const val LOCAL_THRESHOLD = 0.62
-    private const val ONLINE_THRESHOLD = 0.5
 
     sealed interface Result {
         data class OnPhone(val videoId: String, val title: String, val artist: String) : Result
-        data class Online(val title: String, val artist: String) : Result
-        /** Nothing matched; [triedOnline] says whether AcoustID was asked. */
-        data class NotFound(val triedOnline: Boolean) : Result
+        /** Not one of the songs on this phone. */
+        data object NotFound : Result
         data object NoMicrophone : Result
         data object NoPlaybackAudio : Result
-        data object OnlineUnavailable : Result
     }
 
     fun hasPermission(context: Context) =
@@ -59,7 +55,7 @@ object SongRecognizer {
         do {
             progress(0f)
             val pcm = record(seconds, progress, null)
-            onResult(if (pcm != null) identify(context, pcm, seconds) else Result.NoMicrophone)
+            onResult(if (pcm != null) identify(context, pcm) else Result.NoMicrophone)
         } while (pcm != null && continuous)
     }
 
@@ -74,33 +70,15 @@ object SongRecognizer {
     ) {
         PlaybackRecognitionService.capture(context, consent, seconds, continuous, progress) { pcm ->
             val audible = pcm != null && withContext(Dispatchers.Default) { pcm.any { kotlin.math.abs(it.toInt()) > 64 } }
-            onResult(if (audible && pcm != null) identify(context, pcm, seconds) else Result.NoPlaybackAudio)
+            onResult(if (audible && pcm != null) identify(context, pcm) else Result.NoPlaybackAudio)
         }
     }
 
-    private suspend fun identify(context: Context, pcm: ShortArray, seconds: Int): Result {
+    private suspend fun identify(context: Context, pcm: ShortArray): Result {
         val fingerprint = withContext(Dispatchers.Default) { Chromaprint.fingerprint(pcm, RATE, 1) }
-            ?: return Result.NotFound(triedOnline = false)
-        SongIndex.match(context, fingerprint.frames)?.let { (entry, score) ->
-            if (score >= LOCAL_THRESHOLD) return Result.OnPhone(entry.videoId, entry.title, entry.artist)
-        }
-        if (!AcoustId.available) return Result.NotFound(triedOnline = false)
-        val online = withContext(Dispatchers.IO) {
-            try {
-                AcoustId.lookup(context, fingerprint, seconds)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                AcoustId.Lookup.Unavailable
-            }
-        }
-        return when (online) {
-            is AcoustId.Lookup.Found -> online.match.let {
-                if (it.score >= ONLINE_THRESHOLD) Result.Online(it.title, it.artist) else Result.NotFound(true)
-            }
-            AcoustId.Lookup.NoMatch -> Result.NotFound(true)
-            AcoustId.Lookup.Unavailable -> Result.OnlineUnavailable
-        }
+            ?: return Result.NotFound
+        val (entry, score) = SongIndex.match(context, fingerprint.frames) ?: return Result.NotFound
+        return if (score >= LOCAL_THRESHOLD) Result.OnPhone(entry.videoId, entry.title, entry.artist) else Result.NotFound
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

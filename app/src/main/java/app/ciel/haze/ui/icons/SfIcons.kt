@@ -403,7 +403,10 @@ object SfIcons {
             Glyphs.PlayArrow, Glyphs.Pause, Glyphs.MoreHoriz, Glyphs.MoreVert,
             Glyphs.KeyboardArrowRight, Glyphs.KeyboardArrowDown,
             ArrowBack, ChevronRight, Open, Play,
+            // The account picture's stand-in stays put.
+            AccountPlaceholder,
         )
+        LayeredSymbols.install()
         SymbolMotion.enabled = true
     }
 

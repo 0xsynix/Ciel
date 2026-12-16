@@ -83,10 +83,7 @@ Continuous mode checks successive clips until the user stops or closes the sheet
 Android 10 and newer can also capture audio from apps that allow playback capture.
 Android prompts before each playback capture.
 
-Online lookup uses [AcoustID](https://acoustid.org/webservice). Set the registered
-Ciel application key as `ACOUSTID_API_KEY` in the ignored `local.properties` file
-or build environment. Only the fingerprint and clip duration are sent as lookup
-data. On-device matching is available without an AcoustID account.
+Recognition runs entirely on the device; no audio or fingerprint leaves the phone.
 
 ## Validation
 

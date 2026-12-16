@@ -117,10 +117,6 @@ android {
         buildConfigField("String", "CIEL_RELEASE_API_URL", "\"${releaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         val modelBase = (localProps.getProperty("CIEL_MODEL_BASE_URL") ?: System.getenv("CIEL_MODEL_BASE_URL") ?: "").trim()
             .ifBlank { "https://github.com/diimhaze/Ciel/releases/download/aimodels" }
-        // Song recognition's online lookup (acoustid.org app key). Kept out of the
-        // repository: local.properties or the ACOUSTID_API_KEY environment variable.
-        val acoustIdKey = (localProps.getProperty("ACOUSTID_API_KEY") ?: System.getenv("ACOUSTID_API_KEY") ?: "").trim()
-        buildConfigField("String", "ACOUSTID_API_KEY", "\"${acoustIdKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "CIEL_MODEL_BASE_URL", "\"${modelBase.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"Ciel-\"")
     }

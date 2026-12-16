@@ -1,7 +1,7 @@
-// JNI bridge to Chromaprint, the fingerprinter AcoustID reads.
+// JNI bridge to Chromaprint, the open-source audio fingerprinter.
 //
 // One call per recording: interleaved 16-bit PCM in, and back both forms of
-// the same fingerprint, the compressed base64 string AcoustID's lookup takes
+// the same fingerprint, the compressed base64 string
 // and the raw 32-bit frames Ciel compares against songs on the phone.
 
 #include <jni.h>

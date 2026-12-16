@@ -12,7 +12,6 @@
     <exclude domain="sharedpref" path="ciel_auth.xml" />
     <exclude domain="sharedpref" path="ciel_auth_plain.xml" />
     <exclude domain="sharedpref" path="ciel_account.xml" />
-    <exclude domain="sharedpref" path="ciel_acoustid.xml" />
     <exclude domain="sharedpref" path="ciel_sources.xml" />
     <exclude domain="sharedpref" path="ciel_sources_plain.xml" />
     <!-- Addon token and tester code: credentials for this phone's owner

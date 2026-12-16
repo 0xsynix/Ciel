@@ -67,6 +67,14 @@ data class BottomTab(
     val icon: ImageVector,
 )
 
+/** Goes up each time a tab is picked, so its icon bounces then and not when it is left. */
+@Composable
+internal fun rememberPickCount(selected: Boolean): Int {
+    var picks by remember { mutableIntStateOf(0) }
+    LaunchedEffect(selected) { if (selected) picks++ }
+    return picks
+}
+
 /**
  * The gap between the pill's glass edge and the tabs inside it.
  *
@@ -411,9 +419,9 @@ private fun BottomBarItem(
             imageVector = tab.icon,
             contentDescription = tab.label,
             tint = tint,
+            bounceKey = rememberPickCount(selected),
             modifier = Modifier
                 .size(TAB_ICON_SIZE)
-                .symbolBounce(key = selected, play = selected)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale

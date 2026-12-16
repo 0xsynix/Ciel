@@ -1795,9 +1795,7 @@
     <string name="recognition_mic_needed">曲を聞き取るにはマイクが必要です。このシートを開いている間だけ聞き取ります。</string>
     <string name="recognition_allow">マイクを許可</string>
     <string name="recognition_on_phone">この端末で見つかりました</string>
-    <string name="recognition_online">AcoustIDで見つかりました</string>
-    <string name="recognition_not_found">曲を特定できませんでした。</string>
-    <string name="recognition_not_found_offline">この端末に一致する曲がありません。このビルドではオンライン検索を利用できません。</string>
+    <string name="recognition_not_on_phone">このスマートフォンにある曲ではありません。</string>
     <string name="recognition_try_again">もう一度試す</string>
     <string name="recognition_play">再生</string>
     <string name="recognition_search">Cielで検索</string>
@@ -1812,7 +1810,6 @@
     <string name="recognition_capture_cancelled">音声キャプチャをキャンセルしました。</string>
     <string name="recognition_listening_device">端末の音声を聞き取っています…</string>
     <string name="recognition_no_device_audio">端末の音声を検出できませんでした。音声キャプチャを許可するアプリで音楽を再生してください。</string>
-    <string name="recognition_acoustid_unavailable">AcoustID の検索を完了できませんでした。もう一度お試しください。</string>
     <string name="recognition_start">聞き取る</string>
     <string name="recognition_stop">停止</string>
     <string name="recognition_matching">曲を検索しています…</string>

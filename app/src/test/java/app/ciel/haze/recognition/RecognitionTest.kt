@@ -1,7 +1,6 @@
 package app.ciel.haze.recognition
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -27,18 +26,5 @@ class RecognitionTest {
 
     @Test fun tooShortToJudge() {
         assertEquals(0.0, FingerprintMatch.similarity(IntArray(10), song), 0.0)
-    }
-
-    @Test fun acoustIdPicksTheBestScoringRecording() {
-        val json = """{"status":"ok","results":[
-            {"score":0.41,"recordings":[{"title":"Wrong","artists":[{"name":"Someone"}]}]},
-            {"score":0.93,"recordings":[{"title":"Right","artists":[{"name":"A"},{"name":"B"}]}]}]}"""
-        val m = AcoustId.parse(json)!!
-        assertEquals("Right", m.title); assertEquals("A, B", m.artist)
-    }
-
-    @Test fun acoustIdErrorIsNoMatch() {
-        assertNull(AcoustId.parse("""{"status":"error","error":{"message":"invalid API key"}}"""))
-        assertNull(AcoustId.parse("""{"status":"ok","results":[]}"""))
     }
 }

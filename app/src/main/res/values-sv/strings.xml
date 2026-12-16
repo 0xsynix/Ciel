@@ -1666,9 +1666,7 @@
     <string name="recognition_mic_needed">Ciel behöver mikrofonen för att höra låten. Den lyssnar bara medan det här fönstret är öppet.</string>
     <string name="recognition_allow">Tillåt mikrofon</string>
     <string name="recognition_on_phone">Hittades på den här telefonen</string>
-    <string name="recognition_online">Hittades med AcoustID</string>
-    <string name="recognition_not_found">Låten kunde inte identifieras.</string>
-    <string name="recognition_not_found_offline">Ingen träff på den här telefonen. Onlinesökning är inte tillgänglig i den här versionen.</string>
+    <string name="recognition_not_on_phone">Låten finns inte på den här telefonen.</string>
     <string name="recognition_try_again">Försök igen</string>
     <string name="recognition_play">Spela</string>
     <string name="recognition_search">Sök i Ciel</string>
@@ -1683,7 +1681,6 @@
     <string name="recognition_capture_cancelled">Ljudinspelningen avbröts.</string>
     <string name="recognition_listening_device">Lyssnar på enhetens ljud…</string>
     <string name="recognition_no_device_audio">Inget ljud från enheten upptäcktes. Spela musik i en app som tillåter ljudinspelning.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID kunde inte slutföra sökningen. Försök igen.</string>
     <string name="recognition_start">Lyssna</string>
     <string name="recognition_stop">Stoppa</string>
     <string name="recognition_matching">Söker efter låten…</string>

@@ -1823,9 +1823,7 @@
     <string name="recognition_mic_needed">Ciel braucht das Mikrofon, um den Song zu hören. Es hört nur zu, solange dieses Fenster offen ist.</string>
     <string name="recognition_allow">Mikrofon erlauben</string>
     <string name="recognition_on_phone">Auf diesem Smartphone gefunden</string>
-    <string name="recognition_online">Mit AcoustID gefunden</string>
-    <string name="recognition_not_found">Der Titel konnte nicht erkannt werden.</string>
-    <string name="recognition_not_found_offline">Kein Treffer auf diesem Smartphone. In diesem Build ist keine Onlinesuche verfügbar.</string>
+    <string name="recognition_not_on_phone">Dieser Song ist nicht auf diesem Handy.</string>
     <string name="recognition_try_again">Erneut versuchen</string>
     <string name="recognition_play">Abspielen</string>
     <string name="recognition_search">In Ciel suchen</string>
@@ -1840,7 +1838,6 @@
     <string name="recognition_capture_cancelled">Die Audioaufnahme wurde abgebrochen.</string>
     <string name="recognition_listening_device">Geräteaudio wird aufgenommen…</string>
     <string name="recognition_no_device_audio">Kein Geräteaudio erkannt. Spiele Musik in einer App ab, die Audioaufnahmen erlaubt.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID konnte die Suche nicht abschließen. Versuche es erneut.</string>
     <string name="recognition_start">Anhören</string>
     <string name="recognition_stop">Stopp</string>
     <string name="recognition_matching">Titel wird gesucht…</string>

@@ -1800,9 +1800,7 @@
     <string name="recognition_mic_needed">Ciel necesita el micrófono para oír la canción. Solo escucha mientras esta hoja está abierta.</string>
     <string name="recognition_allow">Permitir micrófono</string>
     <string name="recognition_on_phone">Encontrada en este teléfono</string>
-    <string name="recognition_online">Encontrada con AcoustID</string>
-    <string name="recognition_not_found">No se pudo identificar la canción.</string>
-    <string name="recognition_not_found_offline">No hay coincidencias en este teléfono. Esta versión no incluye la búsqueda en línea.</string>
+    <string name="recognition_not_on_phone">No es una de las canciones de este teléfono.</string>
     <string name="recognition_try_again">Reintentar</string>
     <string name="recognition_play">Reproducir</string>
     <string name="recognition_search">Buscar en Ciel</string>
@@ -1817,7 +1815,6 @@
     <string name="recognition_capture_cancelled">Se canceló la captura de audio.</string>
     <string name="recognition_listening_device">Escuchando el audio del dispositivo…</string>
     <string name="recognition_no_device_audio">No se detectó audio del dispositivo. Reproduce música en una app que permita capturar audio.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID no pudo completar la búsqueda. Inténtalo de nuevo.</string>
     <string name="recognition_start">Escuchar</string>
     <string name="recognition_stop">Detener</string>
     <string name="recognition_matching">Buscando la canción…</string>

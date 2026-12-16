@@ -1800,9 +1800,7 @@
     <string name="recognition_mic_needed">Ciel ต้องใช้ไมโครโฟนเพื่อฟังเพลง และจะฟังเฉพาะตอนที่หน้านี้เปิดอยู่</string>
     <string name="recognition_allow">อนุญาตไมโครโฟน</string>
     <string name="recognition_on_phone">พบในโทรศัพท์เครื่องนี้</string>
-    <string name="recognition_online">พบด้วย AcoustID</string>
-    <string name="recognition_not_found">ระบุเพลงนี้ไม่ได้</string>
-    <string name="recognition_not_found_offline">ไม่พบเพลงที่ตรงกันในโทรศัพท์เครื่องนี้ รุ่นนี้ไม่รองรับการค้นหาออนไลน์</string>
+    <string name="recognition_not_on_phone">เพลงนี้ไม่มีอยู่ในโทรศัพท์เครื่องนี้</string>
     <string name="recognition_try_again">ลองอีกครั้ง</string>
     <string name="recognition_play">เล่น</string>
     <string name="recognition_search">ค้นหาใน Ciel</string>
@@ -1817,7 +1815,6 @@
     <string name="recognition_capture_cancelled">ยกเลิกการจับเสียงแล้ว</string>
     <string name="recognition_listening_device">กำลังฟังเสียงจากอุปกรณ์…</string>
     <string name="recognition_no_device_audio">ตรวจไม่พบเสียงจากอุปกรณ์ โปรดเล่นเพลงในแอปที่อนุญาตให้จับเสียง</string>
-    <string name="recognition_acoustid_unavailable">AcoustID ค้นหาไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="recognition_start">ฟัง</string>
     <string name="recognition_stop">หยุด</string>
     <string name="recognition_matching">กำลังค้นหาเพลง…</string>

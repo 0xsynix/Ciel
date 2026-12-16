@@ -1780,9 +1780,7 @@
     <string name="recognition_mic_needed">Ciel\'in şarkıyı duyması için mikrofon gerekiyor. Yalnızca bu pencere açıkken dinler.</string>
     <string name="recognition_allow">Mikrofona izin ver</string>
     <string name="recognition_on_phone">Bu telefonda bulundu</string>
-    <string name="recognition_online">AcoustID ile bulundu</string>
-    <string name="recognition_not_found">Şarkı tanınamadı.</string>
-    <string name="recognition_not_found_offline">Bu telefonda eşleşme bulunamadı. Bu sürümde çevrimiçi arama kullanılamıyor.</string>
+    <string name="recognition_not_on_phone">Bu şarkı bu telefonda yok.</string>
     <string name="recognition_try_again">Tekrar dene</string>
     <string name="recognition_play">Çal</string>
     <string name="recognition_search">Ciel\'de ara</string>
@@ -1797,7 +1795,6 @@
     <string name="recognition_capture_cancelled">Ses yakalama iptal edildi.</string>
     <string name="recognition_listening_device">Cihazdaki ses dinleniyor…</string>
     <string name="recognition_no_device_audio">Cihazdan ses alınamadı. Ses yakalamaya izin veren bir uygulamada müzik çal.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID aramayı tamamlayamadı. Tekrar dene.</string>
     <string name="recognition_start">Dinle</string>
     <string name="recognition_stop">Durdur</string>
     <string name="recognition_matching">Şarkı aranıyor…</string>

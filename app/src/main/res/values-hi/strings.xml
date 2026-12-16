@@ -1827,9 +1827,7 @@
     <string name="recognition_mic_needed">गाना सुनने के लिए Ciel को माइक्रोफ़ोन चाहिए। यह सिर्फ़ तब तक सुनता है जब तक यह शीट खुली है।</string>
     <string name="recognition_allow">माइक्रोफ़ोन की अनुमति दें</string>
     <string name="recognition_on_phone">इस फ़ोन पर मिला</string>
-    <string name="recognition_online">AcoustID से मिला</string>
-    <string name="recognition_not_found">गाने की पहचान नहीं हो सकी।</string>
-    <string name="recognition_not_found_offline">इस फ़ोन पर कोई मेल नहीं मिला। इस बिल्ड में ऑनलाइन खोज उपलब्ध नहीं है।</string>
+    <string name="recognition_not_on_phone">यह गाना इस फ़ोन पर नहीं है।</string>
     <string name="recognition_try_again">फिर कोशिश करें</string>
     <string name="recognition_play">चलाएं</string>
     <string name="recognition_search">Ciel में खोजें</string>
@@ -1844,7 +1842,6 @@
     <string name="recognition_capture_cancelled">ऑडियो कैप्चर रद्द कर दिया गया।</string>
     <string name="recognition_listening_device">डिवाइस का ऑडियो सुन रहे हैं…</string>
     <string name="recognition_no_device_audio">डिवाइस का ऑडियो नहीं मिला। ऐसे ऐप में संगीत चलाएँ जो ऑडियो कैप्चर की अनुमति देता हो।</string>
-    <string name="recognition_acoustid_unavailable">AcoustID खोज पूरी नहीं कर सका। फिर कोशिश करें।</string>
     <string name="recognition_start">सुनें</string>
     <string name="recognition_stop">रोकें</string>
     <string name="recognition_matching">गाना खोज रहे हैं…</string>

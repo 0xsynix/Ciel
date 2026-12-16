@@ -1794,9 +1794,7 @@
     <string name="recognition_mic_needed">Ciel perlu mikrofon untuk mendengar lagunya. Ciel hanya mendengarkan selama lembar ini terbuka.</string>
     <string name="recognition_allow">Izinkan mikrofon</string>
     <string name="recognition_on_phone">Ditemukan di ponsel ini</string>
-    <string name="recognition_online">Ditemukan dengan AcoustID</string>
-    <string name="recognition_not_found">Lagu tidak dapat dikenali.</string>
-    <string name="recognition_not_found_offline">Tidak ada kecocokan di ponsel ini. Pencarian online tidak tersedia pada versi ini.</string>
+    <string name="recognition_not_on_phone">Lagu ini tidak ada di ponsel ini.</string>
     <string name="recognition_try_again">Coba lagi</string>
     <string name="recognition_play">Putar</string>
     <string name="recognition_search">Cari di Ciel</string>
@@ -1811,7 +1809,6 @@
     <string name="recognition_capture_cancelled">Perekaman audio dibatalkan.</string>
     <string name="recognition_listening_device">Mendengarkan audio perangkat…</string>
     <string name="recognition_no_device_audio">Tidak ada audio perangkat yang terdeteksi. Putar musik di aplikasi yang mengizinkan perekaman audio.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID tidak dapat menyelesaikan pencarian. Coba lagi.</string>
     <string name="recognition_start">Dengarkan</string>
     <string name="recognition_stop">Berhenti</string>
     <string name="recognition_matching">Mencari lagu…</string>

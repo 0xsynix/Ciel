@@ -1871,9 +1871,7 @@
     <string name="recognition_mic_needed">Ciel нужен микрофон, чтобы услышать песню. Он слушает, только пока открыто это окно.</string>
     <string name="recognition_allow">Разрешить микрофон</string>
     <string name="recognition_on_phone">Найдено на этом телефоне</string>
-    <string name="recognition_online">Найдено через AcoustID</string>
-    <string name="recognition_not_found">Не удалось распознать композицию.</string>
-    <string name="recognition_not_found_offline">На этом телефоне совпадений нет. Онлайн-поиск в этой сборке недоступен.</string>
+    <string name="recognition_not_on_phone">Этой песни нет на этом телефоне.</string>
     <string name="recognition_try_again">Повторить</string>
     <string name="recognition_play">Слушать</string>
     <string name="recognition_search">Искать в Ciel</string>
@@ -1888,7 +1886,6 @@
     <string name="recognition_capture_cancelled">Захват звука отменён.</string>
     <string name="recognition_listening_device">Прослушиваем звук устройства…</string>
     <string name="recognition_no_device_audio">Звук с устройства не обнаружен. Включите музыку в приложении, которое разрешает захват звука.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID не удалось завершить поиск. Повторите попытку.</string>
     <string name="recognition_start">Слушать</string>
     <string name="recognition_stop">Остановить</string>
     <string name="recognition_matching">Ищем композицию…</string>

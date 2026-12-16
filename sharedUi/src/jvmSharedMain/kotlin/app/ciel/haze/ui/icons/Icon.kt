@@ -10,8 +10,9 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -26,9 +27,7 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.ciel.haze.ui.player.PlayerSettings
-import kotlinx.coroutines.launch
+import app.ciel.haze.ui.components.rememberReducedMotion
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -36,14 +35,22 @@ import androidx.compose.material3.Icon as MaterialIcon
 
 /**
  * Where SF Symbols are installed (Android and TV), an icon bounces layer by
- * layer, as Apple's `.bounce.byLayer` does, when it is tapped or its symbol
- * changes. Desktop keeps Material icons and draws them still.
+ * layer, as Apple's `.bounce.byLayer` does, when it appears, is tapped, its
+ * symbol changes or its bounceKey does. Desktop keeps Material icons and draws
+ * them still.
  */
 object SymbolMotion {
     @Volatile var enabled: Boolean = false
 
     /** Transport controls, chevrons and ellipses are tapped too often to animate. */
     @Volatile var still: Set<ImageVector> = emptySet()
+
+    /**
+     * Draws an icon from Apple's own symbol layers and bounces them each time
+     * `bounces` grows; false when it has no symbol for the icon, which then keeps
+     * the drawn bounce below. Installed on Android 12+ only.
+     */
+    @Volatile var layered: (@Composable (icon: ImageVector, description: String?, modifier: Modifier, tint: Color, bounces: Int) -> Boolean)? = null
 }
 
 @Composable
@@ -52,25 +59,32 @@ fun Icon(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current,
+    /** Bounces again whenever this changes, as a tab does when it is picked. */
+    bounceKey: Any? = null,
 ) {
     if (!SymbolMotion.enabled || imageVector in SymbolMotion.still) {
         MaterialIcon(imageVector, contentDescription, modifier, tint)
         return
     }
-    val reduceMotion by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val progress = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    val layers = remember(imageVector) { layerCount(imageVector.root) }
-    val play: () -> Unit = {
-        if (!reduceMotion) scope.launch {
-            progress.snapTo(0f)
-            progress.animateTo(1f, tween(bounceMillis(layers), easing = LinearEasing))
-            progress.snapTo(0f)
+    val reduceMotion by rememberUpdatedState(rememberReducedMotion())
+    val bounces = remember { mutableIntStateOf(0) }
+    LaunchedEffect(imageVector, bounceKey) { if (!reduceMotion) bounces.intValue++ }
+    val tapping = modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (waitForUpOrCancellation(PointerEventPass.Initial) != null && !reduceMotion) bounces.intValue++
         }
     }
-    val first = remember { booleanArrayOf(true) }
-    LaunchedEffect(imageVector) {
-        if (first[0]) first[0] = false else play()
+    val layered = SymbolMotion.layered
+    if (layered != null && layered(imageVector, contentDescription, tapping, tint, bounces.intValue)) return
+
+    val progress = remember { Animatable(0f) }
+    val layers = remember(imageVector) { layerCount(imageVector.root) }
+    LaunchedEffect(bounces.intValue) {
+        if (bounces.intValue == 0) return@LaunchedEffect
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(bounceMillis(layers), easing = LinearEasing))
+        progress.snapTo(0f)
     }
     val painter = rememberVectorPainter(
         defaultWidth = imageVector.defaultWidth,
@@ -83,17 +97,7 @@ fun Icon(
     ) { w, h ->
         Bouncing(imageVector.root, progress.value, w / 2f, h, layerParent = true)
     }
-    MaterialIcon(
-        painter,
-        contentDescription,
-        modifier.pointerInput(Unit) {
-            awaitEachGesture {
-                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                if (waitForUpOrCancellation(PointerEventPass.Initial) != null) play()
-            }
-        },
-        tint,
-    )
+    MaterialIcon(painter, contentDescription, tapping, tint)
 }
 
 @Composable

@@ -259,7 +259,8 @@ fun GlassNavBar(
                     imageVector = tab.icon,
                     contentDescription = tab.label,
                     tint = tint,
-                    modifier = Modifier.size(TAB_ICON_SIZE).symbolBounce(key = isSelected, play = isSelected),
+                    bounceKey = rememberPickCount(isSelected),
+                    modifier = Modifier.size(TAB_ICON_SIZE),
                 )
             }
             val title = @Composable {

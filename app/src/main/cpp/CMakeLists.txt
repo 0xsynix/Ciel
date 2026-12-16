@@ -157,7 +157,7 @@ endif()
 
 # Song recognition: Chromaprint 1.6.2 (LGPL-2.1 as a whole, MIT for its own
 # code), built with its bundled kissfft and FFmpeg resampler and no FFmpeg, so
-# the fingerprints are exactly the ones AcoustID's lookup expects. See
+# the fingerprints match the official fpcalc tool's. See
 # native/third_party/chromaprint/VENDORED.md.
 set(CHROMAPRINT_DIR ${CIEL_NATIVE_DIR}/third_party/chromaprint/src)
 file(GLOB CHROMAPRINT_SOURCES ${CHROMAPRINT_DIR}/*.cpp ${CHROMAPRINT_DIR}/utils/base64.cpp)

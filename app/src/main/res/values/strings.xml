@@ -1686,9 +1686,7 @@
     <string name="recognition_mic_needed">Ciel needs the microphone to hear the song. It listens only while this sheet is open.</string>
     <string name="recognition_allow">Allow microphone</string>
     <string name="recognition_on_phone">Found on this phone</string>
-    <string name="recognition_online">Found with AcoustID</string>
-    <string name="recognition_not_found">Couldn\'t name this song.</string>
-    <string name="recognition_not_found_offline">No match on this phone. Online lookup is unavailable in this build.</string>
+    <string name="recognition_not_on_phone">It isn\'t one of the songs on this phone.</string>
     <string name="recognition_try_again">Try again</string>
     <string name="recognition_play">Play</string>
     <string name="recognition_search">Search in Ciel</string>
@@ -1698,7 +1696,6 @@
     <string name="recognition_capture_cancelled">Audio capture was cancelled.</string>
     <string name="recognition_listening_device">Listening to device audio…</string>
     <string name="recognition_no_device_audio">No device audio was heard. Play music in an app that allows audio capture.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID couldn\'t complete the lookup. Try again.</string>
     <string name="recognition_start">Listen</string>
     <string name="recognition_stop">Stop</string>
     <string name="recognition_matching">Finding the song…</string>

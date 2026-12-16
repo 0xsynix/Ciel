@@ -1657,9 +1657,7 @@
     <string name="recognition_mic_needed">Ciel이 노래를 들으려면 마이크가 필요합니다. 이 시트가 열려 있는 동안에만 듣습니다.</string>
     <string name="recognition_allow">마이크 허용</string>
     <string name="recognition_on_phone">이 휴대전화에서 찾음</string>
-    <string name="recognition_online">AcoustID로 찾았습니다</string>
-    <string name="recognition_not_found">곡을 식별하지 못했습니다.</string>
-    <string name="recognition_not_found_offline">이 휴대전화에 일치하는 곡이 없습니다. 이 빌드에서는 온라인 검색을 사용할 수 없습니다.</string>
+    <string name="recognition_not_on_phone">이 휴대폰에 있는 노래가 아닙니다.</string>
     <string name="recognition_try_again">다시 시도</string>
     <string name="recognition_play">재생</string>
     <string name="recognition_search">Ciel에서 검색</string>
@@ -1674,7 +1672,6 @@
     <string name="recognition_capture_cancelled">오디오 캡처가 취소되었습니다.</string>
     <string name="recognition_listening_device">기기 오디오를 듣는 중…</string>
     <string name="recognition_no_device_audio">기기 오디오가 감지되지 않았습니다. 오디오 캡처를 허용하는 앱에서 음악을 재생하세요.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID 검색을 완료하지 못했습니다. 다시 시도해 주세요.</string>
     <string name="recognition_start">듣기</string>
     <string name="recognition_stop">중지</string>
     <string name="recognition_matching">곡을 찾는 중…</string>

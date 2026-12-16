@@ -6,7 +6,9 @@
  * (GPL-3.0). Its tuning comes from the shared [app.ciel.haze.data.settings.GlassTuning]
  * (presets and sliders, merged with the Convx donor's tuning) through
  * [app.ciel.haze.data.settings.resolveGlass]. Used by the floating nav and tab
- * bars and, while enabled, the app-wide floating top controls.
+ * bars and, while enabled, the app-wide floating top controls. The per-material
+ * face (saturation, black and white points) and shadows follow NEORUAA/Glasmio's
+ * regular glass materials (Apache-2.0); see [GlasmioFace].
  */
 package app.ciel.haze.ui.components
 
@@ -42,6 +44,7 @@ import app.ciel.haze.ui.components.backdrop.highlight.Highlight
 import app.ciel.haze.ui.components.backdrop.highlight.HighlightElement
 import app.ciel.haze.ui.components.backdrop.internal.ShapeProvider
 import app.ciel.haze.ui.components.backdrop.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 /** Whether the liquid glass nav bar is turned on — see [AppSettings.liquidGlass]. */
@@ -231,12 +234,18 @@ fun Modifier.liquidGlass(
     val lensAmountPx = with(density) { (spec.lensAmount * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val surfaceTintColor = surfaceTint ?: themeGlassTint().copy(alpha = spec.surfaceOpacity)
     val highlight = Highlight.Default.copy(alpha = spec.highlightOpacity)
+    val face = GlasmioFace.of(material, dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f)
 
     return drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
         effects = {
-            colorControls(saturation = spec.saturation)
+            // Glasmio's face at the default vibrancy; the user's slider still scales it.
+            colorControls(
+                brightness = face.brightness,
+                contrast = face.contrast,
+                saturation = spec.saturation * face.saturation / DEFAULT_SATURATION,
+            )
             blur(blurPx)
             if (spec.lensAmount > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 lens(
@@ -248,7 +257,7 @@ fun Modifier.liquidGlass(
             }
         },
         highlight = { highlight },
-        shadow = { Shadow.Default },
+        shadow = { face.shadow },
         onDrawSurface = {
             drawRect(color = surfaceTintColor, size = size)
         },
@@ -281,3 +290,44 @@ fun rememberGlassSpec(material: GlassMaterial): GlassSpec {
 @Composable
 private fun themeGlassTint(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFFFAFAFA) else Color(0xFF121212)
+
+/** What [GlassSpec.saturation] comes to at the default vibrancy of 1. */
+private const val DEFAULT_SATURATION = 1.5f
+
+/**
+ * NEORUAA/Glasmio's regular glass (Apache-2.0), on Kyant0's linear colour matrix.
+ *
+ * Glasmio maps backdrop luminance from 0..1 to black..white (light 0.4..1.03,
+ * dark 0.125..1.125) after a dark-theme roll-off that caps it at 0.6 for small
+ * controls and 0.35 for menus and sheets; here that is a contrast and brightness
+ * with the same end points. Shadows: 4 dp for controls, 24 dp for menus and
+ * sheets, both 8 dp down, black at 0.3 times the material's opacity.
+ */
+private class GlasmioFace(val contrast: Float, val brightness: Float, val saturation: Float, val shadow: Shadow) {
+    companion object {
+        private fun face(black: Float, top: Float, saturation: Float, shadowRadius: Float, shadowAlpha: Float): GlasmioFace {
+            val contrast = top - black
+            return GlasmioFace(
+                contrast = contrast,
+                brightness = black - 0.5f + 0.5f * contrast,
+                saturation = saturation,
+                shadow = Shadow(
+                    radius = shadowRadius.dp,
+                    offset = DpOffset(0.dp, 8.dp),
+                    color = Color.Black.copy(alpha = 0.3f),
+                    alpha = shadowAlpha,
+                ),
+            )
+        }
+        private val SmallLight = face(0.4f, 1.03f, 1.2f, 4f, 0.04f)
+        private val SmallDark = face(0.125f, 0.125f + 0.6f, 1.3f, 4f, 0.04f)
+        private val LargeLight = face(0.4f, 1.03f, 1.2f, 24f, 0.6f)
+        private val LargeDark = face(0.125f, 0.125f + 0.35f, 1.3f, 24f, 0.6f)
+
+        fun of(material: GlassMaterial, dark: Boolean): GlasmioFace = when (material) {
+            GlassMaterial.NavigationBar, GlassMaterial.TabBar, GlassMaterial.FloatingControl ->
+                if (dark) SmallDark else SmallLight
+            else -> if (dark) LargeDark else LargeLight
+        }
+    }
+}

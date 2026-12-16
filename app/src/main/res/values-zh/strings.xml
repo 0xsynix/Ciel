@@ -1794,9 +1794,7 @@
     <string name="recognition_mic_needed">Ciel 需要麦克风来听歌。只有在此面板打开时才会聆听。</string>
     <string name="recognition_allow">允许使用麦克风</string>
     <string name="recognition_on_phone">在此手机上找到</string>
-    <string name="recognition_online">通过 AcoustID 找到</string>
-    <string name="recognition_not_found">无法识别这首歌。</string>
-    <string name="recognition_not_found_offline">此手机上没有匹配项。此版本不支持在线查找。</string>
+    <string name="recognition_not_on_phone">这首歌不在这台手机上。</string>
     <string name="recognition_try_again">重试</string>
     <string name="recognition_play">播放</string>
     <string name="recognition_search">在 Ciel 中搜索</string>
@@ -1811,7 +1809,6 @@
     <string name="recognition_capture_cancelled">已取消音频捕获。</string>
     <string name="recognition_listening_device">正在收听设备音频…</string>
     <string name="recognition_no_device_audio">未检测到设备音频。请在允许音频捕获的应用中播放音乐。</string>
-    <string name="recognition_acoustid_unavailable">AcoustID 未能完成查找，请重试。</string>
     <string name="recognition_start">开始识别</string>
     <string name="recognition_stop">停止</string>
     <string name="recognition_matching">正在查找歌曲…</string>

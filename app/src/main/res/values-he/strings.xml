@@ -1856,9 +1856,7 @@
     <string name="recognition_mic_needed">‏Ciel צריך את המיקרופון כדי לשמוע את השיר. הוא מקשיב רק כל עוד החלון הזה פתוח.</string>
     <string name="recognition_allow">לאפשר מיקרופון</string>
     <string name="recognition_on_phone">נמצא בטלפון הזה</string>
-    <string name="recognition_online">נמצא עם AcoustID</string>
-    <string name="recognition_not_found">לא היה אפשר לזהות את השיר.</string>
-    <string name="recognition_not_found_offline">לא נמצאה התאמה בטלפון הזה. חיפוש מקוון אינו זמין בגרסה זו.</string>
+    <string name="recognition_not_on_phone">השיר הזה לא נמצא בטלפון הזה.</string>
     <string name="recognition_try_again">לנסות שוב</string>
     <string name="recognition_play">הפעלה</string>
     <string name="recognition_search">חיפוש ב-Ciel</string>
@@ -1873,7 +1871,6 @@
     <string name="recognition_capture_cancelled">לכידת השמע בוטלה.</string>
     <string name="recognition_listening_device">מקשיב לשמע במכשיר…</string>
     <string name="recognition_no_device_audio">לא זוהה שמע במכשיר. יש לנגן מוזיקה באפליקציה שמאפשרת לכידת שמע.</string>
-    <string name="recognition_acoustid_unavailable">AcoustID לא הצליח להשלים את החיפוש. יש לנסות שוב.</string>
     <string name="recognition_start">האזנה</string>
     <string name="recognition_stop">עצירה</string>
     <string name="recognition_matching">מחפש את השיר…</string>
