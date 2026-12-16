@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /*
  * The Ciel account contract for the Kotlin apps (the TypeScript twin is
- * apps/web/shared/src/account.ts; the server is server/accounts). Field names
+ * Ciel-Desktop shared/src/account.ts; the server is server/accounts). Field names
  * follow the server's OAuth-style snake_case.
  */
 
@@ -55,7 +55,7 @@ object CielAccountContract {
 }
 
 /**
- * The sign-in gate (spec §7), as on the web (apps/web/app/src/state/signInGate.ts):
+ * The sign-in gate (spec §7), as on the web (Ciel-Desktop app/src/state/signInGate.ts):
  * an account-only action a guest tries is held while they sign in, then run
  * once. A hold older than [ttlMs] is dropped instead, so a sign-in much later
  * never fires a tap the user has forgotten.

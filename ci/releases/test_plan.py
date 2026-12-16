@@ -1,15 +1,15 @@
 import unittest
-from plan import make_plan, metadata, NIGHTLY_TAG
+from plan import make_plan, metadata, NIGHTLY_TAG, latest_nightly
 from prune import obsolete
 
 
 class ReleasePlanTest(unittest.TestCase):
     def test_nightly_and_promotion(self):
         base = {"version": "2.0.0", "code": 1, "run": 0}
-        first = make_plan(base, 1, "nightly")
-        second = make_plan(base, 2, "nightly")
-        stable = make_plan(base, 3, "stable")
-        following = make_plan(stable, 4, "nightly")
+        first = make_plan(base, 7, "nightly")
+        second = make_plan(base, 12, "nightly", nightly=first)
+        stable = make_plan(base, 15, "stable", nightly=second)
+        following = make_plan(stable, 19, "nightly", nightly=second)
         self.assertEqual((first["version"], second["version"], stable["version"], following["version"]),
                          ("2.0.1", "2.0.2", "2.0.1", "2.0.2"))
         self.assertEqual([p["code"] for p in (first, second, stable, following)], [2, 3, 4, 5])
@@ -30,6 +30,15 @@ class ReleasePlanTest(unittest.TestCase):
         self.assertFalse(obsolete({**release, "prerelease": False}, 2))
         self.assertFalse(obsolete({**release, "tag_name": "aimodels"}, 2))
         self.assertFalse(obsolete({**release, "tag_name": "v2.0.2-nightly.1"}, 2))
+
+    def test_only_matching_published_nightlies_are_counted(self):
+        base = {"version": "2.0.0", "code": 1, "run": 0}
+        nightly = {"version": "2.0.1", "code": 2, "run": 7, "channel": "nightly"}
+        import json
+        release = {"tag_name": "v2.0.1-nightly.7", "prerelease": True,
+                   "body": "<!-- ciel-release " + json.dumps(nightly) + " -->"}
+        self.assertEqual(latest_nightly([release], base), nightly)
+        self.assertIsNone(latest_nightly([{**release, "draft": True}, {**release, "tag_name": "aimodels"}], base))
 
     def test_metadata(self):
         self.assertEqual(metadata('text <!-- ciel-release {"code":4} -->'), {"code": 4})

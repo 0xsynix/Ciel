@@ -33,16 +33,27 @@ def next_patch(version, amount=1):
     return f"{major}.{minor}.{patch + amount}"
 
 
-def make_plan(base, run, channel, requested=""):
+def make_plan(base, run, channel, requested="", nightly=None):
     if channel not in ("stable", "nightly"):
         raise ValueError("Invalid channel")
-    delta = run - int(base["run"])
-    if delta < 1:
+    if run <= int(base["run"]):
         raise ValueError("Workflow run must follow the latest stable release")
-    code = int(base["code"]) + delta
+    prior = nightly if nightly and nightly["run"] > base["run"] else None
+    if prior and prior["run"] >= run:
+        raise ValueError("This or a newer nightly has already been published")
+    code = max(int(base["code"]), int(prior["code"]) if prior else 0) + 1
     if code > 2100000000:
         raise ValueError("Android version code limit exceeded")
-    version = next_patch(base["version"], delta) if channel == "nightly" else requested or next_patch(base["version"])
+    if channel == "nightly":
+        major, minor, patch = parse_version(base["version"])
+        if prior:
+            pmajor, pminor, ppatch = parse_version(prior["version"])
+            if (pmajor, pminor) != (major, minor) or ppatch <= patch:
+                raise ValueError("Nightly does not follow the stable version")
+            patch = ppatch
+        version = f"{major}.{minor}.{patch + 1}"
+    else:
+        version = requested or next_patch(base["version"])
     if parse_version(version) <= parse_version(base["version"]):
         raise ValueError("Stable version must advance")
     suffix = f"-nightly.{run}" if channel == "nightly" else ""
@@ -50,23 +61,40 @@ def make_plan(base, run, channel, requested=""):
             "name": version + suffix, "tag": "v" + version + suffix}
 
 
-def latest_stable(repo, token):
+def latest_nightly(releases, base):
+    candidates = []
+    for release in releases:
+        info = metadata(release.get("body"))
+        if (not release.get("prerelease") or release.get("draft") or not info
+                or info.get("channel") != "nightly" or type(info.get("run")) is not int
+                or type(info.get("code")) is not int or info["code"] < 1
+                or info["run"] <= base["run"] or not isinstance(info.get("version"), str)
+                or not VERSION.fullmatch(info["version"])
+                or release.get("tag_name") != f"v{info['version']}-nightly.{info['run']}"):
+            continue
+        candidates.append(info)
+    return max(candidates, key=lambda item: item["code"], default=None)
+
+
+def github_releases(repo, token, path):
+    suffix = path if path.startswith("?") else "/" + path
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/releases/latest",
+        f"https://api.github.com/repos/{repo}/releases{suffix}",
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                  "User-Agent": "ciel-release-workflow"})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        if error.code == 404:
+        if error.code == 404 and path == "latest":
             return None
         raise
 
 
 def main():
     base = json.loads((Path(__file__).parent / "version.json").read_text())
-    release = latest_stable(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"])
+    repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
+    release = github_releases(repo, token, "latest")
     if release:
         info = metadata(release.get("body"))
         if info:
@@ -79,8 +107,9 @@ def main():
             # release needs an explicit baseline before publishing.
             if VERSION.fullmatch(tag) and parse_version(tag) > parse_version(base["version"]):
                 raise ValueError("Untracked stable release: update release/version.json")
+    nightly = latest_nightly(github_releases(repo, token, "?per_page=100"), base)
     plan = make_plan(base, int(os.environ["GITHUB_RUN_NUMBER"]), os.environ["CHANNEL"],
-                     os.environ.get("REQUESTED_VERSION", "").strip())
+                     os.environ.get("REQUESTED_VERSION", "").strip(), nightly)
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         for key, value in plan.items():
             print(f"{key}={value}", file=output)

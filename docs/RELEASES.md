@@ -20,7 +20,7 @@ updates** in Settings to follow prereleases. An installed nightly enables this
 preference by default and retains it after promotion to stable.
 
 For example, stable 2.0.0 can be followed by nightly 2.0.1 and 2.0.2, stable
-2.0.1, and nightly 2.0.2. Android version codes increase on every workflow run,
+2.0.1, and nightly 2.0.2. Android version codes increase on every published release,
 including promotion, so the corresponding codes can be 1, 2, 3, 4 and 5.
-Skipped runs can leave gaps. The release tag includes the run number to
+Failed builds do not advance the version. The release tag includes the run number to
 uniquely identify nightlies.

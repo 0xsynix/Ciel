@@ -19,7 +19,7 @@ import kotlin.math.sin
  * than its resynthesis, so Karaoke at 100% is the original audio bit for bit.
  *
  * The web player's worklet runs a TypeScript copy of this; both are held to
- * `apps/web/fixtures/karaoke-vectors.json`.
+ * `shared/core/src/jvmTest/resources/contracts/karaoke-vectors.json`.
  */
 class VocalCut(private val channels: Int = 2) {
     /** The slider: 1 leaves the vocal alone, 0 takes all of it the mask finds. */

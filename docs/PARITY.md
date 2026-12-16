@@ -1,22 +1,22 @@
-# Feature parity
+# Platform parity
 
-Checked on 2026-12-16 against the phone app, TV app, apps/web/desktop app and the two
-donor snapshots the user named (`glass_symbols` for SF Symbols and screens,
-`additional_snapshot/ciel-main`, "cielsource"). "Gap" means the feature exists
-somewhere and is missing here.
+Android and TV live in this repository. The web player, browser extension and
+Electron desktop app live in [Ciel-Desktop](https://github.com/diimhaze/Ciel-Desktop).
 
-| Feature | Phone | TV | Web / desktop | Source of the gap |
-|---|---|---|---|---|
-| SF Symbols for every glyph | Done (shared `Glyphs` table, filled with SF Symbols at startup) | Done (same table) | Own SVGs (desktop excluded by request) | glass_symbols |
-| SF bounce on selection and touch | Tab bar, settings rows, player favorite/shuffle/repeat | Shares the phone tab and row code where TV uses it | CSS bounce on favorite | glass_symbols |
-| Glass popups | Every dialog and sheet: blur behind the window plus glass tint and rim | Every TV dialog | CSS glass | request |
-| Launch splash | Ported from cielsource | Ported from cielsource | None | cielsource |
-| ciel.party links open the app | App Links for invites, songs, albums, playlists, artists | Same | Shares ciel.party links | cielsource / request |
-| Signed-out Radio | Stations from this device's most played songs | Gap | Gap | request |
-| Library writes without sign-in | Done: likes, playlists, saved albums/playlists and followed artists kept on the device and shown in Library | Likes and follows: done | Gap | request |
-| Explore, Search, Library screens in the glass_symbols design | Gap | Gap | n/a | glass_symbols |
-| Replay cards inside Library | Done: the Replay card row leads Library | Gap | Gap | request |
-| Device pairing by QR or code, remote control, download sync, cross-network relay | Pairing (QR, code, LAN discovery), remote play/pause/skip and the link.ciel.party relay, library sync (additive; downloads fetched by each device's own downloader): done | Pairing screen, remote control and library sharing: done | Gap | cielsource |
-| Audio Lab (8D, spatial, reverb) | Done | Spatial switch only | Unsupported: no DSP path | existing |
-| NetEase account and source | Done | Done | Unsupported | existing |
-| Liquid glass bars | Done | Gap: TV draws its own surfaces | CSS | existing |
+| Feature | Web / desktop | Android / TV |
+| --- | --- | --- |
+| Onboarding | Name, connection, downloads, playback, app lock, content, appearance and backup import. Saved data is prefilled. | Native onboarding, with remote navigation on TV. |
+| Guest library | Local likes, follows, albums and playlists. | Device library, with native storage. |
+| Radio and Replay | Listening-history radio and Replay from locally recorded or imported history. | Native listening history and radio. |
+| Playlist Studio | Search, edit, lock, refill and save a private playlist. | Native Studio with additional catalogue providers. |
+| Audio effects | Web Audio equalizer, spatial crossfeed, 8D and reverb. Windows supports WASAPI exclusive output. | Native audio processing and TV controls. |
+| Motion background | Optional in Appearance, off by default and suppressed for reduced motion. | The app-wide motion background setting is intentionally absent. |
+| NetEase | Electron supports anonymous search, playback and downloads when a stream is available. Browser access and account functions are unavailable. | Native provider and account integration. |
+| Connected devices | Electron supports direct LAN pairing, playback control and opt-in local-library sync. | Native pairing and remote control. |
+| App lock | Local PIN gate with retry delays. Browser storage can be modified by the device owner. | Device credential and biometrics, with account lock support. |
+| Updates | Electron follows stable or opted-in nightly releases. The hosted web app updates on deployment. | Phone and TV use signed APKs and the selected update channel. |
+
+Platform-specific actions appear where they can work. Direct LAN pairing needs
+a reachable local network. Cross-network Link relay and downloaded-file sync
+are not implemented on desktop. Browser APIs cannot provide Windows exclusive
+audio, OS biometrics or system-tray controls.
