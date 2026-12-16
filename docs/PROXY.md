@@ -98,7 +98,7 @@ redact credentials from `toString()` so an accidental log line cannot leak them.
 ## Testing
 
 The proxy model, routing table and tester have JVM tests under
-`shared/src/jvmTest/kotlin/app/ciel/haze/data/proxy/`. They cover:
+`shared/core/src/jvmTest/kotlin/app/ciel/haze/data/proxy/`. They cover:
 
 - hostname and port validation, including IPv4 and IPv6 literals;
 - global, inherit, direct and custom routing;

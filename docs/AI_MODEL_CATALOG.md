@@ -26,5 +26,5 @@ Real-ESRGAN uses: Add, Conv, DepthToSpace, PRelu, Resize (opset 21). Input is fi
 
 1. Download the ONNX file and record its size and SHA-256.
 2. Host it at a stable URL Ciel controls (the same host as the Automix models).
-3. Check the model's operators against `native/onnxruntime/required_operators.config` and rebuild the reduced Android runtime if necessary.
-4. Add the file to `ModelCatalog` and a licence entry to THIRD_PARTY.
+3. Check the model's operators against `shared/native/onnxruntime/required_operators.config` and rebuild the reduced Android runtime if necessary.
+4. Add the file to `ModelCatalog` and a licence entry to THIRD_PARTY.md.

@@ -124,11 +124,11 @@ settings.
 
 ## Files
 
-- `app/src/main/java/app/ciel/haze/data/lyrics/LyricsTranslation.kt`
+- `apps/android/src/main/java/app/ciel/haze/data/lyrics/LyricsTranslation.kt`
   contains batching, source detection, timing reconstruction and bounded caching.
-- `app/src/main/java/app/ciel/haze/ui/player/NowPlayingScreen.kt`
+- `apps/android/src/main/java/app/ciel/haze/ui/player/NowPlayingScreen.kt`
   contains the toggle, state handling and motion response.
-- `app/src/main/res/values-*/strings.xml` localizes the new UI messages for every
+- `apps/android/src/main/res/values-*/strings.xml` localizes the new UI messages for every
   language currently offered by Ciel.
 
 ## Manual verification checklist

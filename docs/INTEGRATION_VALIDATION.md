@@ -9,7 +9,7 @@
 | Web workspace tests | Passed | Final `pnpm -r test`: shared 9, desktop 26, app 268; 303 tests total. |
 | Web workspace production build | Passed with warnings | `pnpm -r build` built app, Electron main/preload, and default Chrome/Firefox extensions. With `$env:DISCORD_PRESENCE='1'`, `pnpm --filter @ciel/extension build` also built the Discord entrypoint for Chrome and Firefox. Build notes: unset `CIEL_ADDON_AUTH_URL` and `VITE_PARTY_SERVER_URL`, large app chunks and externalized Node modules from `essentia.js`; the Chrome relay is Firefox-only. |
 | Electron app bundle | Passed with warnings | `pnpm --filter @ciel/desktop build:app` passed. It includes the renderer and Electron main/preload. Same unset auth/party environment variables and bundler warnings apply. |
-| Electron Windows installer | Passed; unsigned | `pnpm --filter @ciel/desktop dist` generated `web/desktop/release/Ciel-1.10.0-win-x64.exe` and its block map on this Windows x64 host. macOS and Linux installers were not built in this pass. |
+| Electron Windows installer | Passed; unsigned | `pnpm --filter @ciel/desktop dist` generated `apps/web/desktop/release/Ciel-1.10.0-win-x64.exe` and its block map on this Windows x64 host. macOS and Linux installers were not built in this pass. |
 | Dependencies | No outdated workspace packages reported | `pnpm outdated --long` returned no outdated packages. The repository pins pnpm 12.29.0 while the installed CLI is pnpm 11.25.0; use the pinned version for reproducible installs. |
 | Android mobile | Build, unit tests and lint passed | `:app:assembleProdDebug`, `:app:testProdDebugUnitTest` and `:app:lintProdDebug` completed. Lint: 0 errors, 782 warnings (was 157 errors before Phase 1; see below). |
 | Android TV | Build, unit tests and lint passed | `:tv:assembleProdDebug`, `:tv:testProdDebugUnitTest` and `:tv:lintProdDebug` completed. Lint: 0 errors, 794 warnings (was 160 errors before Phase 1; see below). |
@@ -40,7 +40,7 @@ No differences from the Codex results above were found. CI workflows now use JDK
 
 ## Phase 1 lint fixes, 2026-12-15 (Claude Code)
 
-All mobile and TV lint errors were fixed in the shared `app/src/main` code and resources, with no lint baseline or lint config change. Changes:
+All mobile and TV lint errors were fixed in the shared `apps/android/src/main` code and resources, with no lint baseline or lint config change. Changes:
 
 - `LocalContextGetResourceValueCall` (86): composables read strings through `LocalResources.current` (or `stringResource`) instead of `LocalContext.current`.
 - `MissingQuantity` (29): added Hebrew `two` and Polish `few`/`many` plural items.
@@ -98,7 +98,7 @@ Phase 3 results (run in this session):
 
 ## Phase 4 Liquid Glass, 2026-12-15 (Claude Code)
 
-- One material system in `shared/src/commonMain/.../data/settings/GlassTuning.kt`. `GlassTuning` holds the user's sliders. `GlassPreset` has Ciel (the canonical constants, still the default), Vivid (the Convx donor's `AppGlassConfig` defaults), Frosted and Clear. `GlassMaterial` covers nav bar, tab bar, floating control, player, card, menu, sheet and modal. `resolveGlass` is the only place these meet accessibility and device state.
+- One material system in `shared/core/src/commonMain/.../data/settings/GlassTuning.kt`. `GlassTuning` holds the user's sliders. `GlassPreset` has Ciel (the canonical constants, still the default), Vivid (the Convx donor's `AppGlassConfig` defaults), Frosted and Clear. `GlassMaterial` covers nav bar, tab bar, floating control, player, card, menu, sheet and modal. `resolveGlass` is the only place these meet accessibility and device state.
 - Rules in `resolveGlass`: reduced transparency means opaque everywhere. Only bars and floating controls refract, and only on phones. Menus, sheets and modals keep an opacity floor (0.70–0.80) for text. Performance mode drops the lens and frosts at 16 dp or more. TV blur is capped at 12 dp with no lens. Watch is opaque.
 - Android: `Modifier.liquidGlass(material = ...)` draws from `rememberGlassSpec`. Reduced transparency is the app's "Reduce dynamic blur" or the system's high-contrast text (Android has no reduce-transparency switch). The tab bars use the TabBar material. Settings → Liquid Glass → Glass tuning opens presets, sliders and a reset. The global switch is still `AppSettings.liquidGlass`.
 - Contrast: `glassWantsWhiteContent` composites the tint over what is behind it and picks black or white ink. The test sweeps greys and saturated colours and checks at least 4.5:1 (WCAG AA).
@@ -179,10 +179,10 @@ Phase 6c results (run in this session):
 
 ## Phase 7 docs, licenses and release builds, 2026-12-15 (Claude Code)
 
-- `THIRD_PARTY.md` now lists every bundled third-party piece, including ones the canonical snapshot carried without an entry: the vendored Kyant0/backdrop renderer (Apache-2.0), the Echo-Music glass glue and the Convx overscroll (GPL-3.0), the Mornye USB code, the AutoMix web DJ engine (AGPL-3.0), the DST decoder (LGPL-2.1-or-later), Signalsmith (MIT) and Oboe (Apache-2.0, downloaded at build time). The Apache-2.0 text the snapshot lacked is now at `app/src/main/assets/licenses/Apache-2.0.txt`, copied verbatim from a package on disk.
+- `THIRD_PARTY.md` now lists every bundled third-party piece, including ones the canonical snapshot carried without an entry: the vendored Kyant0/backdrop renderer (Apache-2.0), the Echo-Music glass glue and the Convx overscroll (GPL-3.0), the Mornye USB code, the AutoMix web DJ engine (AGPL-3.0), the DST decoder (LGPL-2.1-or-later), Signalsmith (MIT) and Oboe (Apache-2.0, downloaded at build time). The Apache-2.0 text the snapshot lacked is now at `apps/android/src/main/assets/licenses/Apache-2.0.txt`, copied verbatim from a package on disk.
 - Open licensing decision: AutoMix is AGPL-3.0, whose §13 requires offering source to people who use the web player over a network. Its notice assumes a public repository; `diimhaze/ciel` is private.
 - `BUILD_AND_CONFIGURATION.md` covers one release build per platform, signing, and the account server's environment variables; the stale lint and validation paragraph is gone. The extension's Discord note now matches the build flag (on for the site's builds, off for store builds).
-- Signing: no keystore exists in this workspace and none was made. The phone release APKs are unsigned. The TV release falls back to the debug key (canonical `tv/build.gradle.kts`, kept as is: installable, but must not be distributed, since updates signed with the real key would not install over it).
+- Signing: no keystore exists in this workspace and none was made. The phone release APKs are unsigned. The TV release falls back to the debug key (canonical `apps/tv/build.gradle.kts`, kept as is: installable, but must not be distributed, since updates signed with the real key would not install over it).
 
 Phase 7 release builds (run in this session):
 
@@ -190,7 +190,7 @@ Phase 7 release builds (run in this session):
 |---|---|---|
 | Android phone | `:app:assembleProdRelease` | Passed: `app-prod-universal-release-unsigned.apk` (134 MB) plus per-ABI splits |
 | Android TV | `:tv:assembleProdRelease` | Passed: `tv-prod-universal-release.apk` (98 MB, debug-signed) plus per-ABI splits |
-| Web app | `pnpm --filter ./app build` | Passed: `web/app/dist` |
+| Web app | `pnpm --filter ./app build` | Passed: `apps/web/app/dist` |
 | Browser extension | `pnpm --filter ./extension exec wxt zip` | Passed: `cielextension-0.4.7-chrome.zip` (28 kB) |
 | Desktop | `pnpm --filter ./desktop dist` | Passed: `Ciel-1.10.0-win-x64.exe` (NSIS, x64) |
 | Not run | macOS and Linux desktop packages (need those systems); signed builds (need the owner's keystore) | |
@@ -215,6 +215,6 @@ Run from the repository root with the required SDKs installed:
 - Windows installer on Windows x64: `pnpm --filter @ciel/desktop dist` from `web/`
 - Android builds and tests: `gradlew.bat :app:assembleProdDebug :tv:assembleProdDebug :app:testProdDebugUnitTest :tv:testProdDebugUnitTest`
 - Android lint: `gradlew.bat :app:lintProdDebug :tv:lintProdDebug`
-- Go backend tests: `go test ./...` from `backend/`
+- Go backend tests: `go test ./...` from `server/`
 
 Android build, unit-test and lint tasks pass for all three modules. Device/emulator smoke tests and OAuth flow testing remain separate validation work.

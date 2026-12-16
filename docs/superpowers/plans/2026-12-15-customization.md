@@ -26,7 +26,7 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 - "One typed, versioned customization schema in `shared/` (defaults, ranges, migrations), matching TS type; no second settings store."
 - "Expose in apps: appearance, layout, icons/motion, audio, lyrics, signatures, sources/addons, advanced; reset per section + global".
 - "JSON customization profiles, included in existing backup, synced via Ciel account after Phase 5; never secrets". Excluded rows (secrets, account/connection, internal state) never enter a profile, on export or import.
-- "Phone/desktop full editor; TV remote-friendly subset (glass capped); web/extension what's real". A platform without a setting says so; no dead controls.
+- "Phone/desktop full editor; TV remote-friendly subset (glass capped); apps/web/extension what's real". A platform without a setting says so; no dead controls.
 - "Guardrails: WCAG AA contrast, system reduced-motion/transparency win, performance warnings, clamp/reject invalid imports".
 - Every new Android string goes into `values/strings.xml` and all 20 locale folders (`LocaleStringsTest`).
 - No new dependencies. Import never throws on bad input: it clamps what it can and reports what it dropped.
@@ -44,10 +44,10 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 ### Task 1: Schema and profile model (shared)
 
 **Files:**
-- Create: `shared/src/commonMain/kotlin/app/ciel/haze/data/customization/CustomizationSchema.kt`
-- Create: `shared/src/commonMain/kotlin/app/ciel/haze/data/customization/CustomizationProfile.kt`
-- Test: `shared/src/commonTest/kotlin/app/ciel/haze/data/customization/CustomizationProfileTest.kt`
-- Test: `shared/src/jvmTest/kotlin/app/ciel/haze/data/customization/InventoryCoverageTest.kt`
+- Create: `shared/core/src/commonMain/kotlin/app/ciel/haze/data/customization/CustomizationSchema.kt`
+- Create: `shared/core/src/commonMain/kotlin/app/ciel/haze/data/customization/CustomizationProfile.kt`
+- Test: `shared/core/src/commonTest/kotlin/app/ciel/haze/data/customization/CustomizationProfileTest.kt`
+- Test: `shared/core/src/jvmTest/kotlin/app/ciel/haze/data/customization/InventoryCoverageTest.kt`
 
 **Interfaces:**
 - Produces:
@@ -75,12 +75,12 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 - [x] **Step 3: Implement** the files above. `legacy_mesh_gradient` is a migration input only, not a field (remove its row from the inventory's appearance table and note it under internal state).
 - [x] **Step 4: Run the tests.** Expected: PASS.
 
-### Task 2: TypeScript mirror (web/shared)
+### Task 2: TypeScript mirror (apps/web/shared)
 
 **Files:**
-- Create: `web/shared/src/customization.ts` (exported from the package index)
-- Test: `web/shared/src/customization.test.ts`
-- Test: `shared/src/jvmTest/kotlin/app/ciel/haze/data/customization/TsMirrorTest.kt`
+- Create: `apps/web/shared/src/customization.ts` (exported from the package index)
+- Test: `apps/web/shared/src/customization.test.ts`
+- Test: `shared/core/src/jvmTest/kotlin/app/ciel/haze/data/customization/TsMirrorTest.kt`
 
 **Interfaces:**
 - Produces: `export const CUSTOMIZATION_VERSION = 1`, `export const CUSTOMIZATION_FIELDS: readonly FieldSpec[]` (key, section, kind, bounds, default, platforms — same values as Task 1), `export interface CustomizationProfile { version: number; values: Record<string, unknown> }`, `export function checkProfile(raw: unknown): { profile: CustomizationProfile; issues: { key: string; reason: string }[] }` with the same reasons as Task 1.
@@ -93,8 +93,8 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 ### Task 3: Guardrails (shared)
 
 **Files:**
-- Create: `shared/src/commonMain/kotlin/app/ciel/haze/data/customization/Guardrails.kt`
-- Test: `shared/src/commonTest/kotlin/app/ciel/haze/data/customization/GuardrailsTest.kt`
+- Create: `shared/core/src/commonMain/kotlin/app/ciel/haze/data/customization/Guardrails.kt`
+- Test: `shared/core/src/commonTest/kotlin/app/ciel/haze/data/customization/GuardrailsTest.kt`
 
 **Interfaces:**
 - Consumes: `contrastRatio`, `relativeLuminance`, `GlassDevice`, `GlassTuning.MAX_BLUR_DP` from `data/settings/GlassTuning.kt`; Task 1 types.
@@ -112,9 +112,9 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 ### Task 4: Android binding (app + tv)
 
 **Files:**
-- Create: `app/src/main/java/app/ciel/haze/data/customization/CustomizationPrefs.kt`
+- Create: `apps/android/src/main/java/app/ciel/haze/data/customization/CustomizationPrefs.kt`
 - Modify: `app/.../data/settings/AppSettings.kt` (add `fun customizationPrefs(): SharedPreferences` and `fun reload()` = `readAll()`), `tv/.../data/settings/TvSettings.kt` (same two), the place `PlayerSettings.reduceAnimation`/`reduceDynamicBlur` are fed (`CielApplication`), so system settings win.
-- Test: `app/src/test/java/app/ciel/haze/CustomizationPrefsTest.kt` (with a `FakeSharedPreferences` copied from the TV PIN test into `app/src/test`)
+- Test: `apps/android/src/test/java/app/ciel/haze/CustomizationPrefsTest.kt` (with a `FakeSharedPreferences` copied from the TV PIN test into `apps/android/src/test`)
 
 **Interfaces:**
 - Consumes: Task 1, Task 3.
@@ -131,12 +131,12 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 **Files:**
 - Modify: `app/.../ui/screens/SettingsSheet.kt` (a "Customization" group: Export profile, Import profile, Reset all; a "Reset this section" row at the end of each `SettingsCategory` group that maps to a `Section`)
 - Create: `app/.../ui/components/CustomizationImportDialog.kt` (lists `ImportResult` issues and warnings, confirm/cancel before writing)
-- Test: `app/src/test/java/app/ciel/haze/CustomizationUiCoverageTest.kt`
+- Test: `apps/android/src/test/java/app/ciel/haze/CustomizationUiCoverageTest.kt`
 
 **Interfaces:**
 - Consumes: `CustomizationStore` (Task 4). Export/import use `ActivityResultContracts.CreateDocument("application/json")` / `OpenDocument`, file name `ciel-profile.json`.
 
-- [x] **Step 1: Failing test** `everyPhoneFieldHasAControl`: for each Phone field, its owning `AppSettings` setter (a key→setter map kept in the test, the same mapping as the inventory's UI column) occurs in a file under `app/src/main/java/app/ciel/haze/ui/`; and every `Section` has a reset row (`resetSection(Section.X)` appears in `SettingsSheet.kt`).
+- [x] **Step 1: Failing test** `everyPhoneFieldHasAControl`: for each Phone field, its owning `AppSettings` setter (a key→setter map kept in the test, the same mapping as the inventory's UI column) occurs in a file under `apps/android/src/main/java/app/ciel/haze/ui/`; and every `Section` has a reset row (`resetSection(Section.X)` appears in `SettingsSheet.kt`).
 - [x] **Step 2: Run it.** Expected: FAIL on the reset rows.
 - [x] **Step 3: Implement** the rows and dialog; reset asks for confirmation; strings via resources (Task 9 fills locales).
 - [x] **Step 4: Run** the test plus `:app:assembleProdDebug`. Expected: PASS.
@@ -147,7 +147,7 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 - Modify: `shared/.../data/account/CielAccountClient.kt` (`fun getProfile(session): Pair<String, Long>?`, `fun putProfile(session, json): Long` against `GET/PUT /api/me/profile`, `X-Ciel-Updated-At` / `updated_at`)
 - Create: `app/.../data/customization/ProfileSync.kt`
 - Modify: `app/.../auth/CielAccounts.kt` (pull after sign-in and on app start), `app/.../data/backup/DriveBackup.kt` (upload/download `customization.json` next to the replay files)
-- Test: `shared/src/jvmTest/.../account/CielAccountProfileTest.kt` (MockWebServer), `app/src/test/java/app/ciel/haze/ProfileSyncTest.kt`
+- Test: `shared/core/src/jvmTest/.../account/CielAccountProfileTest.kt` (MockWebServer), `apps/android/src/test/java/app/ciel/haze/ProfileSyncTest.kt`
 
 **Interfaces:**
 - Produces: `object ProfileSync { fun decide(localEditedAt: Long, lastSyncedAt: Long, remoteUpdatedAt: Long): Action }` with `enum class Action { Pull, Push, Nothing }`; `suspend fun sync(context)`; a debounced (10 s) push after `CustomizationStore.changes`.
@@ -161,7 +161,7 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 
 **Files:**
 - Modify: `tv/.../ui/tv/screens/TvSettingsScreen.kt` (a "Customization" header: "Get profile from Ciel account" (pull now), "Reset Display", "Reset everything"; Display rows already cover the TV appearance fields)
-- Test: `app/src/test/java/app/ciel/haze/CustomizationUiCoverageTest.kt` gains `everyTvFieldHasAControl` (TV fields' setters occur under `tv/src/main/java`)
+- Test: `apps/android/src/test/java/app/ciel/haze/CustomizationUiCoverageTest.kt` gains `everyTvFieldHasAControl` (TV fields' setters occur under `apps/tv/src/main/java`)
 
 - [x] **Step 1: Failing test** `everyTvFieldHasAControl`.
 - [x] **Step 2: Implement** the TV rows (glass already capped by `Guardrails.apply(…, GlassDevice.Tv)` inside `CustomizationStore` on TV).
@@ -170,9 +170,9 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 ### Task 8: Web, desktop and extension
 
 **Files:**
-- Create: `web/app/src/customization/profile.ts` (`exportWebProfile(): CustomizationProfile`, `importWebProfile(json: string): ImportSummary`, `resetWebSection(section)` mapping the keys listed in the inventory's web table onto `state/player.ts`, `state/ui.ts`, `lyrics/settings.ts` and the other named stores; other keys reported "not available on web")
+- Create: `apps/web/app/src/customization/profile.ts` (`exportWebProfile(): CustomizationProfile`, `importWebProfile(json: string): ImportSummary`, `resetWebSection(section)` mapping the keys listed in the inventory's web table onto `state/player.ts`, `state/ui.ts`, `lyrics/settings.ts` and the other named stores; other keys reported "not available on web")
 - Modify: the web Settings page (a Customization section: export file, import file with the issue list, reset per section and all, "Sync with Ciel account" when signed in via the existing `account/cielAccount.ts` session)
-- Test: `web/app/src/customization/profile.test.ts`
+- Test: `apps/web/app/src/customization/profile.test.ts`
 - Extension: no settings of its own beyond the web app's; the matrix says so. Desktop runs the web app, so it gets the same editor; `closeToTray` stays desktop-only.
 
 - [x] **Step 1: Failing tests.** `exportsMappedStores` (set `ciel:player` crossfadeSec 6 → `crossfade_seconds: 6`), `importClampsAndReportsUnavailable` (`glass_blur_dp` → reported "not available on web", `crossfade_seconds: 99` → clamped), `resetSectionRestoresDefaults`, and a check that the web app honours `prefers-reduced-motion` and `prefers-reduced-transparency` over the stored theme setting.
@@ -183,7 +183,7 @@ All ten tasks are done and pushed. Where the build departed from this plan, the 
 ### Task 9: Strings and locales
 
 **Files:**
-- Modify: `app/src/main/res/values/strings.xml` and the 20 `values-*` locale files.
+- Modify: `apps/android/src/main/res/values/strings.xml` and the 20 `values-*` locale files.
 - Modify: the NetEase UI written in Phase 6 with English literals (`NeteaseAccountDialog.kt`, `NeteaseHomeSection.kt`, `SongActionsMenu.kt`'s NetEase row, `SettingsSheet.kt`'s NetEase rows, `auth/NeteaseAccount.kt` `neteaseErrorText`), removing their `shortcut:` comments. TV strings stay English, as the rest of the TV app.
 
 - [x] **Step 1: Run** `gradlew :app:testProdDebugUnitTest --tests "*LocaleStringsTest"` after adding the base strings. Expected: FAIL listing missing locales.

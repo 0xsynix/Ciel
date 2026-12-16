@@ -9,13 +9,13 @@ This document records decisions that were already made. Don't reopen them; where
 ## 0. Ground rules
 
 - **Where the code goes:** this repo, under `web/`:
-  - `web/app`: the Vite + React site.
-  - `web/extension`: the browser extension.
-  - `web/shared`: TypeScript types and protocol code used by both.
+  - `apps/web/app`: the Vite + React site.
+  - `apps/web/extension`: the browser extension.
+  - `apps/web/shared`: TypeScript types and protocol code used by both.
   - Use one package manager (pnpm workspaces) across all three.
-- **The Kotlin code is the specification.** Every feature below has a working implementation in `shared/`, `app/` or `backend/`. Read it before writing the TypeScript version.
+- **The Kotlin code is the specification.** Every feature below has a working implementation in `shared/`, `app/` or `server/`. Read it before writing the TypeScript version.
   - Port the reference behaviour faithfully first. Simplify only once you have evidence a piece is unnecessary. In this codebase, lines that looked redundant have more than once turned out to be the actual fix.
-- **Probe real responses before writing a parser.** Before writing parsers for InnerTube, addons, lyric providers or Spotify, capture a real response and save it under `web/fixtures/`.
+- **Probe real responses before writing a parser.** Before writing parsers for InnerTube, addons, lyric providers or Spotify, capture a real response and save it under `apps/web/fixtures/`.
   - A lenient JSON parser turns a wrong envelope into an empty list instead of an error, so test against those captured fixtures.
 - **Read the project memory index first** (`MEMORY.md` in the Claude project memory). The relevant entries are:
   - Listen Together party server and its sync bugs.
@@ -91,7 +91,7 @@ Surfaces:
 8. Context menus, toasts, modals, focus rings, keyboard shortcuts.
 9. Light and dark appearance, which follows `prefers-color-scheme`. Check both.
 
-Write the findings to `web/docs/apple-music-dom.md` **before** building components. Cover:
+Write the findings to `apps/web/docs/apple-music-dom.md` **before** building components. Cover:
 
 - Element hierarchy per surface.
 - Every CSS custom property Apple defines on `:root`/`body` (dump them with a script in the page), plus the colour, radius, spacing and shadow values actually in use.
@@ -101,7 +101,7 @@ Write the findings to `web/docs/apple-music-dom.md` **before** building componen
 - Lockup and artwork sizes per breakpoint, and grid column counts.
 - Scroll behaviour (sticky headers, shelf scroll-snap).
 
-Build the design tokens in `web/app/src/styles/tokens.css` from this document.
+Build the design tokens in `apps/web/app/src/styles/tokens.css` from this document.
 
 ### 2.2 What not to copy
 
@@ -146,7 +146,7 @@ Use Manifest V3 and build with WXT (or a Vite-based MV3 setup) to get Chrome and
 **Page ↔ extension messaging:**
 - Chromium: `externally_connectable` matching the site's origins (production domain plus `http://localhost:5173`), with `chrome.runtime.sendMessage(EXTENSION_ID, …)`.
 - Firefox doesn't support `externally_connectable` for web pages. Use a content script on the site's origin that relays `window.postMessage` ↔ `runtime.sendMessage`.
-- Hide both behind one `bridge` module in `web/shared`.
+- Hide both behind one `bridge` module in `apps/web/shared`.
 - The bridge contract is typed request/response pairs with a version number:
   - `ping`, which returns the version and capabilities. Use it for extension detection.
   - `yt.fetch`, `yt.authState`, `addon.fetch`, `lyrics.fetch`, `spotify.*`, `discord.*`.
@@ -193,14 +193,14 @@ Use Manifest V3 and build with WXT (or a Vite-based MV3 setup) to get Chrome and
   - The old YouTube.js browser example (dash.js + `toDash`) is marked outdated. Don't start from it.
 - **BgUtils** (https://github.com/LuanRT/BgUtils, npm `bgutils-js`): generates bot-check tokens (PO tokens) by running Google's BotGuard script. Generate tokens in the page or extension context: the user's real browser is where BotGuard expects to run.
 - **Ciel's own Kotlin implementation.** It's the behavioural reference for which client to use, what to retry, and when to fall back:
-  - `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/innertube/StreamResolver.kt`
+  - `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/innertube/StreamResolver.kt`
   - `…/innertube/InnerTubeXResolver.kt`: client catalog and cipher tiers, from the InnerTubeX library that the vivi app also uses.
   - `…/innertube/PlayerClient.kt`
   - `…/innertube/potoken/`: PO token generation on Android (a WebView runs BotGuard).
   - `…/innertube/Innertube.kt`: WEB_REMIX context; the live client version read from `https://www.youtube.com/sw.js_data` with a fallback version; SAPISIDHASH signing; `X-Goog-AuthUser`; `X-Origin`.
   - `…/innertube/InnertubeParser.kt`
-  - `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/YtMusicRepository.kt`: which endpoints back which screens.
-  - `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/sources/{StreamFormat.kt,TrackMatcher.kt,SourceTrackKeys.kt}`
+  - `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/YtMusicRepository.kt`: which endpoints back which screens.
+  - `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/sources/{StreamFormat.kt,TrackMatcher.kt,SourceTrackKeys.kt}`
 
 ### 5.2 Playback pipeline
 
@@ -214,7 +214,7 @@ Use Manifest V3 and build with WXT (or a Vite-based MV3 setup) to get Chrome and
 ### 5.3 YouTube Music sign-in (Integration 1)
 
 - There's no login screen. The extension reads the user's existing Google session cookies for `music.youtube.com`/`.youtube.com` with the `cookies` API.
-  - The Android equivalent is `app/src/main/java/app/ciel/haze/auth/{YtMusicLoginScreen.kt,WebSession.kt,AuthStore.kt}`.
+  - The Android equivalent is `apps/android/src/main/java/app/ciel/haze/auth/{YtMusicLoginScreen.kt,WebSession.kt,AuthStore.kt}`.
   - The **closest analogue** is the desktop app, which already reads cookies from installed browsers: `desktopApp/src/main/kotlin/app/ciel/haze/desktop/{DesktopBrowserCookies.kt,DesktopYouTubeAuth.kt,DesktopWebSignIn.kt}`.
 - Signed-in requests run in the background worker:
   - Cookie header from the jar.
@@ -229,10 +229,10 @@ Use Manifest V3 and build with WXT (or a Vite-based MV3 setup) to get Chrome and
 ## 6. Addons (same protocol as the app)
 
 Reference implementation:
-- `app/src/main/java/app/ciel/haze/data/sources/addon/AddonClient.kt`
+- `apps/android/src/main/java/app/ciel/haze/data/sources/addon/AddonClient.kt`
 - `…/addon/AddonModels.kt`
 - `…/addon/SourceFormats.kt`
-- `app/src/main/java/app/ciel/haze/data/sources/AddonSource.kt`
+- `apps/android/src/main/java/app/ciel/haze/data/sources/AddonSource.kt`
 
 Port the request and response shapes, caching (shared calls with manifest and stream time-to-live caches), and matching **exactly**.
 
@@ -266,10 +266,10 @@ Port the request and response shapes, caching (shared calls with manifest and st
 ### 7.1 Spotify (Integration 2)
 
 - Reference implementation:
-  - `app/src/main/java/app/ciel/haze/auth/SpotifyLoginScreen.kt`: captures the `sp_dc` cookie.
-  - `app/src/main/java/app/ciel/haze/data/canvas/{SpotifyToken.kt,SpotifyCanvas.kt}`: token from `sp_dc` (TOTP-based, via `open.spotify.com`/`accounts.spotify.com`) and a client token from `clienttoken.spotify.com/v1/clienttoken`.
-  - `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/canvas/SpotifyCanvasQuery.kt`
-  - `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/spotify/{SpotifyImporter.kt,SpotifyLibrary.kt}`: `api-partner.spotify.com/pathfinder` queries.
+  - `apps/android/src/main/java/app/ciel/haze/auth/SpotifyLoginScreen.kt`: captures the `sp_dc` cookie.
+  - `apps/android/src/main/java/app/ciel/haze/data/canvas/{SpotifyToken.kt,SpotifyCanvas.kt}`: token from `sp_dc` (TOTP-based, via `open.spotify.com`/`accounts.spotify.com`) and a client token from `clienttoken.spotify.com/v1/clienttoken`.
+  - `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/canvas/SpotifyCanvasQuery.kt`
+  - `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/spotify/{SpotifyImporter.kt,SpotifyLibrary.kt}`: `api-partner.spotify.com/pathfinder` queries.
   - Desktop: `desktopApp/.../DesktopSpotifyCanvas.kt` and `DesktopIntegrationsUi.kt`.
 - The extension reads `sp_dc` from the user's own open.spotify.com session and mints the tokens in the background worker. The page never sees `sp_dc` or the tokens.
 - Features:
@@ -280,10 +280,10 @@ Port the request and response shapes, caching (shared calls with manifest and st
 ### 7.2 Discord, setup
 
 - Reference implementation:
-  - `app/src/main/java/app/ciel/haze/auth/DiscordLoginScreen.kt`: token from discord.com `localStorage`.
-  - `shared/src/jvmSharedMain/kotlin/com/my/kizzy/{gateway,rpc,utils}`: gateway at `wss://gateway.discord.gg/?v=9&encoding=json`, external assets via `discord.com/api/v9/applications/{id}/external-assets`.
-  - `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/discord/DiscordApplication.kt`: application id.
-  - `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/presence/Presence.kt`: what the activity shows.
+  - `apps/android/src/main/java/app/ciel/haze/auth/DiscordLoginScreen.kt`: token from discord.com `localStorage`.
+  - `shared/core/src/jvmSharedMain/kotlin/com/my/kizzy/{gateway,rpc,utils}`: gateway at `wss://gateway.discord.gg/?v=9&encoding=json`, external assets via `discord.com/api/v9/applications/{id}/external-assets`.
+  - `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/discord/DiscordApplication.kt`: application id.
+  - `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/presence/Presence.kt`: what the activity shows.
 - In the extension:
   - When the user connects Discord, read the token from an open discord.com tab's `localStorage`, through a content script that runs only on the user's explicit "Connect Discord" action.
   - Hold the gateway WebSocket in the background worker. MV3 service workers sleep, so keep it alive with an offscreen document or the Chrome 116+ WebSocket keep-alive.
@@ -300,7 +300,7 @@ Port the request and response shapes, caching (shared calls with manifest and st
 
 ## 8. Listen Together
 
-Server: `https://api.ciel.example`, the Go server in `backend/`. Read `backend/README.md` in full first: the anchor-and-offset sync model is the whole design.
+Server: `https://api.ciel.example`, the Go server in `server/`. Read `server/README.md` in full first: the anchor-and-offset sync model is the whole design.
 
 ### 8.1 Server API
 - REST:
@@ -312,10 +312,10 @@ Server: `https://api.ciel.example`, the Go server in `backend/`. Read `backend/R
   - `POST /api/parties/{code}/leave`
 - Bearer token auth, as in `parseBearerToken`.
 - WebSocket: `GET /ws/parties/{code}`.
-- Frame types (defined in `backend/protocol/protocol.go`): `welcome`, `state`, `sync`, `members`, `queue`, `control` (`play`, `pause`, `seek`, `next`, `previous`), `ping`/`pong`, `activity`, `kick`, `bye`, `error`, `report`. Copy the field names from the Go structs.
+- Frame types (defined in `server/protocol/protocol.go`): `welcome`, `state`, `sync`, `members`, `queue`, `control` (`play`, `pause`, `seek`, `next`, `previous`), `ping`/`pong`, `activity`, `kick`, `bye`, `error`, `report`. Copy the field names from the Go structs.
 
 ### 8.2 Client
-- Port `app/src/main/java/app/ciel/haze/data/listentogether/{ListenTogether.kt,JamInviteLink.kt}`, `app/src/main/java/app/ciel/haze/playback/PartySync.kt` and `shared/src/jvmSharedMain/kotlin/app/ciel/haze/playback/QueueTimeline.kt` (the shared queue model).
+- Port `apps/android/src/main/java/app/ciel/haze/data/listentogether/{ListenTogether.kt,JamInviteLink.kt}`, `apps/android/src/main/java/app/ciel/haze/playback/PartySync.kt` and `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/playback/QueueTimeline.kt` (the shared queue model).
   - The memory index lists sync and queue bugs that were already fixed (the AutoPlay double-send and the duplicate-track index). Port the fixed behaviour.
 - **Clock:**
   - Time readings come from `performance.timeOrigin + performance.now()`.
@@ -327,8 +327,8 @@ Server: `https://api.ciel.example`, the Go server in `backend/`. Read `backend/R
 
 ### 8.3 Server-side changes this needs (small; the user deploys them)
 - Add the production site origin and `http://localhost:5173` to `JAM_ALLOWED_ORIGINS`.
-  - The server deliberately rejects wildcards (`backend/config/config.go`).
-  - Set it in `backend/deploy/` so `setup.sh` keeps it across rebuilds. Deploy runs on push to `main` (`.github/workflows/deploy-backend.yml`).
+  - The server deliberately rejects wildcards (`server/config/config.go`).
+  - Set it in `server/deploy/` so `setup.sh` keeps it across rebuilds. Deploy runs on push to `main` (`.github/workflows/deploy-backend.yml`).
 - **Do not** call `POST /api/presence` from the web. It rejects any request with an `Origin` header by design. If the user wants web users counted in live stats, that needs a separate, explicit server change. Ask first.
 
 ---
@@ -336,8 +336,8 @@ Server: `https://api.ciel.example`, the Go server in `backend/`. Read `backend/R
 ## 9. Replay
 
 - Reference implementation:
-  - `app/src/main/java/app/ciel/haze/data/stats/{ListeningRecorder.kt,ListeningStats.kt,ArtistFacts.kt,Backup.kt}`
-  - `app/src/main/java/app/ciel/haze/ui/replay/{ReplayModel.kt,ReplayScreen.kt,ReplayStories.kt,ReplayPoster.kt,ReplayShareSheet.kt}`
+  - `apps/android/src/main/java/app/ciel/haze/data/stats/{ListeningRecorder.kt,ListeningStats.kt,ArtistFacts.kt,Backup.kt}`
+  - `apps/android/src/main/java/app/ciel/haze/ui/replay/{ReplayModel.kt,ReplayScreen.kt,ReplayStories.kt,ReplayPoster.kt,ReplayShareSheet.kt}`
 - **Storage:** IndexedDB (via `idb`), with the same bucket model the phone keeps as JSON files: per-period buckets with track, artist and album entries, hourly and daily counters, and per-day stats (`StoredBucket`, `TrackEntry`, `NameEntry`, `DayStats`).
 - **Recording rules** (what counts as a play, minimum listened time, skips, seeks): copy `ListeningRecorder.kt` exactly.
 - **Import:** accept the phone's backup file (`Backup.kt` format) so a user's existing history comes with them.
@@ -351,7 +351,7 @@ Server: `https://api.ciel.example`, the Go server in `backend/`. Read `backend/R
 
 Use the same chain as the desktop app:
 - `desktopApp/src/main/kotlin/app/ciel/haze/desktop/DesktopLyricsClient.kt`
-- `shared/src/jvmSharedMain/kotlin/app/ciel/haze/data/lyrics/LyricsRepository.kt`
+- `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/data/lyrics/LyricsRepository.kt`
 - `…/lyrics/LyricsSource.kt`
 
 The default priority is the declaration order of `LyricsSource`, minus the `hidden` entries (SimpMusic and Megalobiz). The user can reorder and disable providers, as on the desktop:
@@ -413,7 +413,7 @@ Finish each phase, verify it in the browser and commit before starting the next.
    - Apple Music DOM report (section 2.1).
    - Read the Kira source and the extension code it relies on.
    - Fixtures: one each for InnerTube music browse, search, album, artist, `player`, a SABR exchange, an addon manifest/search/stream, and one response per lyric provider.
-   - **Done when:** `web/docs/apple-music-dom.md` and `web/fixtures/` exist.
+   - **Done when:** `apps/web/docs/apple-music-dom.md` and `apps/web/fixtures/` exist.
 2. **Scaffold.**
    - The pnpm workspace, Vite app, tokens, app shell (sidebar and player chrome) with skeletons, the router with lazy routes, and the extension skeleton with the bridge and `ping`.
    - **Done when:** the site detects the extension in Chrome and Firefox.
@@ -424,7 +424,7 @@ Finish each phase, verify it in the browser and commit before starting the next.
 5. **YouTube Music sign-in (Integration 1).** Library, likes, account switching.
 6. **Queue and player.**
    - Up Next panel, shuffle and repeat, radio and autoplay, crossfade, keyboard shortcuts.
-   - Port the queue semantics from `shared/src/jvmSharedMain/kotlin/app/ciel/haze/playback/{QueueBuilder.kt,QueueTimeline.kt,QueueWindow.kt,QueueSections.kt}`.
+   - Port the queue semantics from `shared/core/src/jvmSharedMain/kotlin/app/ciel/haze/playback/{QueueBuilder.kt,QueueTimeline.kt,QueueWindow.kt,QueueSections.kt}`.
 7. **Addons.** Full protocol, CORS fallback, DASH/FLAC playback, settings UI.
 8. **Lyrics.** Provider chain, TTML conversion, am-lyrics, steered clock, translation.
 9. **Spotify and Discord (Integrations 2 and 3).**

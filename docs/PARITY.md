@@ -1,6 +1,6 @@
 # Feature parity
 
-Checked on 2026-12-16 against the phone app, TV app, web/desktop app and the two
+Checked on 2026-12-16 against the phone app, TV app, apps/web/desktop app and the two
 donor snapshots the user named (`glass_symbols` for SF Symbols and screens,
 `additional_snapshot/ciel-main`, "cielsource"). "Gap" means the feature exists
 somewhere and is missing here.

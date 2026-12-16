@@ -58,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ciel-prod-debug
-          path: app/build/outputs/apk/prod/debug/*.apk
+          path: apps/android/build/outputs/apk/prod/debug/*.apk
 
       - name: Upload test reports
         if: failure()
@@ -74,14 +74,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: server
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
 
       - run: go build ./...
       - run: go vet ./...

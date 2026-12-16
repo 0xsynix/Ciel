@@ -1,17 +1,15 @@
 name: TV
 
-# The Android TV app builds from the phone app's sources (see tv/README.md), so
-# a change under app/, shared/, sharedUi/ or native/ can break it as easily as
+# The Android TV app builds from the phone app's sources (see apps/tv/README.md), so
+# a change under app/, shared/, shared/ui/ or shared/native/ can break it as easily as
 # one under tv/.
 on:
   push:
     branches: [main, 'integration/**']
     paths:
-      - 'tv/**'
-      - 'app/**'
+      - 'apps/tv/**'
+      - 'apps/android/**'
       - 'shared/**'
-      - 'sharedUi/**'
-      - 'native/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle.properties'
@@ -19,11 +17,9 @@ on:
       - '.github/workflows/tv.yml'
   pull_request:
     paths:
-      - 'tv/**'
-      - 'app/**'
+      - 'apps/tv/**'
+      - 'apps/android/**'
       - 'shared/**'
-      - 'sharedUi/**'
-      - 'native/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle.properties'
@@ -74,11 +70,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ciel-tv-prod-debug
-          path: tv/build/outputs/apk/prod/debug/*universal*.apk
+          path: apps/tv/build/outputs/apk/prod/debug/*universal*.apk
 
       - name: Upload build reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: tv-build-reports
-          path: tv/build/reports/
+          path: apps/tv/build/reports/

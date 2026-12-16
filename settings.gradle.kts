@@ -18,6 +18,8 @@ dependencyResolutionManagement {
 rootProject.name = "Ciel"
 include(":shared")
 include(":sharedUi")
+project(":shared").projectDir = file("shared/core")
+project(":sharedUi").projectDir = file("shared/ui")
 
 // The Android module only when there is an SDK to build it against. A machine
 // set up for the desktop alone has none, and including it there fails at
@@ -36,6 +38,8 @@ val androidSdk: String? = file("local.properties")
 if (androidSdk != null && file(androidSdk).isDirectory) {
     include(":app")
     include(":tv")
+    project(":app").projectDir = file("apps/android")
+    project(":tv").projectDir = file("apps/tv")
 } else {
     logger.lifecycle("No Android SDK found — building the desktop targets only.")
 }

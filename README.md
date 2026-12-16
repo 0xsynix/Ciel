@@ -1,8 +1,8 @@
 # Ciel
 
-![Ciel by haze waves banner](web/app/public/brand/waves-banner.png)
+![Ciel by haze waves banner](apps/web/app/public/brand/waves-banner.png)
 
-**Ciel by haze** — a music player for Android, Android TV and the web/desktop.
+**Ciel by haze** — a music player for Android, Android TV and the apps/web/desktop.
 
 ## Build
 
@@ -35,10 +35,10 @@ To package an installer for the current OS, run from `web/` with `pnpm --filter 
 
 Release builds for every platform, signing and the Ciel account server are covered in [BUILD_AND_CONFIGURATION.md](BUILD_AND_CONFIGURATION.md).
 
-The extension includes Discord presence in the site's own builds; set `$env:CIEL_STORE_BUILD='1'` for a Chrome Web Store upload, which leaves it out unless `$env:DISCORD_PRESENCE='1'`. Run backend tests from `backend/` with `go test ./...`.
+The extension includes Discord presence in the site's own builds; set `$env:CIEL_STORE_BUILD='1'` for a Chrome Web Store upload, which leaves it out unless `$env:DISCORD_PRESENCE='1'`. Run backend tests from `server/` with `go test ./...`.
 
-- Detailed web and desktop setup: [web/README.md](web/README.md).
-- Listen Together backend: [backend/README.md](backend/README.md).
+- Detailed web and desktop setup: [apps/web/README.md](apps/web/README.md).
+- Listen Together backend: [server/README.md](server/README.md).
 - Integration decisions and target coverage: [docs/INTEGRATION_MATRIX.md](docs/INTEGRATION_MATRIX.md).
 - Build status and validation gaps: [docs/INTEGRATION_VALIDATION.md](docs/INTEGRATION_VALIDATION.md).
 - Imported code and branding notices: [THIRD_PARTY.md](THIRD_PARTY.md).
@@ -47,4 +47,4 @@ Ciel is not affiliated with YouTube or Google. Use in accordance with applicable
 
 ## License
 
-GPLv3; see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and the component-specific license and notice files. Ciel is a modified distribution, not the original upstream project.
+GPLv3; see [LICENSE](LICENSE), [THIRD_PARTY.md](THIRD_PARTY.md), and the component-specific license and notice files. Ciel is a modified distribution, not the original upstream project.

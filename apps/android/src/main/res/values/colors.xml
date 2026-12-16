@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <!-- Ciel's red, from the launcher icon's gradient: Android Auto's accent. -->
+    <color name="ciel_red">#FFFA233B</color>
+    <color name="ciel_red_light">#FFFB5C74</color>
+</resources>
