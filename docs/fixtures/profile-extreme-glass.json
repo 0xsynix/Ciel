@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "values": {
+    "theme_mode": "LIGHT",
+    "liquid_glass": true,
+    "glass_performance": false,
+    "glass_blur_dp": 40.0,
+    "glass_lens_height": 1.0,
+    "glass_lens_amount": 1.0,
+    "glass_vibrancy": 3.0,
+    "glass_surface_opacity": 0.0,
+    "glass_highlight_opacity": 1.0,
+    "glass_chromatic_aberration": true,
+    "glass_depth_effect": true,
+    "progressive_blur": true,
+    "full_bleed_artwork": true,
+    "full_bleed_detail_artwork": true,
+    "player_theme": "DEFAULT",
+    "tv_theme": "dynamic_artwork",
+    "tv_liquid_glass": true,
+    "tv_blur_intensity": 1.0,
+    "tv_ui_scale": 1.4
+  }
+}

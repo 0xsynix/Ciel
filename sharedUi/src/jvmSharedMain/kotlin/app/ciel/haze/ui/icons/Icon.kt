@@ -1,0 +1,190 @@
+package app.ciel.haze.ui.icons
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.Group
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.Path
+import androidx.compose.ui.graphics.vector.VectorComposable
+import androidx.compose.ui.graphics.vector.VectorGroup
+import androidx.compose.ui.graphics.vector.VectorNode
+import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ciel.haze.ui.player.PlayerSettings
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
+import androidx.compose.material3.Icon as MaterialIcon
+
+/**
+ * Where SF Symbols are installed (Android and TV), an icon bounces layer by
+ * layer, as Apple's `.bounce.byLayer` does, when it is tapped or its symbol
+ * changes. Desktop keeps Material icons and draws them still.
+ */
+object SymbolMotion {
+    @Volatile var enabled: Boolean = false
+
+    /** Transport controls, chevrons and ellipses are tapped too often to animate. */
+    @Volatile var still: Set<ImageVector> = emptySet()
+}
+
+@Composable
+fun Icon(
+    imageVector: ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+) {
+    if (!SymbolMotion.enabled || imageVector in SymbolMotion.still) {
+        MaterialIcon(imageVector, contentDescription, modifier, tint)
+        return
+    }
+    val reduceMotion by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val progress = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val layers = remember(imageVector) { layerCount(imageVector.root) }
+    val play: () -> Unit = {
+        if (!reduceMotion) scope.launch {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(bounceMillis(layers), easing = LinearEasing))
+            progress.snapTo(0f)
+        }
+    }
+    val first = remember { booleanArrayOf(true) }
+    LaunchedEffect(imageVector) {
+        if (first[0]) first[0] = false else play()
+    }
+    val painter = rememberVectorPainter(
+        defaultWidth = imageVector.defaultWidth,
+        defaultHeight = imageVector.defaultHeight,
+        viewportWidth = imageVector.viewportWidth,
+        viewportHeight = imageVector.viewportHeight,
+        name = imageVector.name,
+        tintBlendMode = imageVector.tintBlendMode,
+        autoMirror = imageVector.autoMirror,
+    ) { w, h ->
+        Bouncing(imageVector.root, progress.value, w / 2f, h, layerParent = true)
+    }
+    MaterialIcon(
+        painter,
+        contentDescription,
+        modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                if (waitForUpOrCancellation(PointerEventPass.Initial) != null) play()
+            }
+        },
+        tint,
+    )
+}
+
+@Composable
+fun Icon(painter: Painter, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) =
+    MaterialIcon(painter, contentDescription, modifier, tint)
+
+@Composable
+fun Icon(bitmap: ImageBitmap, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) =
+    MaterialIcon(bitmap, contentDescription, modifier, tint)
+
+private const val LAYER_MILLIS = 420
+private const val LAYER_STAGGER = 90
+
+internal fun bounceMillis(layers: Int) = LAYER_MILLIS + LAYER_STAGGER * (layers - 1).coerceAtLeast(0)
+
+/** The layers are the children of the first group that has more than one. */
+internal fun layerCount(group: VectorGroup): Int {
+    var g = group
+    while (g.size == 1 && g[0] is VectorGroup) g = g[0] as VectorGroup
+    return g.size.coerceAtLeast(1)
+}
+
+/**
+ * Layer [index]'s scale at [progress] through the whole effect: a quick swell
+ * that settles back, each layer starting [LAYER_STAGGER] ms after the one before.
+ */
+internal fun layerScale(index: Int, layers: Int, progress: Float): Float {
+    if (progress <= 0f || progress >= 1f) return 1f
+    val total = bounceMillis(layers).toFloat()
+    val t = ((progress * total - index * LAYER_STAGGER) / LAYER_MILLIS).coerceIn(0f, 1f)
+    if (t == 0f || t == 1f) return 1f
+    return 1f + 0.2f * sin(PI * 1.5 * t).toFloat() * exp(-2.5f * t)
+}
+
+/**
+ * Draws [group] as it is, wrapping each layer in a scale about the symbol's
+ * foot, the way a bounce pushes up from its baseline.
+ */
+@Composable
+@VectorComposable
+private fun Bouncing(group: VectorGroup, progress: Float, pivotX: Float, pivotY: Float, layerParent: Boolean) {
+    val layerLevel = layerParent && !(group.size == 1 && group[0] is VectorGroup)
+    val layers = group.size
+    for (i in 0 until group.size) {
+        val node = group[i]
+        if (layerLevel) {
+            val s = layerScale(i, layers, progress)
+            Group(scaleX = s, scaleY = s, pivotX = pivotX, pivotY = pivotY) {
+                Node(node, progress, pivotX, pivotY, layerParent = false)
+            }
+        } else {
+            Node(node, progress, pivotX, pivotY, layerParent)
+        }
+    }
+}
+
+@Composable
+@VectorComposable
+private fun Node(node: VectorNode, progress: Float, pivotX: Float, pivotY: Float, layerParent: Boolean) {
+    when (node) {
+        is VectorGroup -> Group(
+            name = node.name,
+            rotation = node.rotation,
+            pivotX = node.pivotX,
+            pivotY = node.pivotY,
+            scaleX = node.scaleX,
+            scaleY = node.scaleY,
+            translationX = node.translationX,
+            translationY = node.translationY,
+            clipPathData = node.clipPathData,
+        ) {
+            // The pivot is in the viewport's space; undo this group's own move and scale.
+            val px = (pivotX - node.translationX - node.pivotX) / node.scaleX + node.pivotX
+            val py = (pivotY - node.translationY - node.pivotY) / node.scaleY + node.pivotY
+            Bouncing(node, progress, px, py, layerParent)
+        }
+        is VectorPath -> Path(
+            pathData = node.pathData,
+            pathFillType = node.pathFillType,
+            name = node.name,
+            fill = node.fill,
+            fillAlpha = node.fillAlpha,
+            stroke = node.stroke,
+            strokeAlpha = node.strokeAlpha,
+            strokeLineWidth = node.strokeLineWidth,
+            strokeLineCap = node.strokeLineCap,
+            strokeLineJoin = node.strokeLineJoin,
+            strokeLineMiter = node.strokeLineMiter,
+            trimPathStart = node.trimPathStart,
+            trimPathEnd = node.trimPathEnd,
+            trimPathOffset = node.trimPathOffset,
+        )
+    }
+}

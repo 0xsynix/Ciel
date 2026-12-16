@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "values": {
+    "theme_mode": "DARK",
+    "liquid_glass": false,
+    "reduce_dynamic_blur": true,
+    "disable_blend_effects": true,
+    "progressive_blur": false,
+    "animated_canvas": false,
+    "disable_artist_video": true,
+    "full_bleed_artwork": false,
+    "hide_volume_bar": true,
+    "hide_player_handle": true,
+    "hide_song_status": true,
+    "player_theme": "SIMPLE",
+    "haptic_feedback_enabled": false,
+    "reduce_animation": true,
+    "tv_theme": "pure_black",
+    "tv_liquid_glass": false,
+    "tv_player_style": "AMOLED",
+    "tv_ui_scale": 0.8
+  }
+}

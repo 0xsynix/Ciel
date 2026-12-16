@@ -1,0 +1,81 @@
+# Gradle
+.gradle/
+.vscode/
+/build/
+/app/build/
+build/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+
+# Local configuration file (SDK path, etc.)
+local.properties
+
+# Kotlin
+.kotlin/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# Log/OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# JavaScript workspace dependencies and generated outputs
+**/node_modules/
+**/.output/
+**/dist/
+**/release/
+**/.cache/
+**/.pnpm-store/
+/web/desktop/out/
+/web/desktop/renderer/
+/web/extension/.output/
+/web/app/public/downloads/
+
+**/go-build-cache/
+**/go-mod-cache/
+
+# Source snapshots and archives — kept outside the repository
+*.zip
+*.7z
+
+# Local credentials and environment files (keep example templates)
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+google-services.json
+client_secret*.json
+*.p12
+*.pem
+
+# Release signing — never commit the key or its passwords
+keystore.properties
+*.jks
+*.keystore
+
+# Project scratch / debug artifacts
+.shots/
+.tmp_verify/
+.debug/
+
+# AI agent configuration
+AGENTS.md
+/output/
+
+# Built packages — release APKs/bundles are handed out, never committed
+*.apk
+*.aab
+
+# Claude Code session files (launch configs, worktrees)
+.claude/
