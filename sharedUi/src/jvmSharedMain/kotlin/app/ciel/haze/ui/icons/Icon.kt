@@ -27,7 +27,8 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import app.ciel.haze.ui.components.rememberReducedMotion
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.MotionDurationScale
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -66,7 +67,9 @@ fun Icon(
         MaterialIcon(imageVector, contentDescription, modifier, tint)
         return
     }
-    val reduceMotion by rememberUpdatedState(rememberReducedMotion())
+    // Like the mood cards: only the system's "remove animations" stops it, not the app's Reduce animation.
+    val systemScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor
+    val reduceMotion by rememberUpdatedState(systemScale == 0f)
     val bounces = remember { mutableIntStateOf(0) }
     LaunchedEffect(imageVector, bounceKey) { if (!reduceMotion) bounces.intValue++ }
     val tapping = modifier.pointerInput(Unit) {
