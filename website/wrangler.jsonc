@@ -1,0 +1,12 @@
+{
+  // ciel.party homepage. Reuses the existing ciel-site Worker so App Links, share links and redirects keep working.
+  "name": "ciel-site",
+  "main": "../web/site-worker/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "ciel.party", "custom_domain": true }]
+}

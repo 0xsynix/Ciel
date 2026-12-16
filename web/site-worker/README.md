@@ -12,6 +12,12 @@ existing redirects and static assets, and adds:
   these itself; a browser that reaches them tries the app on Android and otherwise
   lands on the home page.
 
-Deploy by uploading `worker.js` as a new version of `ciel-site`, keeping its
+- `/api/new-releases`: 9 new albums from YouTube Music's public new-releases feed
+  (`id`, `title`, `artist`, `art`), validated and cached at the edge for 6 hours.
+  The homepage cover grid uses it and keeps its built-in covers when it fails.
+  Test the parser with `node --test web/site-worker/worker.test.mjs`.
+
+The static pages are in [`website/`](../../website/); `website/wrangler.jsonc` deploys
+them together with this Worker. Deploy by uploading `worker.js` as a new version of `ciel-site`, keeping its
 `ASSETS` binding, and set the secret with
 `wrangler secret put ANDROID_CERT_SHA256 --name ciel-site`.
