@@ -690,12 +690,9 @@
     <string name="listen_together_subtitle">Bir kod paylaş, aynı müziği aynı anda dinleyin</string>
     <string name="listen_together_in_party">Partide · %1$s</string>
     <string name="listen_together_sign_in_footer">Birlikte dinlemek için hesap gerekir; böylece partideki herkes kimlerin olduğunu görür.</string>
-    <string name="listen_together_server">Parti sunucusu</string>
     <string name="listen_together_server_online">Çevrimiçi · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Çevrimiçi (varsayılan yedek) · %1$d ms</string>
     <string name="listen_together_server_offline">Şu anda erişilemiyor</string>
     <string name="listen_together_server_checking">Kontrol ediliyor…</string>
-    <string name="listen_together_server_unknown">Kontrol etmek için dokun</string>
     <string name="listen_together_custom_server">Kendi sunucunu kullan</string>
     <string name="listen_together_custom_server_footer">Yerleşik sunucuyu kullanmak için boş bırak. Kendi kopyanı çalıştırıyorsan partideki herkesin aynı adresi göstermesi gerekir.</string>
     <string name="listen_together_using_default">Yerleşik sunucu kullanılıyor</string>
@@ -1521,8 +1518,6 @@
     <string name="customization_warning_heavy_blur">Bu kadar güçlü bulanıklık eski telefonlarda takılabilir. Cam performans modu akıcı tutar.</string>
     <string name="customization_warning_refresh">60 Hz üzeri yenileme hızı daha fazla pil kullanır.</string>
     <string name="ciel_account_title">Ciel hesabı</string>
-    <string name="ciel_account_checking">Kontrol ediliyor…</string>
-    <string name="ciel_account_unavailable">Bu sunucuda Ciel hesapları kullanılamıyor.</string>
     <string name="ciel_account_sign_in_prompt">Özelleştirmelerini cihazların arasında eşitlemek için oturum aç.</string>
     <string name="ciel_account_continue_with">%1$s ile devam et</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1607,9 +1602,7 @@
     <string name="download_while_listening">Dinlerken kaydet</string>
     <string name="download_while_listening_subtitle">Her şarkıyı %1$d saniye dinledikten sonra kaydeder</string>
     <string name="download_while_listening_after">Şu süreden sonra kaydet</string>
-    <string name="app_lock">Uygulama kilidi</string>
     <string name="app_lock_subtitle">Ciel açılırken yüz, parmak izi veya ekran kilidi iste</string>
-    <string name="app_lock_needs_screen_lock">Önce bu telefonda bir ekran kilidi ayarla</string>
     <string name="app_lock_prompt">Ciel kilidini aç</string>
     <string name="app_lock_locked">Ciel kilitli</string>
     <string name="app_lock_unlock">Kilidi aç</string>

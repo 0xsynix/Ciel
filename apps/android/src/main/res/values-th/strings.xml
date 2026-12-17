@@ -672,12 +672,9 @@
     <string name="listen_together_subtitle">แชร์รหัสแล้วเล่นเพลงเดียวกันพร้อมกัน</string>
     <string name="listen_together_in_party">อยู่ในปาร์ตี้ · %1$s</string>
     <string name="listen_together_sign_in_footer">การฟังด้วยกันต้องมีบัญชี เพื่อให้ทุกคนในปาร์ตี้เห็นว่ามีใครอยู่ด้วย</string>
-    <string name="listen_together_server">เซิร์ฟเวอร์ปาร์ตี้</string>
     <string name="listen_together_server_online">ออนไลน์ · %1$d มิลลิวินาที</string>
-    <string name="listen_together_server_online_fallback">ออนไลน์ (สำรองเริ่มต้น) · %1$d มิลลิวินาที</string>
     <string name="listen_together_server_offline">ติดต่อไม่ได้ในตอนนี้</string>
     <string name="listen_together_server_checking">กำลังตรวจสอบ…</string>
-    <string name="listen_together_server_unknown">แตะเพื่อตรวจสอบ</string>
     <string name="listen_together_custom_server">ใช้เซิร์ฟเวอร์ของคุณเอง</string>
     <string name="listen_together_custom_server_footer">เว้นว่างไว้เพื่อใช้เซิร์ฟเวอร์ที่มีมาให้ ถ้าคุณรันสำเนาของตัวเอง ทุกคนในปาร์ตี้ต้องชี้ไปที่เซิร์ฟเวอร์เดียวกัน</string>
     <string name="listen_together_using_default">กำลังใช้เซิร์ฟเวอร์ที่มีมาให้</string>
@@ -1544,8 +1541,6 @@
     <string name="customization_warning_heavy_blur">การเบลอแรงขนาดนี้อาจกระตุกบนโทรศัพท์รุ่นเก่า โหมดประสิทธิภาพกระจกช่วยให้ลื่นไหล</string>
     <string name="customization_warning_refresh">อัตรารีเฟรชที่สูงกว่า 60 Hz ใช้แบตเตอรี่มากขึ้น</string>
     <string name="ciel_account_title">บัญชี Ciel</string>
-    <string name="ciel_account_checking">กำลังตรวจสอบ…</string>
-    <string name="ciel_account_unavailable">เซิร์ฟเวอร์นี้ไม่รองรับบัญชี Ciel</string>
     <string name="ciel_account_sign_in_prompt">ลงชื่อเข้าใช้เพื่อซิงค์การปรับแต่งระหว่างอุปกรณ์ของคุณ</string>
     <string name="ciel_account_continue_with">ดำเนินการต่อด้วย %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1630,9 +1625,7 @@
     <string name="download_while_listening">บันทึกขณะฟัง</string>
     <string name="download_while_listening_subtitle">บันทึกแต่ละเพลงเมื่อฟังครบ %1$d วินาที</string>
     <string name="download_while_listening_after">บันทึกหลังจาก</string>
-    <string name="app_lock">ล็อกแอป</string>
     <string name="app_lock_subtitle">ขอใบหน้า ลายนิ้วมือ หรือการล็อกหน้าจอเมื่อเปิด Ciel</string>
-    <string name="app_lock_needs_screen_lock">ตั้งค่าการล็อกหน้าจอบนโทรศัพท์นี้ก่อน</string>
     <string name="app_lock_prompt">ปลดล็อก Ciel</string>
     <string name="app_lock_locked">Ciel ถูกล็อกอยู่</string>
     <string name="app_lock_unlock">ปลดล็อก</string>

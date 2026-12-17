@@ -652,12 +652,9 @@
     <string name="listen_together_subtitle">Teile einen Code und hört dieselbe Musik, synchron</string>
     <string name="listen_together_in_party">In einer Party · %1$s</string>
     <string name="listen_together_sign_in_footer">Gemeinsames Hören braucht ein Konto, damit jeder in der Party sieht, wer sonst dabei ist.</string>
-    <string name="listen_together_server">Party-Server</string>
     <string name="listen_together_server_online">Online · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Online (Standard-Fallback) · %1$d ms</string>
     <string name="listen_together_server_offline">Momentan nicht erreichbar</string>
     <string name="listen_together_server_checking">Wird geprüft…</string>
-    <string name="listen_together_server_unknown">Zum Prüfen tippen</string>
     <string name="listen_together_custom_server">Eigenen Server nutzen</string>
     <string name="listen_together_custom_server_footer">Leer lassen, um den eingebauten Server zu nutzen. Wenn du eine eigene Kopie betreibst, müssen alle in der Party auf denselben Server zeigen.</string>
     <string name="listen_together_using_default">Eingebauter Server wird genutzt</string>
@@ -1564,8 +1561,6 @@
     <string name="customization_warning_heavy_blur">So starke Unschärfe kann auf älteren Handys ruckeln. Der Glas-Leistungsmodus hält es flüssig.</string>
     <string name="customization_warning_refresh">Eine Bildrate über 60 Hz verbraucht mehr Akku.</string>
     <string name="ciel_account_title">Ciel-Konto</string>
-    <string name="ciel_account_checking">Wird geprüft…</string>
-    <string name="ciel_account_unavailable">Ciel-Konten sind auf diesem Server nicht verfügbar.</string>
     <string name="ciel_account_sign_in_prompt">Melde dich an, um deine Anpassungen zwischen deinen Geräten zu synchronisieren.</string>
     <string name="ciel_account_continue_with">Weiter mit %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1650,9 +1645,7 @@
     <string name="download_while_listening">Beim Hören speichern</string>
     <string name="download_while_listening_subtitle">Speichert jeden Song, nachdem du %1$d Sekunden gehört hast</string>
     <string name="download_while_listening_after">Speichern nach</string>
-    <string name="app_lock">App-Sperre</string>
     <string name="app_lock_subtitle">Beim Öffnen von Ciel nach Gesicht, Fingerabdruck oder Displaysperre fragen</string>
-    <string name="app_lock_needs_screen_lock">Richte zuerst eine Displaysperre auf diesem Handy ein</string>
     <string name="app_lock_prompt">Ciel entsperren</string>
     <string name="app_lock_locked">Ciel ist gesperrt</string>
     <string name="app_lock_unlock">Entsperren</string>

@@ -60,10 +60,13 @@ class UpdateAssetSelectionTest {
 
     @Test
     fun `TV skips a newer release that has no TV APK`() {
-        val update = AppUpdateChecker.findTvUpdate(
+        val update = AppUpdateChecker.findUpdate(
             releases(listOf("Ciel-v1.12.apk"), listOf("Ciel-v1.11.apk", "CielTV-v1.11.apk")),
             listOf("arm64-v8a"),
             "CielTV-",
+            false,
+            null,
+            null,
         )
         assertEquals("1.11", update?.version)
         assertEquals("CielTV-v1.11.apk", update?.asset?.name)
@@ -71,16 +74,19 @@ class UpdateAssetSelectionTest {
 
     @Test
     fun `TV version comes from the file name, not the release order`() {
-        val update = AppUpdateChecker.findTvUpdate(
+        val update = AppUpdateChecker.findUpdate(
             releases(listOf("CielTV-v1.9.apk"), listOf("CielTV-v1.10.1_arm64-v8a.apk")),
             listOf("arm64-v8a"),
             "CielTV-",
+            false,
+            null,
+            null,
         )
         assertEquals("1.10.1", update?.version)
     }
 
     @Test
     fun `TV has nothing to offer when no release has a TV APK`() {
-        assertNull(AppUpdateChecker.findTvUpdate(releases(listOf("Ciel-v1.12.apk")), emptyList(), "CielTV-"))
+        assertNull(AppUpdateChecker.findUpdate(releases(listOf("Ciel-v1.12.apk")), emptyList(), "CielTV-", false, null, null))
     }
 }

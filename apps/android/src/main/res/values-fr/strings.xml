@@ -653,12 +653,9 @@
     <string name="listen_together_subtitle">Partagez un code et écoutez la même musique, en même temps</string>
     <string name="listen_together_in_party">Dans une session · %1$s</string>
     <string name="listen_together_sign_in_footer">L\'écoute commune nécessite un compte, pour que chacun puisse voir qui d\'autre participe.</string>
-    <string name="listen_together_server">Serveur de session</string>
     <string name="listen_together_server_online">En ligne · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">En ligne (secours par défaut) · %1$d ms</string>
     <string name="listen_together_server_offline">Injoignable pour le moment</string>
     <string name="listen_together_server_checking">Vérification…</string>
-    <string name="listen_together_server_unknown">Appuyez pour vérifier</string>
     <string name="listen_together_custom_server">Utiliser votre propre serveur</string>
     <string name="listen_together_custom_server_footer">Laissez ce champ vide pour utiliser le serveur intégré. Si vous hébergez votre propre copie, tout le monde dans la session doit pointer vers le même.</string>
     <string name="listen_together_using_default">Serveur intégré utilisé</string>
@@ -1574,8 +1571,6 @@
     <string name="customization_warning_heavy_blur">Un flou aussi fort peut saccader sur les anciens téléphones. Le mode performance du verre le garde fluide.</string>
     <string name="customization_warning_refresh">Une fréquence supérieure à 60 Hz consomme plus de batterie.</string>
     <string name="ciel_account_title">Compte Ciel</string>
-    <string name="ciel_account_checking">Vérification…</string>
-    <string name="ciel_account_unavailable">Les comptes Ciel ne sont pas disponibles sur ce serveur.</string>
     <string name="ciel_account_sign_in_prompt">Connectez-vous pour synchroniser votre personnalisation entre vos appareils.</string>
     <string name="ciel_account_continue_with">Continuer avec %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1660,9 +1655,7 @@
     <string name="download_while_listening">Enregistrer pendant l’écoute</string>
     <string name="download_while_listening_subtitle">Enregistre chaque titre après %1$d secondes d’écoute</string>
     <string name="download_while_listening_after">Enregistrer après</string>
-    <string name="app_lock">Verrouillage de l’app</string>
     <string name="app_lock_subtitle">Demander ton visage, ton empreinte ou le verrouillage de l’écran à l’ouverture de Ciel</string>
-    <string name="app_lock_needs_screen_lock">Configure d’abord un verrouillage de l’écran sur ce téléphone</string>
     <string name="app_lock_prompt">Déverrouiller Ciel</string>
     <string name="app_lock_locked">Ciel est verrouillé</string>
     <string name="app_lock_unlock">Déverrouiller</string>

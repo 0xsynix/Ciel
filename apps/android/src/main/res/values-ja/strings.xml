@@ -635,12 +635,9 @@
     <string name="listen_together_subtitle">コードを共有して、同じ音楽を同時に再生</string>
     <string name="listen_together_in_party">パーティー中 · %1$s</string>
     <string name="listen_together_sign_in_footer">一緒に聴くにはアカウントが必要です。パーティーの全員が、ほかに誰がいるかを見られるようにするためです。</string>
-    <string name="listen_together_server">パーティーサーバー</string>
     <string name="listen_together_server_online">オンライン · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">オンライン（既定のフォールバック） · %1$d ms</string>
     <string name="listen_together_server_offline">今は接続できません</string>
     <string name="listen_together_server_checking">確認中…</string>
-    <string name="listen_together_server_unknown">タップして確認</string>
     <string name="listen_together_custom_server">自分のサーバーを使う</string>
     <string name="listen_together_custom_server_footer">空のままにすると内蔵サーバーを使います。自分でコピーを動かしている場合は、パーティーの全員が同じサーバーを指している必要があります。</string>
     <string name="listen_together_using_default">内蔵サーバーを使用中</string>
@@ -1539,8 +1536,6 @@
     <string name="customization_warning_heavy_blur">これほど強いぼかしは古いスマートフォンでカクつくことがあります。ガラスのパフォーマンスモードで滑らかになります。</string>
     <string name="customization_warning_refresh">60 Hzを超えるリフレッシュレートはバッテリーを多く使います。</string>
     <string name="ciel_account_title">Ciel アカウント</string>
-    <string name="ciel_account_checking">確認中…</string>
-    <string name="ciel_account_unavailable">このサーバーでは Ciel アカウントを利用できません。</string>
     <string name="ciel_account_sign_in_prompt">サインインすると、カスタマイズをデバイス間で同期できます。</string>
     <string name="ciel_account_continue_with">%1$s で続ける</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1625,9 +1620,7 @@
     <string name="download_while_listening">聴きながら保存</string>
     <string name="download_while_listening_subtitle">%1$d秒聴いた曲を保存します</string>
     <string name="download_while_listening_after">保存するまで</string>
-    <string name="app_lock">アプリロック</string>
     <string name="app_lock_subtitle">Cielを開くときに顔、指紋、画面ロックを求めます</string>
-    <string name="app_lock_needs_screen_lock">先にこのスマホで画面ロックを設定してください</string>
     <string name="app_lock_prompt">Cielのロックを解除</string>
     <string name="app_lock_locked">Cielはロックされています</string>
     <string name="app_lock_unlock">ロック解除</string>

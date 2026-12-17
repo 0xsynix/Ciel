@@ -34,22 +34,6 @@ enum class AppThemeOption(
     }
 }
 
-@Immutable
-data class TvThemePalette(
-    val background: Color,
-    val backgroundElevated: Color,
-    val surface: Color,
-    val surfaceVariant: Color,
-    val surfaceFocused: Color,
-    val surfaceSelected: Color,
-    val textPrimary: Color,
-    val textSecondary: Color,
-    val textMuted: Color,
-    val accent: Color,
-    val accentGlow: Color,
-    val borderFocused: Color,
-)
-
 sealed class NicknameValidationResult {
     data object Valid : NicknameValidationResult()
     data class Invalid(val reason: String) : NicknameValidationResult()

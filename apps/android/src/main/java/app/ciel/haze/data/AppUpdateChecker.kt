@@ -184,20 +184,6 @@ object AppUpdateChecker {
         }
     }
 
-    /**
-     * A release only carries the TV app when the TV app changed, so the latest
-     * release says nothing about it. This takes the highest-versioned TV APK
-     * among the recent releases instead, reading the version off the file's
-     * name (`CielTV-v1.11.apk`) rather than the release's tag, so an older
-     * TV build attached to a newer release is not offered as that newer one.
-     * Null when none of them has a TV APK for this device.
-     */
-    internal fun findTvUpdate(
-        releases: JsonArray,
-        supportedAbis: List<String>,
-        prefix: String,
-    ): Candidate? = findUpdate(releases, supportedAbis, prefix, false, null, null)
-
     private data class ReleaseMetadata(val code: Int, val channel: String, val version: String, val run: Int)
     private val metadataMarker = Regex("""<!--\s*ciel-release\s+(\{[^\r\n]*?\})\s*-->""")
     private val versionPattern = Regex("""\d+\.\d+(?:\.\d+){0,2}""")

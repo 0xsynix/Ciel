@@ -635,12 +635,9 @@
     <string name="listen_together_subtitle">分享一個程式碼，同步播放同一首音樂</string>
     <string name="listen_together_in_party">派對中 · %1$s</string>
     <string name="listen_together_sign_in_footer">一起聽需要賬號，這樣派對裡的每個人都能看到還有誰在。</string>
-    <string name="listen_together_server">派對伺服器</string>
     <string name="listen_together_server_online">線上 · %1$d 毫秒</string>
-    <string name="listen_together_server_online_fallback">線上（預設備用）· %1$d 毫秒</string>
     <string name="listen_together_server_offline">目前無法連線</string>
     <string name="listen_together_server_checking">正在檢查…</string>
-    <string name="listen_together_server_unknown">點按以檢查</string>
     <string name="listen_together_custom_server">使用自己的伺服器</string>
     <string name="listen_together_custom_server_footer">留空則使用內建伺服器。如果你執行自己的副本，派對中的所有人都必須指向同一個。</string>
     <string name="listen_together_using_default">正在使用內建伺服器</string>
@@ -1538,8 +1535,6 @@
     <string name="customization_warning_heavy_blur">這麼強的模糊在舊手機上可能卡頓。玻璃效能模式可保持流暢。</string>
     <string name="customization_warning_refresh">高於 60 Hz 的更新率較耗電。</string>
     <string name="ciel_account_title">Ciel 帳號</string>
-    <string name="ciel_account_checking">正在檢查…</string>
-    <string name="ciel_account_unavailable">這部伺服器不支援 Ciel 帳號。</string>
     <string name="ciel_account_sign_in_prompt">登入後即可在你的裝置間同步自訂設定。</string>
     <string name="ciel_account_continue_with">使用 %1$s 繼續</string>
     <string name="netease_title">網易雲音樂</string>
@@ -1624,9 +1619,7 @@
     <string name="download_while_listening">邊聽邊儲存</string>
     <string name="download_while_listening_subtitle">收聽 %1$d 秒後儲存每首歌</string>
     <string name="download_while_listening_after">儲存時機</string>
-    <string name="app_lock">應用程式鎖</string>
     <string name="app_lock_subtitle">開啟 Ciel 時要求臉孔、指紋或螢幕鎖定</string>
-    <string name="app_lock_needs_screen_lock">請先在這支手機上設定螢幕鎖定</string>
     <string name="app_lock_prompt">解鎖 Ciel</string>
     <string name="app_lock_locked">Ciel 已鎖定</string>
     <string name="app_lock_unlock">解鎖</string>

@@ -869,12 +869,9 @@
     <string name="listen_together_subtitle">코드를 공유하고 같은 음악을 동시에 재생합니다</string>
     <string name="listen_together_in_party">파티 중 · %1$s</string>
     <string name="listen_together_sign_in_footer">함께 듣기를 이용하려면, 누가 들어왔는지 확인할 수 있도록 계정이 필요합니다.</string>
-    <string name="listen_together_server">파티 서버</string>
     <string name="listen_together_server_online">온라인 · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">온라인 (기본 폴백) · %1$d ms</string>
     <string name="listen_together_server_offline">지금은 연결할 수 없습니다</string>
     <string name="listen_together_server_checking">확인 중…</string>
-    <string name="listen_together_server_unknown">눌러서 확인</string>
     <string name="listen_together_custom_server">내 서버 사용</string>
     <string name="listen_together_custom_server_footer">비워두면 기본 서버를 사용합니다. 자체 서버를 실행하는 경우, 파티의 모든 인원이 동일한 서버를 지정해야 합니다.</string>
     <string name="listen_together_using_default">기본 서버 사용 중</string>
@@ -1398,8 +1395,6 @@
     <string name="customization_warning_heavy_blur">이렇게 강한 흐림은 오래된 휴대전화에서 끊길 수 있습니다. 유리 성능 모드를 사용하면 부드럽게 유지됩니다.</string>
     <string name="customization_warning_refresh">60Hz를 넘는 주사율은 배터리를 더 많이 사용합니다.</string>
     <string name="ciel_account_title">Ciel 계정</string>
-    <string name="ciel_account_checking">확인 중…</string>
-    <string name="ciel_account_unavailable">이 서버에서는 Ciel 계정을 사용할 수 없습니다.</string>
     <string name="ciel_account_sign_in_prompt">로그인하면 기기 간에 맞춤 설정을 동기화할 수 있습니다.</string>
     <string name="ciel_account_continue_with">%1$s(으)로 계속</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1484,9 +1479,7 @@
     <string name="download_while_listening">들으면서 저장</string>
     <string name="download_while_listening_subtitle">%1$d초 동안 들은 곡을 저장합니다</string>
     <string name="download_while_listening_after">저장 시점</string>
-    <string name="app_lock">앱 잠금</string>
     <string name="app_lock_subtitle">Ciel을 열 때 얼굴, 지문 또는 화면 잠금을 요청</string>
-    <string name="app_lock_needs_screen_lock">먼저 이 휴대폰에 화면 잠금을 설정하세요</string>
     <string name="app_lock_prompt">Ciel 잠금 해제</string>
     <string name="app_lock_locked">Ciel이 잠겨 있습니다</string>
     <string name="app_lock_unlock">잠금 해제</string>

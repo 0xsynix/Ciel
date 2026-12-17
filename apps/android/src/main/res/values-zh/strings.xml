@@ -635,12 +635,9 @@
     <string name="listen_together_subtitle">分享一个代码，同步播放同一首音乐</string>
     <string name="listen_together_in_party">派对中 · %1$s</string>
     <string name="listen_together_sign_in_footer">一起听需要账号，这样派对里的每个人都能看到还有谁在。</string>
-    <string name="listen_together_server">派对服务器</string>
     <string name="listen_together_server_online">在线 · %1$d 毫秒</string>
-    <string name="listen_together_server_online_fallback">在线（默认备用）· %1$d 毫秒</string>
     <string name="listen_together_server_offline">目前无法连接</string>
     <string name="listen_together_server_checking">正在检查…</string>
-    <string name="listen_together_server_unknown">点按以检查</string>
     <string name="listen_together_custom_server">使用自己的服务器</string>
     <string name="listen_together_custom_server_footer">留空则使用内置服务器。如果你运行自己的副本，派对中的所有人都必须指向同一个。</string>
     <string name="listen_together_using_default">正在使用内置服务器</string>
@@ -1538,8 +1535,6 @@
     <string name="customization_warning_heavy_blur">这么强的模糊在旧手机上可能卡顿。玻璃性能模式可保持流畅。</string>
     <string name="customization_warning_refresh">高于 60 Hz 的刷新率更耗电。</string>
     <string name="ciel_account_title">Ciel 账号</string>
-    <string name="ciel_account_checking">正在检查…</string>
-    <string name="ciel_account_unavailable">此服务器不支持 Ciel 账号。</string>
     <string name="ciel_account_sign_in_prompt">登录后即可在你的设备间同步个性化设置。</string>
     <string name="ciel_account_continue_with">使用 %1$s 继续</string>
     <string name="netease_title">网易云音乐</string>
@@ -1624,9 +1619,7 @@
     <string name="download_while_listening">边听边保存</string>
     <string name="download_while_listening_subtitle">收听 %1$d 秒后保存每首歌</string>
     <string name="download_while_listening_after">保存时机</string>
-    <string name="app_lock">应用锁</string>
     <string name="app_lock_subtitle">打开 Ciel 时要求面容、指纹或屏幕锁</string>
-    <string name="app_lock_needs_screen_lock">请先在这台手机上设置屏幕锁</string>
     <string name="app_lock_prompt">解锁 Ciel</string>
     <string name="app_lock_locked">Ciel 已锁定</string>
     <string name="app_lock_unlock">解锁</string>

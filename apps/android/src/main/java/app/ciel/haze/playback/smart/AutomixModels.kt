@@ -130,18 +130,6 @@ object AutomixModels {
     fun downloadKaraoke() = request(KARAOKE, force = true)
 
     /**
-     * Karaoke's model only, once this phone has turned out too slow for it: the space
-     * goes back and nothing fetches it again. Left alone while a download is running.
-     */
-    fun deleteKaraoke() {
-        synchronized(lock) {
-            if (job?.isActive == true) return
-            deleteFiles(KARAOKE)
-            settle()
-        }
-    }
-
-    /**
      * Settings' Delete: removes every model (and any half-finished download)
      * to free the space. Refused while a download is running. The caller turns
      * Automix and Karaoke off first, or they would fetch theirs straight back.

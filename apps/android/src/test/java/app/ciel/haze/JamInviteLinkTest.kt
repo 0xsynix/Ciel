@@ -178,14 +178,14 @@ class JamInviteLinkTest {
     @Test
     fun `invariant 5 fallback preserves user custom server preference`() = runBlocking {
         // When custom server probe fails, resolution selects defaultServer with isFallback = true
-        val resolution = ListenTogether.computeHealthResolution(
+        val (server, state) = ListenTogether.resolveServerConnection(
+            defaultServer = ListenTogether.defaultServer,
             customServer = "https://user-custom.example.com",
-            probeCustom = { false },
-            probeDefault = { true },
+            probeCustom = { app.ciel.haze.data.listentogether.ProbeResult(false, 1L) },
+            probeDefault = { app.ciel.haze.data.listentogether.ProbeResult(true, 1L) },
         )
-        assertEquals(ListenTogether.defaultServer, resolution.resolvedServer)
-        assertEquals(ListenTogether.Health.ONLINE, resolution.health)
-        assertTrue(resolution.isFallback)
+        assertEquals(ListenTogether.defaultServer, server)
+        assertTrue(state is app.ciel.haze.data.listentogether.ServerConnectionState.CustomFallback)
         // Notice the user's input remains "https://user-custom.example.com" — never overwritten
     }
 
@@ -227,44 +227,44 @@ class JamInviteLinkTest {
     @Test
     fun `invariant 8 custom server regains priority after recovery`() = runBlocking {
         // Probe custom returns true -> priority is custom server, isFallback = false
-        val resolution = ListenTogether.computeHealthResolution(
+        val (server, state) = ListenTogether.resolveServerConnection(
+            defaultServer = ListenTogether.defaultServer,
             customServer = "https://recovering-custom.example.com",
-            probeCustom = { true },
-            probeDefault = { true },
+            probeCustom = { app.ciel.haze.data.listentogether.ProbeResult(true, 1L) },
+            probeDefault = { app.ciel.haze.data.listentogether.ProbeResult(true, 1L) },
         )
-        assertEquals("https://recovering-custom.example.com", resolution.resolvedServer)
-        assertEquals(ListenTogether.Health.ONLINE, resolution.health)
-        assertFalse(resolution.isFallback)
+        assertEquals("https://recovering-custom.example.com", server)
+        assertTrue(state is app.ciel.haze.data.listentogether.ServerConnectionState.CustomOnline)
     }
 
     @Test
     fun `invariant 9 default server down with custom healthy uses custom`() = runBlocking {
         // Custom is healthy even if default server is down -> ONLINE on custom
         var defaultProbed = false
-        val resolution = ListenTogether.computeHealthResolution(
+        val (server, state) = ListenTogether.resolveServerConnection(
+            defaultServer = ListenTogether.defaultServer,
             customServer = "https://working-custom.example.com",
-            probeCustom = { true },
+            probeCustom = { app.ciel.haze.data.listentogether.ProbeResult(true, 1L) },
             probeDefault = {
                 defaultProbed = true
-                false
+                app.ciel.haze.data.listentogether.ProbeResult(false, 0L)
             },
         )
-        assertEquals("https://working-custom.example.com", resolution.resolvedServer)
-        assertEquals(ListenTogether.Health.ONLINE, resolution.health)
-        assertFalse(resolution.isFallback)
+        assertEquals("https://working-custom.example.com", server)
+        assertTrue(state is app.ciel.haze.data.listentogether.ServerConnectionState.CustomOnline)
         assertFalse("Default server should not be probed when custom is healthy", defaultProbed)
     }
 
     @Test
     fun `invariant 10 default server down with no custom reports offline`() = runBlocking {
-        val resolution = ListenTogether.computeHealthResolution(
+        val (server, state) = ListenTogether.resolveServerConnection(
+            defaultServer = ListenTogether.defaultServer,
             customServer = "",
-            probeCustom = { true },
-            probeDefault = { false },
+            probeCustom = { app.ciel.haze.data.listentogether.ProbeResult(true, 1L) },
+            probeDefault = { app.ciel.haze.data.listentogether.ProbeResult(false, 1L) },
         )
-        assertEquals(ListenTogether.defaultServer, resolution.resolvedServer)
-        assertEquals(ListenTogether.Health.OFFLINE, resolution.health)
-        assertFalse(resolution.isFallback)
+        assertEquals(ListenTogether.defaultServer, server)
+        assertEquals(app.ciel.haze.data.listentogether.ServerConnectionState.Offline, state)
     }
 
     @Test

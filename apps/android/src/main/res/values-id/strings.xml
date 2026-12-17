@@ -635,12 +635,9 @@
     <string name="listen_together_subtitle">Bagikan kode dan putar musik yang sama, serempak</string>
     <string name="listen_together_in_party">Dalam pesta · %1$s</string>
     <string name="listen_together_sign_in_footer">Mendengar bersama butuh akun, supaya semua orang di pesta bisa lihat siapa saja yang ikut.</string>
-    <string name="listen_together_server">Server pesta</string>
     <string name="listen_together_server_online">Online · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Online (cadangan bawaan) · %1$d ms</string>
     <string name="listen_together_server_offline">Sedang tidak bisa dihubungi</string>
     <string name="listen_together_server_checking">Memeriksa…</string>
-    <string name="listen_together_server_unknown">Ketuk untuk memeriksa</string>
     <string name="listen_together_custom_server">Pakai server sendiri</string>
     <string name="listen_together_custom_server_footer">Biarkan kosong untuk memakai server bawaan. Kalau kamu menjalankan salinan sendiri, semua orang di pesta harus diarahkan ke server yang sama.</string>
     <string name="listen_together_using_default">Memakai server bawaan</string>
@@ -1538,8 +1535,6 @@
     <string name="customization_warning_heavy_blur">Blur sekuat ini bisa tersendat di ponsel lama. Mode performa kaca menjaganya tetap mulus.</string>
     <string name="customization_warning_refresh">Kecepatan refresh di atas 60 Hz memakai lebih banyak baterai.</string>
     <string name="ciel_account_title">Akun Ciel</string>
-    <string name="ciel_account_checking">Memeriksa…</string>
-    <string name="ciel_account_unavailable">Akun Ciel tidak tersedia di server ini.</string>
     <string name="ciel_account_sign_in_prompt">Masuk untuk menyinkronkan kustomisasi antarperangkat Anda.</string>
     <string name="ciel_account_continue_with">Lanjutkan dengan %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1624,9 +1619,7 @@
     <string name="download_while_listening">Simpan sambil mendengarkan</string>
     <string name="download_while_listening_subtitle">Menyimpan setiap lagu setelah kamu mendengarkan %1$d detik</string>
     <string name="download_while_listening_after">Simpan setelah</string>
-    <string name="app_lock">Kunci aplikasi</string>
     <string name="app_lock_subtitle">Minta wajah, sidik jari, atau kunci layar saat Ciel dibuka</string>
-    <string name="app_lock_needs_screen_lock">Atur kunci layar di ponsel ini dulu</string>
     <string name="app_lock_prompt">Buka kunci Ciel</string>
     <string name="app_lock_locked">Ciel terkunci</string>
     <string name="app_lock_unlock">Buka kunci</string>

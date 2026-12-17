@@ -824,12 +824,9 @@
     <string name="listen_together_subtitle">Dela en kod och spela samma musik, i takt</string>
     <string name="listen_together_in_party">I en fest · %1$s</string>
     <string name="listen_together_sign_in_footer">Att lyssna tillsammans kräver ett konto, så att alla i festen kan se vilka andra som är med.</string>
-    <string name="listen_together_server">Festserver</string>
     <string name="listen_together_server_online">Online · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Online (standardreserv) · %1$d ms</string>
     <string name="listen_together_server_offline">Kan inte nås just nu</string>
     <string name="listen_together_server_checking">Kontrollerar…</string>
-    <string name="listen_together_server_unknown">Tryck för att kontrollera</string>
     <string name="listen_together_custom_server">Använd din egen server</string>
     <string name="listen_together_custom_server_footer">Lämna tomt för att använda standardservern. Om du kör en egen kopia måste alla i festen peka på samma.</string>
     <string name="listen_together_using_default">Använder standardserver</string>
@@ -1407,8 +1404,6 @@
     <string name="customization_warning_heavy_blur">Så stark oskärpa kan hacka på äldre telefoner. Glasets prestandaläge håller det mjukt.</string>
     <string name="customization_warning_refresh">En uppdateringsfrekvens över 60 Hz drar mer batteri.</string>
     <string name="ciel_account_title">Ciel-konto</string>
-    <string name="ciel_account_checking">Kontrollerar…</string>
-    <string name="ciel_account_unavailable">Ciel-konton är inte tillgängliga på den här servern.</string>
     <string name="ciel_account_sign_in_prompt">Logga in för att synka din anpassning mellan dina enheter.</string>
     <string name="ciel_account_continue_with">Fortsätt med %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1493,9 +1488,7 @@
     <string name="download_while_listening">Spara medan du lyssnar</string>
     <string name="download_while_listening_subtitle">Sparar varje låt efter %1$d sekunders lyssnande</string>
     <string name="download_while_listening_after">Spara efter</string>
-    <string name="app_lock">Applås</string>
     <string name="app_lock_subtitle">Be om ansikte, fingeravtryck eller skärmlås när Ciel öppnas</string>
-    <string name="app_lock_needs_screen_lock">Ställ in ett skärmlås på telefonen först</string>
     <string name="app_lock_prompt">Lås upp Ciel</string>
     <string name="app_lock_locked">Ciel är låst</string>
     <string name="app_lock_unlock">Lås upp</string>

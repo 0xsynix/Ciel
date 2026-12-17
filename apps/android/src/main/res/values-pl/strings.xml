@@ -690,12 +690,9 @@
     <string name="listen_together_subtitle">Podziel się kodem i słuchajcie tej samej muzyki, równocześnie</string>
     <string name="listen_together_in_party">W imprezie · %1$s</string>
     <string name="listen_together_sign_in_footer">Wspólne słuchanie wymaga konta, żeby każdy w imprezie widział, kto jeszcze słucha.</string>
-    <string name="listen_together_server">Serwer imprezy</string>
     <string name="listen_together_server_online">Online · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Online (domyślny zapasowy) · %1$d ms</string>
     <string name="listen_together_server_offline">Teraz nieosiągalny</string>
     <string name="listen_together_server_checking">Sprawdzanie…</string>
-    <string name="listen_together_server_unknown">Dotknij, aby sprawdzić</string>
     <string name="listen_together_custom_server">Użyj własnego serwera</string>
     <string name="listen_together_custom_server_footer">Zostaw puste, aby użyć wbudowanego serwera. Jeśli prowadzisz własną kopię, wszyscy w imprezie muszą wskazywać ten sam adres.</string>
     <string name="listen_together_using_default">Używany jest wbudowany serwer</string>
@@ -1622,8 +1619,6 @@
     <string name="customization_warning_heavy_blur">Tak silne rozmycie może się zacinać na starszych telefonach. Tryb wydajności szkła zachowuje płynność.</string>
     <string name="customization_warning_refresh">Odświeżanie powyżej 60 Hz zużywa więcej baterii.</string>
     <string name="ciel_account_title">Konto Ciel</string>
-    <string name="ciel_account_checking">Sprawdzanie…</string>
-    <string name="ciel_account_unavailable">Konta Ciel nie są dostępne na tym serwerze.</string>
     <string name="ciel_account_sign_in_prompt">Zaloguj się, aby synchronizować personalizację między urządzeniami.</string>
     <string name="ciel_account_continue_with">Kontynuuj przez %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1708,9 +1703,7 @@
     <string name="download_while_listening">Zapisuj podczas słuchania</string>
     <string name="download_while_listening_subtitle">Zapisuje każdy utwór po %1$d s słuchania</string>
     <string name="download_while_listening_after">Zapisz po</string>
-    <string name="app_lock">Blokada aplikacji</string>
     <string name="app_lock_subtitle">Pytaj o twarz, odcisk palca lub blokadę ekranu przy otwieraniu Ciel</string>
-    <string name="app_lock_needs_screen_lock">Najpierw ustaw blokadę ekranu na tym telefonie</string>
     <string name="app_lock_prompt">Odblokuj Ciel</string>
     <string name="app_lock_locked">Ciel jest zablokowany</string>
     <string name="app_lock_unlock">Odblokuj</string>

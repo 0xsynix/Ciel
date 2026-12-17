@@ -679,12 +679,9 @@
     <string name="listen_together_subtitle">Comparte un código para escuchar la misma música al mismo tiempo</string>
     <string name="listen_together_in_party">En una fiesta · %1$s</string>
     <string name="listen_together_sign_in_footer">Escuchar juntos requiere una cuenta, para que todos en la fiesta vean quién más está.</string>
-    <string name="listen_together_server">Servidor de la fiesta</string>
     <string name="listen_together_server_online">En línea · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">En línea (respaldo predeterminado) · %1$d ms</string>
     <string name="listen_together_server_offline">Ahora mismo no responde</string>
     <string name="listen_together_server_checking">Comprobando…</string>
-    <string name="listen_together_server_unknown">Toca para comprobar</string>
     <string name="listen_together_custom_server">Usar tu propio servidor</string>
     <string name="listen_together_custom_server_footer">Déjalo vacío para usar el servidor integrado. Si tienes tu propia copia, todos en la fiesta deben apuntar al mismo.</string>
     <string name="listen_together_using_default">Usando el servidor integrado</string>
@@ -1541,8 +1538,6 @@
     <string name="customization_warning_heavy_blur">Un desenfoque tan fuerte puede ir a tirones en teléfonos antiguos. El modo de rendimiento del cristal lo mantiene fluido.</string>
     <string name="customization_warning_refresh">Una frecuencia superior a 60 Hz consume más batería.</string>
     <string name="ciel_account_title">Cuenta de Ciel</string>
-    <string name="ciel_account_checking">Comprobando…</string>
-    <string name="ciel_account_unavailable">Las cuentas de Ciel no están disponibles en este servidor.</string>
     <string name="ciel_account_sign_in_prompt">Inicia sesión para sincronizar tu personalización entre tus dispositivos.</string>
     <string name="ciel_account_continue_with">Continuar con %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1627,9 +1622,7 @@
     <string name="download_while_listening">Guardar mientras escuchas</string>
     <string name="download_while_listening_subtitle">Guarda cada canción después de escucharla %1$d segundos</string>
     <string name="download_while_listening_after">Guardar después de</string>
-    <string name="app_lock">Bloqueo de la app</string>
     <string name="app_lock_subtitle">Pide tu cara, huella o bloqueo de pantalla al abrir Ciel</string>
-    <string name="app_lock_needs_screen_lock">Primero configura un bloqueo de pantalla en este teléfono</string>
     <string name="app_lock_prompt">Desbloquear Ciel</string>
     <string name="app_lock_locked">Ciel está bloqueado</string>
     <string name="app_lock_unlock">Desbloquear</string>

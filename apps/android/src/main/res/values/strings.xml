@@ -967,12 +967,9 @@
     <string name="listen_together_subtitle">Share a code and hear the same thing at the same moment</string>
     <string name="listen_together_in_party">Party · %1$s</string>
     <string name="listen_together_sign_in_footer">Parties need an account so everyone can see who\'s there.</string>
-    <string name="listen_together_server">Party server</string>
     <string name="listen_together_server_online">Up · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Up (backup server) · %1$d ms</string>
     <string name="listen_together_server_offline">Not answering at the moment</string>
     <string name="listen_together_server_checking">Checking…</string>
-    <string name="listen_together_server_unknown">Tap to test</string>
     <string name="listen_together_custom_server">Run your own server</string>
     <string name="listen_together_custom_server_footer">Leave blank for Ciel\'s server. With your own, everyone in the party must use that same one.</string>
     <string name="listen_together_using_default">On Ciel\'s server</string>
@@ -1480,8 +1477,6 @@
     <string name="customization_warning_heavy_blur">Blur this heavy can stutter on older phones. Faster glass keeps it smooth.</string>
     <string name="customization_warning_refresh">Refresh rates above 60 Hz cost extra battery.</string>
     <string name="ciel_account_title">Ciel account</string>
-    <string name="ciel_account_checking">Checking…</string>
-    <string name="ciel_account_unavailable">This server doesn\'t offer Ciel accounts.</string>
     <string name="ciel_account_sign_in_prompt">Sign in to carry your look and sound across devices.</string>
     <string name="ciel_account_continue_with">Continue with %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1529,9 +1524,7 @@
     <string name="download_while_listening">Save as you listen</string>
     <string name="download_while_listening_subtitle">Saves each song once you\'ve listened for %1$d seconds</string>
     <string name="download_while_listening_after">Save after</string>
-    <string name="app_lock">App lock</string>
     <string name="app_lock_subtitle">Ask for your face, fingerprint or screen lock when Ciel opens</string>
-    <string name="app_lock_needs_screen_lock">Set a screen lock on this phone first</string>
     <string name="app_lock_prompt">Unlock Ciel</string>
     <string name="app_lock_locked">Ciel is locked</string>
     <string name="app_lock_unlock">Unlock</string>

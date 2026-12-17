@@ -41,14 +41,3 @@ fun <T> appleSpring(
     stiffness = preset.stiffness,
     visibilityThreshold = visibilityThreshold,
 )
-
-/**
- * Creates an Apple-spec tween animation spec.
- */
-fun <T> appleTween(
-    duration: AppleDuration = AppleDuration.Normal,
-    easing: Easing = FastOutSlowInEasing,
-): TweenSpec<T> = tween(
-    durationMillis = duration.millis,
-    easing = easing,
-)

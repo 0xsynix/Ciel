@@ -960,7 +960,6 @@
 
     <string name="listen_together_sign_in_footer">Listening together needs an account, so everyone in the party can see who else is in it.</string>
 
-    <string name="listen_together_server">Party server</string>
 
     <string name="listen_together_server_online">Online · %1$d ms</string>
 
@@ -968,7 +967,6 @@
 
     <string name="listen_together_server_checking">Checking…</string>
 
-    <string name="listen_together_server_unknown">Tap to check</string>
 
     <string name="listen_together_custom_server">Use your own server</string>
 
@@ -1078,7 +1076,6 @@
     <plurals name="added_to_playlists_notice">
         <item quantity="other">Đã thêm vào %1$d danh sách phát</item>
     </plurals>
-    <string name="listen_together_server_online_fallback">Trực tuyến (dự phòng mặc định) · %1$d ms</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">URL máy chủ không hợp lệ. Vui lòng nhập địa chỉ hợp lệ (ví dụ: https://your-server.com)</string>
@@ -1478,8 +1475,6 @@
     <string name="customization_warning_heavy_blur">Độ mờ mạnh như vậy có thể giật trên điện thoại cũ. Chế độ hiệu năng kính giúp mượt mà.</string>
     <string name="customization_warning_refresh">Tần số quét trên 60 Hz tốn pin hơn.</string>
     <string name="ciel_account_title">Tài khoản Ciel</string>
-    <string name="ciel_account_checking">Đang kiểm tra…</string>
-    <string name="ciel_account_unavailable">Máy chủ này không hỗ trợ tài khoản Ciel.</string>
     <string name="ciel_account_sign_in_prompt">Đăng nhập để đồng bộ tùy chỉnh giữa các thiết bị của bạn.</string>
     <string name="ciel_account_continue_with">Tiếp tục với %1$s</string>
     <string name="netease_title">NetEase Cloud Music</string>
@@ -1564,9 +1559,7 @@
     <string name="download_while_listening">Lưu khi đang nghe</string>
     <string name="download_while_listening_subtitle">Lưu từng bài sau khi bạn nghe %1$d giây</string>
     <string name="download_while_listening_after">Lưu sau</string>
-    <string name="app_lock">Khóa ứng dụng</string>
     <string name="app_lock_subtitle">Yêu cầu khuôn mặt, vân tay hoặc khóa màn hình khi mở Ciel</string>
-    <string name="app_lock_needs_screen_lock">Hãy đặt khóa màn hình trên điện thoại này trước</string>
     <string name="app_lock_prompt">Mở khóa Ciel</string>
     <string name="app_lock_locked">Ciel đang bị khóa</string>
     <string name="app_lock_unlock">Mở khóa</string>
