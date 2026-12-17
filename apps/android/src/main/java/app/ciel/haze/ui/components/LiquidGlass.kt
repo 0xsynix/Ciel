@@ -58,6 +58,8 @@ private const val GLASS_RESOLUTION_SCALE = 0.33f
 
 private const val FROST_RESOLUTION_SCALE = 0.25f
 
+private const val FROST_MIN_BLUR_DP = 16f
+
 internal val GLASS_EDGE_WIDTH = 0.5.dp
 internal val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.10f)
 
@@ -132,7 +134,7 @@ fun Modifier.liquidGlass(
     val backdrop = backdropOverride ?: LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
-    val resolutionScale = if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE
+    val resolutionScale = if (glassPerformance && spec.blurDp >= FROST_MIN_BLUR_DP) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE
     val blurPx = with(density) { spec.blurDp.dp.toPx() } * resolutionScale
     val lensHeightPx = with(density) { (spec.lensHeight * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val lensAmountPx = with(density) { (spec.lensAmount * LENS_MAX_DP).dp.toPx() } * resolutionScale

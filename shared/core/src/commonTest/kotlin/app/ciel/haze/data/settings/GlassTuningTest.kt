@@ -35,10 +35,11 @@ class GlassTuningTest {
     }
 
     @Test
-    fun performanceModeFrostsInsteadOfRefracting() {
+    fun performanceModeDropsTheLensButKeepsTheChosenBlur() {
         val spec = resolveGlass(GlassMaterial.TabBar, GlassTuning(blurDp = 4f), false, performance = true)
         assertEquals(0f, spec.lensHeight)
-        assertTrue(spec.blurDp >= 16f)
+        assertEquals(4f, spec.blurDp)
+        assertEquals(12f, resolveGlass(GlassMaterial.TabBar, GlassTuning(blurDp = 12f), false, performance = true).blurDp)
     }
 
     @Test

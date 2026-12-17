@@ -74,10 +74,9 @@ fun resolveGlass(
     val opaque = reduceTransparency
     val lensAllowed = !opaque && material.lens && !performance && device == GlassDevice.Phone
     val blurCap = if (device == GlassDevice.Tv) TV_MAX_BLUR_DP else GlassTuning.MAX_BLUR_DP
-    val frostFloor = if (performance && material.lens) PERFORMANCE_MIN_BLUR_DP else 0f
     return GlassSpec(
         opaque = opaque,
-        blurDp = if (opaque) 0f else min(blurCap, max(frostFloor, t.blurDp * material.blurScale)),
+        blurDp = if (opaque) 0f else min(blurCap, t.blurDp * material.blurScale),
         lensHeight = if (lensAllowed) t.lensHeight else 0f,
         lensAmount = if (lensAllowed) t.lensAmount else 0f,
         saturation = if (opaque) 1f else 1f + 0.5f * t.vibrancy,
@@ -89,7 +88,6 @@ fun resolveGlass(
 }
 
 private const val TV_MAX_BLUR_DP = 12f
-private const val PERFORMANCE_MIN_BLUR_DP = 16f
 
 fun relativeLuminance(r: Float, g: Float, b: Float): Float {
     fun lin(c: Float) = if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).toDouble().pow(2.4).toFloat()

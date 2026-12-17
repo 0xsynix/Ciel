@@ -130,6 +130,8 @@ fun OnboardingScreen(
             .background(Color.Black)
             .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
     ) {
+        OnboardingBackground()
+
         AnimatedContent(
             targetState = page,
             transitionSpec = {
