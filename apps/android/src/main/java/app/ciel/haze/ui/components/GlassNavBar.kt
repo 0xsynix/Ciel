@@ -246,6 +246,8 @@ private fun GlassNowPlaying(
     val pressSource = remember { MutableInteractionSource() }
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
+    val showPrevious by AppSettings.miniPlayerPrevious.collectAsStateWithLifecycle()
+    val previousMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
     val playPauseMotion = rememberPlayerPlayPauseMotion(
         isPlaying = isPlaying,
         active = animationsActive && !isLoading,
@@ -346,6 +348,24 @@ private fun GlassNowPlaying(
                     style = artistStyle,
                     color = secondary,
                 )
+            }
+            if (!isInline && showPrevious) {
+                IconButton(
+                    onClick = {
+                        haptics.play(Haptic.SkipPrevious)
+                        previousMotion.onTap()
+                        onPrevious()
+                    },
+                    enabled = !controlsLocked,
+                    modifier = Modifier.size(glyphSlot),
+                ) {
+                    MiniPlayerNextGlyph(
+                        motion = previousMotion,
+                        tint = contentColor.copy(alpha = if (controlsLocked) 0.3f else 1f),
+                        previous = true,
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
             }
             if (isLoading) {
                 Box(Modifier.size(glyphSlot), contentAlignment = Alignment.Center) {
