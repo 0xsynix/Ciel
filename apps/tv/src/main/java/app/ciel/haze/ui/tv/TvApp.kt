@@ -50,6 +50,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.tv.material3.MaterialTheme
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -524,9 +526,9 @@ private fun TvTopBar(
             .padding(top = 18.dp, start = 38.dp, end = 38.dp),
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_logo),
+            painter = painterResource(R.drawable.ic_tv_wave),
             contentDescription = "Ciel",
-            tint = TvGlass.TextPrimary,
+            tint = tvLogoTint(),
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .height(21.dp)
@@ -618,21 +620,17 @@ private fun TvAvatarButton(
 }
 
 @Composable
+private fun tvLogoTint(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) Color.Black else Color.White
+
+@Composable
 fun TvAppMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 96.dp) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.225f))
-            .background(
-                Brush.linearGradient(listOf(Color(0xFFFF5468), Color(0xFFE3173A))),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Icon(
-            painter = painterResource(R.drawable.ic_logo),
+            painter = painterResource(R.drawable.ic_tv_wave),
             contentDescription = "Ciel",
-            tint = Color.White,
-            modifier = Modifier.size(size * 0.52f),
+            tint = tvLogoTint(),
+            modifier = Modifier.size(size * 0.82f),
         )
     }
 }
