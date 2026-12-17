@@ -1681,4 +1681,6 @@
     <string name="ai_music_unreport">Non è IA</string>
     <string name="ai_music_hide">Nascondi musica IA</string>
     <string name="ai_music_hide_subtitle">Tiene fuori da Home, Esplora, ricerca, mix, radio e riproduzione automatica i brani che YouTube indica come creati con l\'IA e quelli presentati come IA. Segnalare un brano come IA nasconde sempre l\'intero artista.</string>
+    <string name="onboarding_taste_title">Rendi Ciel tuo</string>
+    <string name="onboarding_hide_ai_subtitle">Tieni i brani creati con l\'IA fuori dal tuo feed</string>
 </resources>

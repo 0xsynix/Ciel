@@ -4765,26 +4765,6 @@ private fun CielApp(
                 },
                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
                 onFinish = AppSettings::setOnboardingComplete,
-                settingsPage = { section, padding ->
-                    var choice by remember(section) { mutableStateOf<SettingsChoiceKind?>(null) }
-                    BackHandler(enabled = choice != null) { choice = null }
-                    val shown = choice
-                    if (shown != null) {
-                        SettingsChoicePage(
-                            choice = shown,
-                            onChosen = { choice = null },
-                            onConfirmBitPerfect = { confirmBitPerfect = it },
-                            contentPadding = padding,
-                        )
-                    } else {
-                        AppSettingsPage(
-                            section = section,
-                            onOpenChoice = { choice = it },
-                            contentPadding = padding,
-                            beforeNavigating = AppSettings::setOnboardingComplete,
-                        )
-                    }
-                },
             )
         }
 

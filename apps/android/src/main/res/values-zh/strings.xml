@@ -1711,4 +1711,6 @@
     <string name="ai_music_unreport">其实不是 AI</string>
     <string name="ai_music_hide">隐藏 AI 音乐</string>
     <string name="ai_music_hide_subtitle">将 YouTube 标注为“使用 AI 制作”以及名称注明 AI 的歌曲排除在首页、探索、搜索、合辑、电台和自动播放之外。举报一首歌为 AI 后，该艺人的全部作品都会被隐藏。</string>
+    <string name="onboarding_taste_title">打造你的 Ciel</string>
+    <string name="onboarding_hide_ai_subtitle">不让 AI 制作的歌曲出现在推荐中</string>
 </resources>

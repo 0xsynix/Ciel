@@ -1776,4 +1776,6 @@
     <string name="ai_music_unreport">Это не ИИ</string>
     <string name="ai_music_hide">Скрывать ИИ-музыку</string>
     <string name="ai_music_hide_subtitle">Убирает с главной, из раздела «Обзор», поиска, миксов, радио и автовоспроизведения песни с меткой YouTube «Создано с помощью ИИ» и песни, названные ИИ. Жалоба на песню как на ИИ всегда скрывает всего исполнителя.</string>
+    <string name="onboarding_taste_title">Настройте Ciel под себя</string>
+    <string name="onboarding_hide_ai_subtitle">Не показывать в ленте песни, созданные ИИ</string>
 </resources>

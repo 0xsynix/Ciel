@@ -1737,4 +1737,6 @@
     <string name="ai_music_unreport">Doch keine KI</string>
     <string name="ai_music_hide">KI-Musik ausblenden</string>
     <string name="ai_music_hide_subtitle">Hält Songs, die YouTube als „Mit KI erstellt“ kennzeichnet oder die als KI benannt sind, aus Startseite, Entdecken, Suche, Mixen, Radio und Autoplay fern. Meldest du einen Song als KI, wird der ganze Künstler immer ausgeblendet.</string>
+    <string name="onboarding_taste_title">Mach Ciel zu deinem</string>
+    <string name="onboarding_hide_ai_subtitle">KI-Songs aus deinem Feed fernhalten</string>
 </resources>

@@ -1571,4 +1571,6 @@
     <string name="ai_music_unreport">AI 아님</string>
     <string name="ai_music_hide">AI 음악 숨기기</string>
     <string name="ai_music_hide_subtitle">YouTube가 \'AI로 제작됨\'으로 표시한 곡과 AI라고 밝힌 곡을 홈, 둘러보기, 검색, 믹스, 라디오, 자동 재생에서 뺍니다. 곡을 AI로 신고하면 그 아티스트 전체가 항상 숨겨집니다.</string>
+    <string name="onboarding_taste_title">나만의 Ciel로</string>
+    <string name="onboarding_hide_ai_subtitle">AI로 만든 곡을 피드에서 빼기</string>
 </resources>

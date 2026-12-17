@@ -1652,4 +1652,6 @@
     <string name="ai_music_unreport">Không phải AI</string>
     <string name="ai_music_hide">Ẩn nhạc AI</string>
     <string name="ai_music_hide_subtitle">Loại khỏi Trang chủ, Khám phá, tìm kiếm, mix, radio và tự động phát những bài YouTube gắn nhãn Tạo bằng AI và những bài tự gọi là AI. Báo cáo một bài là AI sẽ luôn ẩn toàn bộ nghệ sĩ đó.</string>
+    <string name="onboarding_taste_title">Biến Ciel thành của bạn</string>
+    <string name="onboarding_hide_ai_subtitle">Giữ nhạc do AI tạo ngoài nguồn cấp của bạn</string>
 </resources>

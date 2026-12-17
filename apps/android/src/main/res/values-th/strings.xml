@@ -1717,4 +1717,6 @@
     <string name="ai_music_unreport">ไม่ใช่ AI</string>
     <string name="ai_music_hide">ซ่อนเพลง AI</string>
     <string name="ai_music_hide_subtitle">กันเพลงที่ YouTube ติดป้ายว่าสร้างด้วย AI และเพลงที่ระบุว่าเป็น AI ออกจากหน้าแรก สำรวจ การค้นหา มิกซ์ วิทยุ และการเล่นอัตโนมัติ การรายงานเพลงว่าเป็น AI จะซ่อนศิลปินคนนั้นทั้งหมดเสมอ</string>
+    <string name="onboarding_taste_title">ทำให้ Ciel เป็นของคุณ</string>
+    <string name="onboarding_hide_ai_subtitle">กันเพลงที่สร้างด้วย AI ออกจากฟีดของคุณ</string>
 </resources>

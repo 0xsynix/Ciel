@@ -1767,4 +1767,6 @@
     <string name="ai_music_unreport">בעצם לא AI</string>
     <string name="ai_music_hide">הסתרת מוזיקת AI</string>
     <string name="ai_music_hide_subtitle">מוציא מהדף הראשי, מגלה, מהחיפוש, מהמיקסים, מהרדיו ומההשמעה האוטומטית שירים ש-YouTube מסמנת כנוצרו עם AI ושירים שמוצגים כ-AI. דיווח על שיר כ-AI מסתיר תמיד את כל האמן.</string>
+    <string name="onboarding_taste_title">התאימו את Ciel לעצמכם</string>
+    <string name="onboarding_hide_ai_subtitle">השאירו שירים שנוצרו ב-AI מחוץ לפיד</string>
 </resources>

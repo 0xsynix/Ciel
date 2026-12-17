@@ -80,7 +80,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.rememberCoroutineScope
@@ -93,11 +92,13 @@ import app.ciel.haze.ui.components.AccountAvatar
 import app.ciel.haze.ui.components.CielAccountDialog
 import app.ciel.haze.ui.components.rememberCielAccountOpener
 import app.ciel.haze.ui.components.encodeAvatar
-import app.ciel.haze.ui.screens.SettingsCategory
-import app.ciel.haze.ui.screens.SettingsGroup
-import app.ciel.haze.ui.screens.SettingsPageTitle
 import app.ciel.haze.ui.screens.countOfMonths
-import app.ciel.haze.ui.theme.DarkColors
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.ciel.haze.data.ai.AiMusicStore
+import app.ciel.haze.data.settings.AppSettings
+import app.ciel.haze.data.settings.AudioQuality
+import app.ciel.haze.data.settings.ThemeMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -108,7 +109,6 @@ fun OnboardingScreen(
     onNameChosen: (String) -> Unit,
     onSignIn: () -> Unit,
     onFinish: () -> Unit,
-    settingsPage: @Composable (section: SettingsCategory, contentPadding: PaddingValues) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val pages = remember {
@@ -130,8 +130,6 @@ fun OnboardingScreen(
             .background(Color.Black)
             .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
     ) {
-        OnboardingBackground()
-
         AnimatedContent(
             targetState = page,
             transitionSpec = {
@@ -167,22 +165,17 @@ fun OnboardingScreen(
                 WelcomePage.CONNECT -> OnboardingPage {
                     ConnectPage(onBack = back, onSignIn = onSignIn, onSkip = next)
                 }
+                WelcomePage.TASTE -> OnboardingPage { TastePage(onBack = back, onNext = next, last = last) }
                 WelcomePage.IMPORT -> OnboardingPage { ImportPage(onBack = back, onFinish = onFinish) }
-                else -> SettingsStep(onBack = back, onNext = next, last = last) {
-                    settingsPage(shown.category!!, PaddingValues(bottom = 16.dp))
-                }
             }
         }
     }
 }
 
-private enum class WelcomePage(val category: SettingsCategory? = null) {
+private enum class WelcomePage {
     NAME,
     CONNECT,
-    DOWNLOADS(SettingsCategory.DOWNLOADS),
-    PLAYBACK(SettingsCategory.PLAYBACK),
-    CONTENT(SettingsCategory.CONTENT_PREFERENCES),
-    APPEARANCE(SettingsCategory.APPEARANCE),
+    TASTE,
     IMPORT,
 }
 
@@ -200,36 +193,135 @@ private fun OnboardingPage(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun SettingsStep(onBack: () -> Unit, onNext: () -> Unit, last: Boolean, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.fillMaxSize().widthIn(max = 560.dp)) {
-            Spacer(Modifier.height(16.dp))
-            Box(Modifier.padding(horizontal = 28.dp)) { BackButton(onBack) }
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                MaterialTheme(
-                    colorScheme = DarkColors,
-                    typography = MaterialTheme.typography,
-                    shapes = MaterialTheme.shapes,
-                    content = content,
-                )
-            }
-            Column(Modifier.padding(horizontal = 28.dp)) {
-                Spacer(Modifier.height(12.dp))
+private fun ColumnScope.TastePage(onBack: () -> Unit, onNext: () -> Unit, last: Boolean) {
+    val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
+    val quality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
+    val crossfade by AppSettings.crossfadeSeconds.collectAsStateWithLifecycle()
+    val hideAi by AiMusicStore.hideAll.collectAsStateWithLifecycle()
+    Spacer(Modifier.height(16.dp))
+    BackButton(onBack)
+    Spacer(Modifier.height(20.dp))
+    Title(stringResource(R.string.onboarding_taste_title))
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        Spacer(Modifier.height(28.dp))
+        ChoiceLabel(stringResource(R.string.appearance))
+        ChoiceRow(
+            options = listOf(ThemeMode.SYSTEM to R.string.system, ThemeMode.LIGHT to R.string.light, ThemeMode.DARK to R.string.dark),
+            selected = theme,
+            onSelect = AppSettings::setThemeMode,
+        )
+        Spacer(Modifier.height(24.dp))
+        ChoiceLabel(stringResource(R.string.audio_quality))
+        ChoiceRow(
+            options = listOf(
+                AudioQuality.LOW to R.string.low,
+                AudioQuality.MEDIUM to R.string.medium,
+                AudioQuality.HIGH to R.string.high,
+                AudioQuality.LOSSLESS to R.string.lossless,
+            ),
+            selected = quality,
+            onSelect = {
+                AppSettings.setAudioQualityWifi(it)
+                AppSettings.setAudioQualityCellular(it)
+            },
+        )
+        Spacer(Modifier.height(24.dp))
+        ToggleTile(
+            title = stringResource(R.string.crossfade),
+            subtitle = stringResource(R.string.crossfade_subtitle),
+            on = crossfade > 0,
+            onToggle = { AppSettings.setCrossfadeSeconds(if (crossfade > 0) 0 else CROSSFADE_SECONDS) },
+        )
+        Spacer(Modifier.height(12.dp))
+        ToggleTile(
+            title = stringResource(R.string.ai_music_hide),
+            subtitle = stringResource(R.string.onboarding_hide_ai_subtitle),
+            on = hideAi,
+            onToggle = { AiMusicStore.setHideAll(!hideAi) },
+        )
+        Spacer(Modifier.height(16.dp))
+    }
+    Text(
+        text = stringResource(R.string.onboarding_settings_footer),
+        style = MaterialTheme.typography.bodyMedium,
+        color = Color.White.copy(alpha = 0.6f),
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+    )
+    PillButton(
+        label = stringResource(if (last) R.string.onboarding_start else R.string.onboarding_next),
+        onClick = onNext,
+        primary = true,
+    )
+    Spacer(Modifier.height(16.dp))
+}
+
+@Composable
+private fun ChoiceLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontSize = 15.sp,
+        fontWeight = FontWeight.W600,
+        color = Color.White.copy(alpha = 0.6f),
+        modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
+    )
+}
+
+@Composable
+private fun <T> ChoiceRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            val fill by animateColorAsState(if (on) Color.White else Color.White.copy(alpha = 0.1f), tween(180), label = "choiceFill")
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(fill)
+                    .clickable { onSelect(value) },
+                contentAlignment = Alignment.Center,
+            ) {
                 Text(
-                    text = stringResource(R.string.onboarding_settings_footer),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                    text = stringResource(label),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.W600,
+                    color = if (on) Color.Black else Color.White,
+                    maxLines = 1,
                 )
-                Spacer(Modifier.height(14.dp))
-                PillButton(
-                    label = stringResource(if (last) R.string.onboarding_start else R.string.onboarding_next),
-                    onClick = onNext,
-                    primary = true,
-                )
-                Spacer(Modifier.height(16.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun ToggleTile(title: String, subtitle: String, on: Boolean, onToggle: () -> Unit) {
+    val fill by animateColorAsState(if (on) Color.White else Color.White.copy(alpha = 0.1f), tween(180), label = "toggleFill")
+    val ink = if (on) Color.Black else Color.White
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(fill)
+            .clickable(onClick = onToggle)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp, fontWeight = FontWeight.W700, color = ink)
+            Spacer(Modifier.height(2.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = 0.65f))
+        }
+        Spacer(Modifier.width(12.dp))
+        Box(
+            Modifier
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(if (on) Color.Black else Color.White.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (on) Icon(imageVector = CielIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -567,6 +659,8 @@ private fun BackButton(onClick: () -> Unit) {
 }
 
 private const val NAME_LIMIT = 40
+
+private const val CROSSFADE_SECONDS = 5
 
 private const val PHRASE_MILLIS = 3_000L
 
