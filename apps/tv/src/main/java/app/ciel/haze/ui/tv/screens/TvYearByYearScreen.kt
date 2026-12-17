@@ -19,6 +19,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import app.ciel.haze.R
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import app.ciel.haze.games.YearByYearViewModel
@@ -52,21 +54,21 @@ fun TvYearByYearScreen(vm: YearByYearViewModel, controller: MediaController?, si
         contentPadding = PaddingValues(horizontal = TvDimensions.SafeMarginHorizontal, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item { Text("Year by Year", color = TvGlass.TextPrimary) }
+        item { Text(stringResource(R.string.yby_title), color = TvGlass.TextPrimary) }
         if (session == null) {
-            item { Text("Choose one song per year to build a playlist.", color = TvGlass.TextSecondary) }
+            item { Text(stringResource(R.string.yby_intro), color = TvGlass.TextSecondary) }
             item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TvButton("Start −", { start = (start - 1).coerceAtLeast(1950) })
-                TvButton("Start $start +", { start = (start + 1).coerceAtMost(end) })
-                TvButton("End −", { end = (end - 1).coerceAtLeast(start) })
-                TvButton("End $end +", { end = (end + 1).coerceAtMost(currentYear) })
+                TvButton("Starting year −", { start = (start - 1).coerceAtLeast(1950) })
+                TvButton("Starting year: $start +", { start = (start + 1).coerceAtMost(end) })
+                TvButton("Ending year −", { end = (end - 1).coerceAtLeast(start) })
+                TvButton("Ending year: $end +", { end = (end + 1).coerceAtMost(currentYear) })
             } }
             item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TvButton("Choices −", { count = (count - 1).coerceAtLeast(3) })
-                TvButton("$count +", { count = (count + 1).coerceAtMost(20) })
+                TvButton("Songs per year −", { count = (count - 1).coerceAtLeast(3) })
+                TvButton("Songs per year: $count +", { count = (count + 1).coerceAtMost(20) })
             } }
-            item { OutlinedTextField(value = genre, onValueChange = { genre = it.take(40) }, label = { Text("Genre (optional)") }, singleLine = true) }
-            item { TvButton("Start challenge", { vm.create("Year by Year — ${genre.trim()} $start–$end", start, end, count, genre) }, isPrimary = true) }
+            item { OutlinedTextField(value = genre, onValueChange = { genre = it.take(40) }, label = { Text(stringResource(R.string.yby_genre_hint)) }, singleLine = true) }
+            item { TvButton(stringResource(R.string.yby_start), { vm.create("Year by Year — ${genre.trim()} $start–$end", start, end, count, genre) }, isPrimary = true) }
             items(sessions, key = { it.id }) { s ->
                 TvListRow(s.title, { vm.open(s.id) }, value = "${s.winners.size}/${s.total}")
             }
@@ -75,7 +77,7 @@ fun TvYearByYearScreen(vm: YearByYearViewModel, controller: MediaController?, si
             item { Text("${session.title} · ${session.winners.size}/${session.total}", color = TvGlass.TextSecondary) }
             val year = state.year
             if (year != null) {
-                item { Text("Pick a song for $year", color = TvGlass.TextPrimary) }
+                item { Text(stringResource(R.string.yby_pick_for, year), color = TvGlass.TextPrimary) }
                 if (state.loading) item { Text("Loading candidates…", color = TvGlass.TextSecondary) }
                 if (state.loadFailed) item { TvButton("Retry search", { vm.showYear(year) }) }
                 val candidates = session.candidates[year].orEmpty().map { it.toSong() }
@@ -83,21 +85,21 @@ fun TvYearByYearScreen(vm: YearByYearViewModel, controller: MediaController?, si
                     TvSongRow(song, onClick = { selected = song.videoId })
                     if (selected == song.videoId) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TvButton("Preview", { scope.launch { controller?.playSongs(candidates, candidates.indexOf(song)) } })
-                        TvButton("Pick for $year", { vm.choose(song) }, enabled = session.winners[year]?.videoId != song.videoId, isPrimary = true)
+                        TvButton(stringResource(R.string.yby_pick), { vm.choose(song) }, enabled = session.winners[year]?.videoId != song.videoId, isPrimary = true)
                     }
                 }
             }
             if (session.complete) {
-                item { TvButton("Play playlist", { val songs = session.winnerSongs(); if (songs.isNotEmpty()) scope.launch { controller?.playSongs(songs, 0) } }) }
-                if (session.remotePlaylistId != null) item { Text("Synced to YouTube Music", color = TvGlass.TextSecondary) }
-                else if (signedIn) item { TvButton("Save private YouTube Music playlist", vm::syncToYouTubeMusic, enabled = !state.syncing) }
-                else item { Text("Sign in to YouTube Music to save online.", color = TvGlass.TextSecondary) }
+                item { TvButton(stringResource(R.string.yby_play), { val songs = session.winnerSongs(); if (songs.isNotEmpty()) scope.launch { controller?.playSongs(songs, 0) } }) }
+                if (session.remotePlaylistId != null) item { Text(stringResource(R.string.yby_synced), color = TvGlass.TextSecondary) }
+                else if (signedIn) item { TvButton(stringResource(R.string.yby_sync), vm::syncToYouTubeMusic, enabled = !state.syncing) }
+                else item { Text(stringResource(R.string.yby_sync_sign_in), color = TvGlass.TextSecondary) }
                 if (state.syncFailed) item { Text("Could not save the playlist. Try again.", color = TvGlass.Destructive) }
             }
             items(session.years.toList(), key = { "year$it" }) { y ->
-                TvListRow("$y · ${session.winners[y]?.title ?: "Not selected"}", { vm.showYear(y) }, enabled = y in session.winners || y == session.nextYear)
+                TvListRow("$y · ${session.winners[y]?.title ?: stringResource(R.string.yby_not_selected)}", { vm.showYear(y) }, enabled = y in session.winners || y == session.nextYear)
             }
-            item { TvButton(if (confirmDelete) "Confirm delete challenge" else "Delete challenge", {
+            item { TvButton(if (confirmDelete) "Confirm delete challenge" else stringResource(R.string.yby_delete), {
                 if (confirmDelete) vm.delete(session.id) else confirmDelete = true
             }, destructive = true) }
         }

@@ -23,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import app.ciel.haze.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -218,10 +220,11 @@ fun TvSettingsScreen(
             }
             item {
                 val hideAi by app.ciel.haze.data.ai.AiMusicStore.hideAll.collectAsState()
+                val hideAiSubtitle = stringResource(R.string.ai_music_hide_subtitle)
                 TvListRow(
-                    title = "Hide AI music",
+                    title = stringResource(R.string.ai_music_hide),
                     value = onOff(hideAi),
-                    onFocused = { blurb = "Keeps songs you reported as AI, songs YouTube labels Made with AI, and songs named as AI out of Home and autoplay." },
+                    onFocused = { blurb = hideAiSubtitle },
                     onClick = { app.ciel.haze.data.ai.AiMusicStore.setHideAll(!hideAi) },
                 )
             }

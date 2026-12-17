@@ -45,6 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import app.ciel.haze.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -125,10 +127,10 @@ fun TvSetupScreen(viewModel: MainViewModel, onComplete: () -> Unit, modifier: Mo
                 var editing by remember { mutableStateOf(false) }
                 var account by remember { mutableStateOf(false) }
                 val cielSession by app.ciel.haze.auth.CielAccounts.session.collectAsState()
-                TvSetupPage("Welcome to Ciel", "Choose a name for this TV. You can connect a Ciel account to sync customization.") {
-                    TvListRow("Your name", value = name, modifier = Modifier.tvInitialFocus(), onClick = { editing = true })
+                TvSetupPage(stringResource(R.string.onboarding_title), stringResource(R.string.onboarding_name_prompt)) {
+                    TvListRow(stringResource(R.string.onboarding_name_hint), value = name, modifier = Modifier.tvInitialFocus(), onClick = { editing = true })
                     TvListRow("Ciel account", value = cielSession?.user?.name ?: "Sign in", onClick = { account = true })
-                    TvSetupButton("Continue", enabled = validTvName(name)) {
+                    TvSetupButton(stringResource(R.string.onboarding_next), enabled = validTvName(name)) {
                         name = name.trim()
                         next()
                     }
@@ -144,7 +146,7 @@ fun TvSetupScreen(viewModel: MainViewModel, onComplete: () -> Unit, modifier: Mo
                 val quality by AppSettings.downloadQuality.collectAsState()
                 val wifi by AppSettings.wifiOnlyDownloads.collectAsState()
                 val sync by AppSettings.syncDownloadedPlaylists.collectAsState()
-                TvSettingsPage("Downloads", "Choose how music is saved for offline listening.", onNext = next) {
+                TvSettingsPage(stringResource(R.string.downloads), "Choose how music is saved for offline listening.", onNext = next) {
                     TvListRow("Download quality", value = quality.label, modifier = Modifier.tvInitialFocus(), onClick = {
                         val options = DownloadQuality.entries
                         AppSettings.setDownloadQuality(options[(quality.ordinal + 1) % options.size])
@@ -158,7 +160,7 @@ fun TvSetupScreen(viewModel: MainViewModel, onComplete: () -> Unit, modifier: Mo
                 val skip by AppSettings.skipSilence.collectAsState()
                 val mix by AppSettings.smartFadeEnabled.collectAsState()
                 val spatial by AppSettings.spatialAudio.collectAsState()
-                TvSettingsPage("Playback", "Adjust how your music plays.", onNext = next) {
+                TvSettingsPage(stringResource(R.string.playback), "Adjust how your music plays.", onNext = next) {
                     TvToggle("Autoplay", autoplay, { AppSettings.setAutoplay(it) }, initialFocus = true)
                     TvToggle("Skip quiet gaps", skip, { AppSettings.setSkipSilence(it) })
                     TvToggle("Automix", mix, { AppSettings.setSmartFadeEnabled(it) })
@@ -170,15 +172,15 @@ fun TvSetupScreen(viewModel: MainViewModel, onComplete: () -> Unit, modifier: Mo
                 val lyrics by AppSettings.syncedLyrics.collectAsState()
                 val videos by AppSettings.hideHomeVideos.collectAsState()
                 val filter by AppSettings.filterNonMusicAudio.collectAsState()
-                TvSettingsPage("Content", "Choose what appears while you browse and listen.", onNext = next) {
+                TvSettingsPage(stringResource(R.string.content_preferences), "Choose what appears while you browse and listen.", onNext = next) {
                     TvToggle("Timed lyrics", lyrics, { AppSettings.setSyncedLyrics(it) }, initialFocus = true)
-                    TvToggle("Show videos on Home", !videos, { AppSettings.setHideHomeVideos(!it) })
-                    TvToggle("Filter non-music audio", filter, { AppSettings.setFilterNonMusicAudio(it) })
+                    TvToggle(stringResource(R.string.hide_home_videos), videos, { AppSettings.setHideHomeVideos(it) })
+                    TvToggle(stringResource(R.string.filter_non_music_audio), filter, { AppSettings.setFilterNonMusicAudio(it) })
                 }
             }
             SetupStep.Appearance -> {
                 val selected = AppThemeOption.fromId(themeId)
-                TvSettingsPage("Appearance", "Choose the background for Ciel.", onNext = next) {
+                TvSettingsPage(stringResource(R.string.appearance), "Choose the background for Ciel.", onNext = next) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         AppThemeOption.entries.forEach { option ->
                             TvThemeSwatch(option, selected == option, selected == option) {
@@ -194,7 +196,7 @@ fun TvSetupScreen(viewModel: MainViewModel, onComplete: () -> Unit, modifier: Mo
                 themeId = importedTheme ?: themeId
             })
             SetupStep.Done -> TvSetupPage("All done", "Discover music in Home and Explore. Your saved music lives in Library.") {
-                TvSetupButton("Start Listening", initialFocus = true, onClick = finish)
+                TvSetupButton(stringResource(R.string.onboarding_start), initialFocus = true, onClick = finish)
             }
         }
     }
@@ -225,7 +227,7 @@ private fun TvSettingsPage(title: String, message: String, onNext: () -> Unit, c
     TvSetupPage(title, message) {
         content()
         Spacer(Modifier.height(6.dp))
-        TvSetupButton("Continue", onClick = onNext)
+        TvSetupButton(stringResource(R.string.onboarding_next), onClick = onNext)
     }
 }
 
@@ -260,9 +262,9 @@ private fun TvNameDialog(initial: String, onDismiss: () -> Unit, onSave: (String
 @Composable
 private fun TvSignInStep(viewModel: MainViewModel, onContinue: () -> Unit) {
     var signingIn by remember { mutableStateOf(false) }
-    TvSetupPage("YouTube Music", "Connect your library and recommendations, or sign in later in Settings.") {
-        TvSetupButton("Sign In", initialFocus = true) { signingIn = true }
-        TvSetupButton("Not now", onClick = onContinue)
+    TvSetupPage(stringResource(R.string.onboarding_connect_title), stringResource(R.string.onboarding_connect_body)) {
+        TvSetupButton(stringResource(R.string.onboarding_sign_in_google), initialFocus = true) { signingIn = true }
+        TvSetupButton(stringResource(R.string.onboarding_skip_sign_in), onClick = onContinue)
     }
     if (signingIn) TvAccountDialog(viewModel = viewModel, onDismiss = { signingIn = false }, allowPhoneSignIn = true)
 }
@@ -318,9 +320,9 @@ private fun TvImportStep(onNext: () -> Unit, onImported: (String?, String?) -> U
     var status by remember { mutableStateOf<String?>(null) }
     var importing by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source = it }
-    TvSetupPage("Import settings", status ?: "Bring settings and listening history over from a Ciel backup. Importing replaces this device's settings and history.") {
-        TvSetupButton("Choose backup", initialFocus = true, enabled = !importing) { picker.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }
-        TvSetupButton("Continue", enabled = !importing, onClick = onNext)
+    TvSetupPage(stringResource(R.string.onboarding_import_title), status ?: stringResource(R.string.onboarding_import_body)) {
+        TvSetupButton(stringResource(R.string.onboarding_import_button), initialFocus = true, enabled = !importing) { picker.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }
+        TvSetupButton(stringResource(R.string.onboarding_next), enabled = !importing, onClick = onNext)
     }
     val selected = source
     if (selected != null) TvDialog(title = "Import backup?", message = "This replaces settings and listening history on this device.", onDismissRequest = { source = null }) {
