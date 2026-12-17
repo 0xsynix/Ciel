@@ -92,7 +92,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -4259,10 +4259,7 @@ private fun CielApp(
             replay.summary?.takeUnless { it.isEmpty }?.let { summary ->
                 ModalBottomSheet(
                     onDismissRequest = { showReplayShare = false },
-                    sheetState = rememberBottomSheetState(
-                        initialValue = SheetValue.Hidden,
-                        enabledValues = HIDDEN_EXPANDED_SHEET_VALUES,
-                    ),
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                     modifier = Modifier.sheetGlass(ModalSheetTopShape),
                     shape = ModalSheetTopShape,
                     containerColor = Color.Transparent,

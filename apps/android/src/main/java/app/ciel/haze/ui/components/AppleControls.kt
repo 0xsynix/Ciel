@@ -42,11 +42,12 @@ private val appleBlue: Color
 
 @Composable
 fun AppleNavBar(title: String, collapsed: Boolean, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().liquidGlass(androidx.compose.foundation.shape.RoundedCornerShape(0.dp))) {
+    // Plain like an iOS sheet bar: the list scrolls below it, not behind, so a glass lens only drew edge artifacts.
+    Column(modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
             if (collapsed) Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
-        Spacer(Modifier.fillMaxWidth().height(0.5.dp).background(MaterialTheme.colorScheme.outlineVariant))
+        Spacer(Modifier.fillMaxWidth().height(0.5.dp).background(if (collapsed) MaterialTheme.colorScheme.outlineVariant else Color.Transparent))
     }
 }
 
