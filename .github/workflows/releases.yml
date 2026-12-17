@@ -1,6 +1,8 @@
 name: Android releases
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       channel:
@@ -16,13 +18,36 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: ciel-android-releases
   cancel-in-progress: false
 
 jobs:
+  authorize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release-approval
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Verify owner approval for this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" | jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" 'any(.[]; .state == "approved" and .user.login == $owner and any(.environments[]?; .name == "release-approval"))' >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo '::error::Explicit repository owner approval is required.'
+          exit 1
   release:
+    needs: authorize
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
