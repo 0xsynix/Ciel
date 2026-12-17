@@ -37,6 +37,7 @@ export const CUSTOMIZATION_FIELDS: readonly FieldSpec[] = [
   { key: 'player_theme', section: 'Appearance', kind: { type: 'choice', options: ['DEFAULT', 'LEGACY', 'SIMPLE'] }, default: "DEFAULT", platforms: ['Phone'] },
   { key: 'hide_volume_bar', section: 'Appearance', kind: { type: 'bool' }, default: false, platforms: ['Phone'] },
   { key: 'hide_player_handle', section: 'Appearance', kind: { type: 'bool' }, default: false, platforms: ['Phone'] },
+  { key: 'mini_player_previous', section: 'Appearance', kind: { type: 'bool' }, default: false, platforms: ['Phone'] },
   { key: 'hide_status_bar_in_player', section: 'Appearance', kind: { type: 'bool' }, default: false, platforms: ['Phone'] },
   { key: 'hide_song_status', section: 'Appearance', kind: { type: 'bool' }, default: false, platforms: ['Phone'] },
   { key: 'square_video_thumbnails', section: 'Appearance', kind: { type: 'bool' }, default: false, platforms: ['Phone'] },

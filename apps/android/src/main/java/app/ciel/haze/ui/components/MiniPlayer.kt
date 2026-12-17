@@ -244,6 +244,8 @@ fun MiniPlayer(
     val haptics = rememberHaptics()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
+    val showPrevious by AppSettings.miniPlayerPrevious.collectAsStateWithLifecycle()
+    val previousMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
     val playPauseMotion = rememberPlayerPlayPauseMotion(
         isPlaying = isPlaying,
         active = animationsActive && !isLoading,
@@ -328,16 +330,7 @@ fun MiniPlayer(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (isLoading) {
-                Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onBackground,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(SPINNER_SIZE),
-                    )
-                }
-            } else {
-            if (onToggleShuffle != null) IconButton(
+            if (!isLoading && onToggleShuffle != null) IconButton(
                 onClick = {
                     haptics.play(if (shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn)
                     onToggleShuffle()
@@ -352,6 +345,31 @@ fun MiniPlayer(
                     modifier = Modifier.size(GLYPH_SIZE),
                 )
             }
+            if (showPrevious) IconButton(
+                onClick = {
+                    haptics.play(Haptic.SkipPrevious)
+                    previousMotion.onTap()
+                    onPrevious()
+                },
+                enabled = !controlsLocked,
+                modifier = Modifier.size(GLYPH_SLOT),
+            ) {
+                MiniPlayerNextGlyph(
+                    motion = previousMotion,
+                    tint = MaterialTheme.colorScheme.onBackground
+                        .copy(alpha = if (controlsLocked) 0.3f else 1f),
+                    previous = true,
+                )
+            }
+            if (isLoading) {
+                Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.onBackground,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(SPINNER_SIZE),
+                    )
+                }
+            } else {
             IconButton(
                     onClick = {
                         haptics.play(if (isPlaying) Haptic.Pause else Haptic.Resume)
@@ -404,10 +422,11 @@ internal fun MiniPlayerArtwork(song: Song, autoMixArtwork: (@Composable (String?
 }
 
 @Composable
-internal fun MiniPlayerNextGlyph(tint: Color, motion: PlayerSkipMotion) {
+internal fun MiniPlayerNextGlyph(tint: Color, motion: PlayerSkipMotion, previous: Boolean = false) {
     PlayerSkipGlyph(
         motion = motion,
-        contentDescription = stringResource(R.string.widget_next),
+        contentDescription = stringResource(if (previous) R.string.widget_previous else R.string.widget_next),
+        previous = previous,
         tint = tint,
         modifier = Modifier
             .size(NEXT_GLYPH_SIZE)
