@@ -36,6 +36,8 @@ object TvAuthServer {
     private const val TAG = "TvAuthServer"
     private const val DEFAULT_PORT = 8765
 
+    private val waveMark = """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="192 184 640 640" fill="currentColor" aria-hidden="true"><path d="M209.56 422.04 C254.72 300.78 320.77 284.42 401.48 312.34 C486.89 341.39 547.76 350.62 594.06 296.70 C621.09 264.96 637.44 215.75 669.66 216.07 C707.38 216.22 705.77 262.04 689.34 301.30 C644.99 406.87 567.04 429.30 469.65 396.36 C384.25 367.31 335.60 363.02 298.69 404.79 C274.89 431.35 262.02 462.03 237.33 465.51 C211.59 469.24 199.12 448.84 209.56 422.04Z"/><path d="M192.26 596.74 C237.90 463.16 322.17 439.28 415.42 468.73 C499.04 494.87 555.71 519.48 621.92 479.80 C673.32 447.99 706.75 352.71 745.12 346.06 C790.61 336.67 802.68 379.33 784.63 421.18 C736.39 538.72 657.39 590.22 550.21 562.86 C456.06 539.16 397.78 517.14 345.41 544.75 C295.95 570.58 277.58 630.24 240.75 638.74 C211.28 645.55 183.11 624.34 192.26 596.74Z"/><path d="M313.37 737.25 C358.04 628.29 426.12 601.49 512.33 629.25 C585.51 653.36 644.28 663.07 692.85 614.17 C725.39 582.28 742.62 527.31 775.09 528.68 C814.35 530.70 812.73 576.52 793.39 617.56 C749.20 714.22 671.57 747.66 577.99 721.60 C499.79 699.75 453.49 696.04 418.52 731.82 C393.43 757.56 377.08 792.37 350.13 790.84 C320.26 791.08 303.42 766.15 313.37 737.25Z"/></svg>"""
+
     private var serverSocket: ServerSocket? = null
     private val isRunning = AtomicBoolean(false)
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -321,7 +323,8 @@ object TvAuthServer {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 body { background: #08080B; color: #FFF; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; min-height: 100vh; padding: 18px; display: flex; flex-direction: column; align-items: center; }
 .header { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 400px; padding: 10px 0 16px; }
-.logo-badge { width: 34px; height: 34px; border-radius: 50%; background: #FA2D48; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.logo-badge { width: 34px; height: 34px; color: #FFF; display: flex; align-items: center; justify-content: center; }
+.logo-badge svg { width: 100%; height: 100%; }
 .header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
 .card { width: 100%; max-width: 400px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 24px; padding: 20px; margin-bottom: 16px; backdrop-filter: blur(20px); }
 .now-playing { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
@@ -352,7 +355,7 @@ body { background: #08080B; color: #FFF; font-family: -apple-system, BlinkMacSys
 </head>
 <body>
 <div class="header">
-  <div class="logo-badge">♪</div>
+  <div class="logo-badge">${waveMark}</div>
   <h1>Ciel TV Remote</h1>
 </div>
 
@@ -473,7 +476,7 @@ textarea { width: 100%; height: 90px; background: rgba(0,0,0,0.5); border: 1px s
 </head>
 <body>
 <div class="card" style="text-align: center;">
-  <div style="width: 52px; height: 52px; border-radius: 50%; background: #FA2D48; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">♪</div>
+  <div style="width: 52px; height: 52px; color: #FFF; margin: 0 auto 12px;">${waveMark}</div>
   <h1 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Sign In to Ciel TV</h1>
   <p style="font-size: 14px; color: #A0A0AB;">Fast & easy login from your mobile phone</p>
 
