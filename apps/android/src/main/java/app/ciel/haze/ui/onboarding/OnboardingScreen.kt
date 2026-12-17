@@ -85,6 +85,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.DisposableEffect
+import android.view.WindowManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.auth.CielAccounts
@@ -118,6 +121,14 @@ fun OnboardingScreen(
     var name by rememberSaveable { mutableStateOf(initialName) }
     val focusManager = LocalFocusManager.current
     val next = { pages.getOrNull(pages.indexOf(page) + 1)?.let { page = it } ?: onFinish() }
+
+    // The page pads for the keyboard itself (imePadding); pan mode would also slide the window and push the field too high.
+    val window = LocalActivity.current?.window
+    DisposableEffect(window) {
+        val previous = window?.attributes?.softInputMode
+        @Suppress("DEPRECATION") window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        onDispose { if (previous != null) window?.setSoftInputMode(previous) }
+    }
 
     BackHandler(enabled = page != pages.first()) { page = pages[pages.indexOf(page) - 1] }
     LaunchedEffect(signedIn, page) {
