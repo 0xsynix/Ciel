@@ -842,7 +842,10 @@ object YtMusicRepository {
 
     class YouTubeOffException : IllegalStateException("YouTube Music is switched off")
 
-    private val DISCOVERY = listOf("home", "quickPicks", "moods-and-genres", "mood-genre:", "search:", "suggest", "typeahead:", "radio:", "mixedForYou")
+    private val DISCOVERY = listOf(
+        "home", "quickPicks", "moods-and-genres", "mood-genre:", "search:", "suggest", "typeahead:", "radio:", "mixedForYou",
+        "library", "playlists", "history", "recents", "watch:", "artist", "browse:", "channels", "entries:", "all:",
+    )
 
     private suspend fun <T> call(label: String, block: suspend () -> T): Result<T> =
         withContext(Dispatchers.IO) {

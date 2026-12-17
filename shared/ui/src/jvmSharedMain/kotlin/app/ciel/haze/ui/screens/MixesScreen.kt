@@ -83,6 +83,7 @@ fun MixesScreen(
     modifier: Modifier = Modifier,
     onItemLongPress: ((ShelfItem) -> Unit)? = null,
     recentStations: List<ShelfItem> = emptyList(),
+    extraRows: (@Composable () -> Unit)? = null,
 ) {
     val sections = remember(state) { (state as? UiState.Success)?.data?.let(::groupMixes) }
     PullToRefresh(
@@ -111,6 +112,7 @@ fun MixesScreen(
                     )
                 }
             }
+            if (extraRows != null) item(key = "radio-extra") { extraRows() }
             if (recentStations.isNotEmpty()) {
                 item(key = "recent:title") { SectionHeader(title = stringResource(Res.string.radio_recent_stations)) }
                 items(recentStations.chunked(2), key = { row -> "recent:" + row.joinToString { it.videoId.orEmpty() } }) { row ->

@@ -6,7 +6,9 @@ import app.ciel.haze.data.model.SearchFilter
 import app.ciel.haze.data.model.SearchResult
 import app.ciel.haze.data.model.QueueTier
 import app.ciel.haze.data.model.Song
+import app.ciel.haze.data.sources.SourceFeeds
 import app.ciel.haze.data.sources.SourceRegistry
+import app.ciel.haze.data.sources.SourceResolver
 import app.ciel.haze.data.sources.TrackMatcher
 import app.ciel.haze.playback.QueueCoordinator.asQueueEntry
 import kotlinx.coroutines.CancellationException
@@ -55,6 +57,9 @@ suspend fun loadAutoplayTracks(
     seedSong: Song,
     limit: Int = MAX_QUEUED_AUTOPLAY,
 ): Result<List<Song>> {
+    if (!SourceResolver.youTubeOn()) {
+        return Result.success(SourceFeeds.continuation(seedSong, existing, limit).map { it.asQueueEntry(QueueTier.AUTOPLAY) })
+    }
     val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
     val videos = seedSong.isVideo && seed == seedSong.videoId && !MusicOnlyPlayback.isActive()
     val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse { return Result.failure(it) }

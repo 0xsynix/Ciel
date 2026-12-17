@@ -78,6 +78,7 @@ fun ExploreScreen(
     releases: List<HomeShelf> = emptyList(),
     onReleaseClick: (ShelfItem) -> Unit = {},
     onReleaseLongPress: ((ShelfItem) -> Unit)? = null,
+    extraRows: (@Composable () -> Unit)? = null,
 ) {
     PullToRefresh(
         refreshing = refreshing,
@@ -107,6 +108,7 @@ fun ExploreScreen(
                         )
                     }
                 }
+                if (extraRows != null) item(key = "explore-extra") { extraRows() }
                 val shown = releases.filter { it.items.isNotEmpty() }
                 val heroWidth = (maxWidth * .88f).coerceAtMost(360.dp)
                 shown.firstOrNull()?.let { lead ->

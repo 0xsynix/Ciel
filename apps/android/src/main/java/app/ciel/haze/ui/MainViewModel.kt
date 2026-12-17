@@ -102,13 +102,14 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import app.ciel.haze.data.sources.AddonSource
 import app.ciel.haze.data.sources.SourceKind
 import app.ciel.haze.data.sources.SourceRegistry
 import app.ciel.haze.data.sources.SourceResolver
@@ -1217,6 +1218,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         startSearchPipeline()
         viewModelScope.launch {
+            SourceRegistry.configs
+                .map { configs -> configs.any { it.kind == SourceKind.YOUTUBE && it.enabled } }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    if (!it && _searchSource.value == SearchSource.YOUTUBE) _searchSource.value = SearchSource.ADDONS
+                    loadHome()
+                    loadExplore()
+                    _mixes.value = UiState.Loading
+                    refresh(Feed.MIXES)
+                    _library.value = UiState.Loading
+                    refresh(Feed.LIBRARY)
+                }
+        }
+        viewModelScope.launch {
             _signedIn.collect { signedIn ->
                 if (signedIn && gate.pending != null) {
                     _signInGate.value = null
@@ -1912,7 +1928,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         searchSubmitted = true
         _suggestions.value = emptyList()
         _typeaheadResults.value = emptyList()
-        if (_searchSource.value == SearchSource.ADDONS) {
+        if (_searchSource.value == SearchSource.ADDONS || (_searchSource.value == SearchSource.YOUTUBE && !SourceResolver.youTubeOn())) {
+            _searchSource.value = SearchSource.ADDONS
             runAddonSearch(q)
             return
         }
@@ -1923,7 +1940,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         SearchHistory.recordAddonQuery(q)
         addonSearchJob?.cancel()
         _searchScrollReset.value += 1
-        val addons = SourceRegistry.active().filterIsInstance<AddonSource>()
+        val addons = app.ciel.haze.data.sources.SourceFeeds.sources()
         if (addons.isEmpty()) {
             _addonResults.value = UiState.Error(text(R.string.search_addons_none))
             return

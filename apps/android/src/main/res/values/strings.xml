@@ -68,7 +68,7 @@
     <string name="search_source_youtube" translatable="false">YouTube Music</string>
     <string name="search_source_video" translatable="false">YouTube</string>
     <string name="search_source_addons">Addons</string>
-    <string name="search_addons_none">No addons are on. Turn one on in Settings → Sources.</string>
+    <string name="search_addons_none">No sources besides YouTube are on. Turn one on in Settings → Sources.</string>
     <string name="addon_blocked_title">This song won\'t play</string>
     <string name="addon_blocked_quality">%1$s is set to %2$s quality, but %3$s only streams Lossless. Switch to Lossless in Settings → Audio quality to hear it.</string>
     <string name="download_addon_left_out_title">Saving without %1$s</string>

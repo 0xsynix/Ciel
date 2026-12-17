@@ -3166,6 +3166,7 @@ private fun CielApp(
                                     contentPadding = listPadding,
                                 )
                             } ?: ExploreScreen(
+                                extraRows = app.ciel.haze.ui.components.SourceExploreRows,
                                 state = exploreState,
                                 listState = exploreListState,
                                 onCategoryClick = viewModel::openMoodGenre,
@@ -3192,6 +3193,7 @@ private fun CielApp(
                             )
                             TAB_SEARCH -> SearchPane(listPadding, topBarHeight() + 4.dp, popup = false)
                             TAB_RADIO -> MixesScreen(
+                                extraRows = app.ciel.haze.ui.components.SourceRadioRows,
                                 title = radioLabel,
                                 state = mixesState,
                                 signedIn = signedIn,
