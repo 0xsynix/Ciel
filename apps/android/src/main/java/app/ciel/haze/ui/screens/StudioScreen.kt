@@ -16,17 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,9 +40,16 @@ import app.ciel.haze.data.intelligence.PlaylistBrief
 import app.ciel.haze.data.intelligence.ProviderStatus
 import app.ciel.haze.data.intelligence.StudioProgress
 import app.ciel.haze.ui.components.SongRow
+import app.ciel.haze.ui.components.AppleActionSheet
+import app.ciel.haze.ui.components.AppleButton
+import app.ciel.haze.ui.components.AppleIconButton
+import app.ciel.haze.ui.components.AppleNavBar
+import app.ciel.haze.ui.components.AppleLargeTitle
+import app.ciel.haze.ui.components.AppleSheetAction
+import app.ciel.haze.ui.components.AppleSlider
+import app.ciel.haze.ui.components.PillSegmentedControl
 import app.ciel.haze.ui.icons.Glyphs
-import app.ciel.haze.ui.icons.Icon
-import app.ciel.haze.ui.icons.SfIcons
+import kotlin.math.roundToInt
 
 data class StudioUiState(
     val prompt: String = "",
@@ -79,7 +80,15 @@ fun StudioScreen(
     contentPadding: PaddingValues,
 ) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
-    LazyColumn(contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
+    val listState = rememberLazyListState()
+    var menuTrack by remember { mutableStateOf<DraftTrack?>(null) }
+    val title = stringResource(R.string.studio_title)
+    Column {
+    AppleNavBar(title, collapsed = listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 100)
+    LazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
+        item {
+            AppleLargeTitle(title)
+        }
         item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.studio_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -100,17 +109,13 @@ fun StudioScreen(
                     },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { focus.clearFocus(); onInterpret() }, enabled = state.prompt.isNotBlank() && !state.running) {
-                        Text(stringResource(R.string.studio_read_prompt))
-                    }
+                    AppleButton(stringResource(R.string.studio_read_prompt), { focus.clearFocus(); onInterpret() },
+                        enabled = state.prompt.isNotBlank() && !state.running, prominent = false)
                     if (state.running) {
-                        Button(onClick = onCancel) { Text(stringResource(R.string.studio_stop)) }
+                        AppleButton(stringResource(R.string.studio_stop), onCancel)
                     } else {
-                        Button(onClick = { focus.clearFocus(); onGenerate() }, enabled = state.prompt.isNotBlank()) {
-                            Icon(SfIcons.AutoAwesome, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(if (state.draft.isEmpty()) R.string.studio_generate else R.string.studio_regenerate))
-                        }
+                        AppleButton(stringResource(if (state.draft.isEmpty()) R.string.studio_generate else R.string.studio_regenerate),
+                            { focus.clearFocus(); onGenerate() }, enabled = state.prompt.isNotBlank())
                     }
                 }
                 state.brief?.let { BriefEditor(it, onBrief) }
@@ -131,29 +136,25 @@ fun StudioScreen(
                     )
                     val short = (state.brief?.songCount ?: 0) > state.draft.size
                     if (short && !state.running) {
-                        IconButton(onClick = onRefill) { Icon(Glyphs.Refresh, stringResource(R.string.studio_fill_gaps)) }
+                        AppleIconButton(Glyphs.Refresh, stringResource(R.string.studio_fill_gaps), onRefill)
                     }
-                    Button(onClick = { onSave(state.brief?.title.orEmpty()) }, enabled = !state.running) {
-                        Text(stringResource(R.string.save))
-                    }
+                    AppleButton(stringResource(R.string.save), { onSave(state.brief?.title.orEmpty()) }, enabled = !state.running)
                 }
                 state.savedMessage?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.primary) }
             }
         }
         itemsIndexed(state.draft, key = { _, t -> t.song.videoId }) { i, track ->
-            var menu by remember { mutableStateOf(false) }
             Column {
                 SongRow(
                     song = track.song,
                     onClick = { onPlay(i) },
-                    onLongPress = { menu = true },
+                    onLongPress = { menuTrack = track },
                     trailing = {
-                        IconButton(onClick = { onLock(track) }) {
-                            Icon(
-                                if (track.locked) Glyphs.Lock else Glyphs.LockOpen,
+                        Row {
+                            AppleIconButton(if (track.locked) Glyphs.Lock else Glyphs.LockOpen,
                                 stringResource(if (track.locked) R.string.studio_unlock else R.string.studio_lock),
-                                tint = if (track.locked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                                { onLock(track) }, if (track.locked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                            AppleIconButton(Glyphs.MoreVert, stringResource(R.string.more), { menuTrack = track })
                         }
                     },
                 )
@@ -165,13 +166,20 @@ fun StudioScreen(
                         modifier = Modifier.padding(start = 80.dp, end = 16.dp, bottom = 6.dp),
                     )
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.studio_remove)) }, onClick = { menu = false; onRemove(track) })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.studio_more_like)) }, onClick = { menu = false; onMoreLike(track) })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.studio_less_like)) }, onClick = { menu = false; onLessLike(track) })
-                }
             }
         }
+    }
+    }
+    menuTrack?.let { track ->
+        AppleActionSheet(
+            actions = listOf(
+                AppleSheetAction(stringResource(R.string.studio_more_like)) { onMoreLike(track) },
+                AppleSheetAction(stringResource(R.string.studio_less_like)) { onLessLike(track) },
+                AppleSheetAction(stringResource(R.string.studio_remove), destructive = true) { onRemove(track) },
+            ),
+            cancelLabel = stringResource(R.string.cancel),
+            onDismiss = { menuTrack = null },
+        )
     }
 }
 
@@ -187,9 +195,9 @@ private fun BriefEditor(brief: PlaylistBrief, onBrief: (PlaylistBrief) -> Unit) 
         if (tags.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tags.forEach { t ->
-                    FilterChip(selected = true, onClick = {
+                    AppleButton(t, onClick = {
                         onBrief(brief.copy(genres = brief.genres - t, moods = brief.moods - t))
-                    }, label = { Text(t) })
+                    }, prominent = false)
                 }
             }
         }
@@ -200,27 +208,23 @@ private fun BriefEditor(brief: PlaylistBrief, onBrief: (PlaylistBrief) -> Unit) 
             Text(stringResource(R.string.studio_like, brief.seedArtists.joinToString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
         }
         Text(stringResource(R.string.studio_song_count, brief.songCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-        Slider(
-            value = brief.songCount.toFloat(),
-            onValueChange = { onBrief(brief.copy(songCount = it.toInt(), targetMinutes = null)) },
-            valueRange = 10f..100f,
+        AppleSlider(
+            value = (brief.songCount - 10) / 90f,
+            onValueChange = { onBrief(brief.copy(songCount = (10 + it * 90).roundToInt(), targetMinutes = null)) },
         )
         Text(stringResource(R.string.studio_discovery), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-        Slider(value = brief.discovery, onValueChange = { onBrief(brief.copy(discovery = it)) })
+        AppleSlider(value = brief.discovery, onValueChange = { onBrief(brief.copy(discovery = it)) })
         Text(stringResource(R.string.studio_underground), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-        Slider(value = brief.underground, onValueChange = { onBrief(brief.copy(underground = it)) })
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            EnergyCurve.entries.forEach { c ->
-                FilterChip(selected = brief.energy == c, onClick = { onBrief(brief.copy(energy = c)) }, label = {
-                    Text(stringResource(when (c) {
-                        EnergyCurve.STEADY -> R.string.studio_energy_steady
-                        EnergyCurve.BUILD -> R.string.studio_energy_build
-                        EnergyCurve.PEAK -> R.string.studio_energy_peak
-                        EnergyCurve.WIND_DOWN -> R.string.studio_energy_wind_down
-                    }))
-                })
-            }
+        AppleSlider(value = brief.underground, onValueChange = { onBrief(brief.copy(underground = it)) })
+        val energyLabels = EnergyCurve.entries.map { c ->
+            stringResource(when (c) {
+                EnergyCurve.STEADY -> R.string.studio_energy_steady
+                EnergyCurve.BUILD -> R.string.studio_energy_build
+                EnergyCurve.PEAK -> R.string.studio_energy_peak
+                EnergyCurve.WIND_DOWN -> R.string.studio_energy_wind_down
+            })
         }
+        PillSegmentedControl(energyLabels, brief.energy.ordinal, { onBrief(brief.copy(energy = EnergyCurve.entries[it])) })
         brief.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

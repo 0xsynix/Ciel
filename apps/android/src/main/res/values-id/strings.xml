@@ -1688,4 +1688,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Akun ini terkunci. Pasang kunci layar di perangkat ini, lalu masuk lagi.</string>
     <string name="nightly_updates">Pembaruan nightly</string>
     <string name="nightly_updates_subtitle">Sertakan build nightly saat memeriksa pembaruan. Versi stabil tetap tersedia.</string>
+    <string name="ciel_account_use_youtube_photo">Gunakan foto YouTube</string>
+    <string name="reset_settings">Atur ulang pengaturan</string>
+    <string name="reset_settings_confirmation">Pulihkan pengaturan bawaan dan kembali ke pengaturan awal? Akun, koleksi, dan unduhan Anda akan disimpan.</string>
+    <string name="artist_catalog_loading">Memuat katalog…</string>
+    <string name="artist_catalog_progress">Mengunduh %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Diunduh</string>
+    <string name="artist_catalog_confirm">Unduh semua %1$d lagu artis ini?</string>
 </resources>

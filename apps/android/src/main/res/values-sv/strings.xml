@@ -26,7 +26,7 @@
     <string name="downloads">Nedladdningar</string>
     <string name="downloaded_songs">Nedladdade låtar</string>
     <string name="local_music">Lokal musik</string>
-    <string name="search_source_youtube" translatable="false">YouTube</string>
+    <string name="search_source_youtube" translatable="false">YouTube Music</string>
     <string name="search_source_addons">Tillägg</string>
     <string name="search_addons_none">Inga tillägg är aktiverade. Lägg till ett under Inställningar → Källor.</string>
     <string name="addon_blocked_title">Kan inte spela den här låten</string>
@@ -1557,4 +1557,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Det här kontot är låst. Ställ in ett skärmlås på den här enheten och logga sedan in igen.</string>
     <string name="nightly_updates">Nattliga uppdateringar</string>
     <string name="nightly_updates_subtitle">Ta med nattliga byggen när du söker efter uppdateringar. Stabila versioner är fortfarande tillgängliga.</string>
+    <string name="ciel_account_use_youtube_photo">Använd YouTube-bild</string>
+    <string name="reset_settings">Återställ inställningar</string>
+    <string name="reset_settings_confirmation">Återställa standardinställningarna och gå tillbaka till introduktionen? Konton, bibliotek och hämtningar behålls.</string>
+    <string name="artist_catalog_loading">Läser in katalog…</string>
+    <string name="artist_catalog_progress">Hämtar %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Hämtad</string>
+    <string name="artist_catalog_confirm">Hämta alla %1$d spår av artisten?</string>
 </resources>

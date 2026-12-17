@@ -1950,6 +1950,27 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, true).apply()
     }
 
+    /**
+     * Restores setting defaults while keeping account connections and the records
+     * needed to find the user's library and downloaded files.
+     */
+    fun resetSettings() {
+        if (!this::prefs.isInitialized) return
+        val preserved = SECRETS + setOf(
+            "downloaded_tracks", "downloaded_tracks_metadata", "downloaded_collections",
+            "pending_download_jobs_v1", KEY_LOCAL_MUSIC_FOLDER_URI, KEY_PINNED_PLAYLISTS,
+            KEY_WEBDAV_URL, KEY_WEBDAV_USERNAME, KEY_SMB_HOST, KEY_SMB_SHARE,
+            KEY_SMB_BASE_PATH, KEY_SMB_USERNAME, KEY_LASTFM_USERNAME, KEY_LASTFM_ENDPOINT,
+            KEY_RESONANCE_SERVER, KEY_RESONANCE_USERNAME, KEY_DISCORD_USERNAME,
+            KEY_DISCORD_NAME, KEY_DISCORD_AVATAR, KEY_LAST_VERSION_CODE,
+            "search_history", "addon_search_history",
+        )
+        val editor = prefs.edit()
+        prefs.all.keys.filterNot { it in preserved }.forEach { editor.remove(it) }
+        editor.putBoolean(KEY_ONBOARDING_COMPLETE, false).apply()
+        reload()
+    }
+
     fun setStopOnTaskRemoved(value: Boolean) {
         stopOnTaskRemoved.value = value
         prefs.edit().putBoolean(KEY_STOP_ON_TASK_REMOVED, value).apply()

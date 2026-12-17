@@ -259,6 +259,12 @@ import app.ciel.haze.download.DownloadStore
 import app.ciel.haze.download.MediaTagger
 import app.ciel.haze.download.DownloadTarget
 import app.ciel.haze.download.Downloads
+import app.ciel.haze.download.SavedArtistCatalog
+import app.ciel.haze.download.catalogDownloadPlan
+import app.ciel.haze.download.catalogProgress
+import app.ciel.haze.download.showsBrowseShuffle
+import app.ciel.haze.data.ArtistRelease
+import app.ciel.haze.data.needsCatalogConfirmation
 import app.ciel.haze.ui.components.BrowseActionsMenu
 import app.ciel.haze.ui.components.BrowseTarget
 import app.ciel.haze.ui.components.ArtistPickerDialog
@@ -549,7 +555,14 @@ class MainActivity : AppCompatActivity() {
                 // the split is about to be laid out in.
                 // Capture the whole presenting scene only while a glass sheet is showing.
                 val capture = if (sheetBackdrop.active) Modifier.layerBackdrop(sheetLayer) else Modifier
-                BoxWithConstraints(Modifier.fillMaxSize().then(capture)) {
+                val sheetScale by animateFloatAsState(if (sheetBackdrop.active) 0.98f else 1f, label = "sheetBackgroundScale")
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer {
+                    scaleX = sheetScale
+                    scaleY = sheetScale
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+                    clip = sheetScale < 1f
+                }.then(capture)) {
                     CielApp(
                         darkTheme = darkTheme,
                         windowWidth = maxWidth,
@@ -564,6 +577,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     val locked by app.ciel.haze.security.AppLock.locked.collectAsStateWithLifecycle()
                     if (locked && !showIntro) app.ciel.haze.ui.components.AppLockScreen(onUnlock = ::unlock)
+                }
                 }
                 }
             }
@@ -1063,6 +1077,7 @@ private fun CielApp(
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
     val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
+    val videoResults by viewModel.videoResults.collectAsStateWithLifecycle()
     val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
     val addonCeiling = collectAddonCeiling()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
@@ -1177,6 +1192,8 @@ private fun CielApp(
     // stale counts and a missing row in three places rather than one. So it is
     // taken again whenever the record of what's on disk changes.
     val savedDownloads by Downloads.saved.collectAsStateWithLifecycle()
+    val activeDownloads by Downloads.active.collectAsStateWithLifecycle()
+    val artistCatalogs by Downloads.artistCatalogs.collectAsStateWithLifecycle()
     val localMusicFolderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
     val filterNonMusicAudio by AppSettings.filterNonMusicAudio.collectAsStateWithLifecycle()
     val webdavUrl by AppSettings.webdavUrl.collectAsStateWithLifecycle()
@@ -2189,6 +2206,9 @@ private fun CielApp(
             is LinkRequest.Track -> {
                 val song = YtMusicRepository.trackLinks(request.videoId).getOrNull()
                 if (song == null) {
+                    dismissPlayer()
+                    navigator.clear()
+                    selectedTab = TAB_HOME
                     Toast.makeText(
                         context,
                         resources.getString(R.string.couldnt_open_link),
@@ -2601,6 +2621,53 @@ private fun CielApp(
      * on screen, so downloading it isn't handed a duration of zero and
      * silently skipped for lyrics — see [LyricsTag.forTrack].
      */
+    var artistCatalogBusy by remember { mutableStateOf<String?>(null) }
+    var artistCatalogJob by remember { mutableStateOf<Job?>(null) }
+    var artistCatalogConfirm by remember { mutableStateOf<Pair<String, List<ArtistRelease>>?>(null) }
+
+    fun queueArtistCatalog(id: String, releases: List<ArtistRelease>) {
+        val plan = catalogDownloadPlan(releases.flatMap { it.songs }, Downloads.saved.value.keys, Downloads.active.value)
+        Downloads.rememberArtistCatalog(id, SavedArtistCatalog(plan.ids, plan.toQueue.map { it.videoId }))
+        if (plan.toQueue.isNotEmpty()) startDownload(plan.toQueue, null)
+    }
+
+    fun artistDownload(id: String) {
+        if (artistCatalogBusy == id) {
+            artistCatalogJob?.cancel()
+            return
+        }
+        val previous = Downloads.artistCatalogs.value[id]
+        if (previous != null && catalogProgress(previous.videoIds, Downloads.saved.value.keys, Downloads.active.value).waiting) {
+            previous.requestedIds.forEach { track ->
+                val state = Downloads.active.value[track]
+                if (state is app.ciel.haze.download.DownloadState.Queued || state is app.ciel.haze.download.DownloadState.Running) {
+                    Downloads.cancel(track)
+                }
+            }
+            return
+        }
+        if (artistCatalogBusy != null) return
+        artistCatalogBusy = id
+        artistCatalogJob = scope.launch {
+            try {
+                YtMusicRepository.artistCatalog(id).fold(
+                    onSuccess = { releases ->
+                        val count = releases.sumOf { it.songs.size }
+                        if (needsCatalogConfirmation(count)) artistCatalogConfirm = id to releases
+                        else queueArtistCatalog(id, releases)
+                    },
+                    onFailure = { error ->
+                        if (error is kotlinx.coroutines.CancellationException) throw error
+                        showQueueNotice(resources.getString(R.string.couldnt_load_tracks))
+                    },
+                )
+            } finally {
+                artistCatalogBusy = null
+                artistCatalogJob = null
+            }
+        }
+    }
+
     val downloadSong: (Song) -> Unit = { song ->
         val withDuration = if (song.durationMillis() <= 0L &&
             player.song?.videoId == song.videoId && player.durationMs > 0L
@@ -3112,7 +3179,7 @@ private fun CielApp(
         when (searchSource) {
             SearchSource.LIBRARY -> SharedRes.string.search_library_hint
             SearchSource.ADDONS -> SharedRes.string.search_addons_hint
-            SearchSource.YOUTUBE -> SharedRes.string.search_hint
+            SearchSource.YOUTUBE, SearchSource.VIDEO -> SharedRes.string.search_hint
         },
     )
 
@@ -3270,18 +3337,22 @@ private fun CielApp(
             // The settings page's own two-state selector, so the
             // app has one look for "pick one of these".
             sourceSwitcher = {
+                val sources = listOf(SearchSource.YOUTUBE, SearchSource.VIDEO, SearchSource.LIBRARY, SearchSource.ADDONS)
                 SegmentedControl(
                     options = listOf(
                         stringResource(R.string.search_source_youtube),
+                        stringResource(R.string.search_source_video),
                         stringResource(R.string.library),
                         stringResource(R.string.search_source_addons),
                     ),
-                    selectedIndex = searchSource.ordinal,
-                    onSelect = { index -> onSearchSourceChange(SearchSource.entries[index]) },
+                    selectedIndex = sources.indexOf(searchSource),
+                    onSelect = { index -> onSearchSourceChange(sources[index]) },
                 )
             },
-            searchingLibrary = searchSource == SearchSource.LIBRARY,
-            libraryResults = libraryResults,
+            showSourceSwitcherWithQuery = true,
+            searchingVideos = searchSource == SearchSource.VIDEO,
+            searchingLibrary = searchSource == SearchSource.LIBRARY || searchSource == SearchSource.VIDEO,
+            libraryResults = if (searchSource == SearchSource.VIDEO) videoResults else libraryResults,
             searchingAddons = searchSource == SearchSource.ADDONS,
             addonResults = addonResults,
             isBlocked = { song ->
@@ -3299,6 +3370,9 @@ private fun CielApp(
             // The same queue opening the Local Music folder and
             // tapping the row there would give.
             onLibrarySongClick = { songs, index ->
+                if (searchSource == SearchSource.VIDEO) {
+                    songs.forEach { app.ciel.haze.playback.MusicOnlyPlayback.keep(it.videoId) }
+                }
                 playFrom(
                     songs,
                     index,
@@ -3308,6 +3382,8 @@ private fun CielApp(
                             PlaybackSourceType.BROWSE,
                             "addons:search",
                         )
+                    } else if (searchSource == SearchSource.VIDEO) {
+                        QueueSource("YouTube", PlaybackSourceType.SEARCH, "youtube:search")
                     } else {
                         QueueSource(
                             resources.getString(R.string.local_music),
@@ -3798,6 +3874,9 @@ private fun CielApp(
                             }
                             // This page's songs being rearranged, drawn in place of its list.
                             val reordering = reorderTarget?.takeIf { it.browseId == page.browseId }
+                            val catalog = artistCatalogs[page.browseId]
+                            val progress = catalog?.let { catalogProgress(it.videoIds, savedDownloads.keys, activeDownloads) }
+                            val loadingCatalog = artistCatalogBusy == page.browseId
                             DetailScreen(
                                 page = page,
                                 currentSong = player.song,
@@ -3813,6 +3892,15 @@ private fun CielApp(
                                 onSongClick = ::playDetailSongs,
                                 onSongLongPress = { openSongMenu(withAlbum(it)) },
                                 onSongSwipe = { onSongSwipe(withAlbum(it)) },
+                                onArtistDownload = { artistDownload(page.browseId) },
+                                artistDownloading = loadingCatalog || progress?.waiting == true,
+                                artistDownloaded = progress?.complete == true,
+                                artistDownloadLabel = when {
+                                    loadingCatalog -> stringResource(R.string.artist_catalog_loading)
+                                    progress?.waiting == true -> stringResource(R.string.artist_catalog_progress, progress.saved, progress.total)
+                                    progress?.complete == true -> stringResource(R.string.artist_catalog_downloaded)
+                                    else -> null
+                                },
                                 onPlay = { songs ->
                                     if (songs.isNotEmpty()) {
                                         // Play is the release in order, so a shuffle left on
@@ -4230,7 +4318,8 @@ private fun CielApp(
                             route != null -> true
                             detail != null && detailActiveShelf != null -> true
                             detail != null -> detailScrolled
-                            selectedMoodGenre != null -> true
+                            selectedMoodGenre != null -> moodGenreListState.firstVisibleItemIndex > 0 ||
+                                moodGenreListState.firstVisibleItemScrollOffset > detailTitleDrop
                             else -> scrolled || selectedTab == TAB_SEARCH
                         }
                     },
@@ -4483,6 +4572,25 @@ private fun CielApp(
                                     }
                                 }
                             }
+                            if (detail != null && !isLocalDetail && detail.type == BrowseType.ARTIST && detailActiveShelf == null) {
+                                IconButton(onClick = {
+                                    openBrowseMenu(BrowseTarget(
+                                        browseId = detail.browseId,
+                                        title = detail.title,
+                                        subtitle = detail.subtitle,
+                                        thumbnailUrl = detail.thumbnailUrl,
+                                        type = BrowseType.ARTIST,
+                                        songs = (detail.songs as? UiState.Success)?.data.orEmpty(),
+                                        fromCard = false,
+                                    ))
+                                }) {
+                                    Icon(
+                                        Glyphs.MoreHoriz,
+                                        contentDescription = stringResource(R.string.more),
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                            }
                             // Left of the account photo, on an artist page: iOS's
                             // share glyph, sending the artist's channel link — the
                             // one YouTube Music itself shares for an artist.
@@ -4662,6 +4770,8 @@ private fun CielApp(
                     player.song?.let { song ->
                         MiniPlayer(
                             song = song,
+                            shuffleEnabled = shuffleEnabled,
+                            onToggleShuffle = { if (!refusedByHost()) controller?.toggleShuffle() },
                             isPlaying = player.isPlaying,
                             isLoading = playPauseBusy,
                             animationsActive = !showNowPlaying,
@@ -5091,11 +5201,8 @@ private fun CielApp(
                 onToggleAudioVersion = onToggleVersion,
                 isAudioVersion = menuIsAudioVersion,
                 audioVersionMissing = song.videoId in missingVersions,
-                // Hidden outright when there's no real YouTube id behind
-                // this row to build a link from — SongActionsMenu already
-                // drops it for a local file via `isOffline`, this catches
-                // the rest.
-                onShare = share.takeIf { song.videoId.isNotBlank() },
+                // Downloads retain their YouTube ID even when played from a local URI.
+                onShare = share.takeIf { app.ciel.haze.ui.replay.year.BestParts.isYouTubeId(song.videoId) },
                 onCopyLog = if (fromPlayer && !fromQueue) {
                     {
                         songActions = null
@@ -5722,9 +5829,11 @@ private fun CielApp(
                     // As on a release page: shuffle goes on before the queue
                     // is built, so it is built shuffled rather than played
                     // out of order.
-                    QueueShuffle.enableForNextQueue()
-                    play(songs, songs.indices.random())
-                }.takeIf { target.fromCard },
+                    if (songs.isNotEmpty()) {
+                        QueueShuffle.enableForNextQueue()
+                        play(songs, songs.indices.random())
+                    }
+                }.takeIf { showsBrowseShuffle(target.fromCard, target.type) },
                 onAddToPlaylists = if (target.type == BrowseType.ALBUM && target.browseId != null && signedIn) {
                     {
                         browseActions = null
@@ -5757,7 +5866,9 @@ private fun CielApp(
                 // What the target carries that the tracks don't is the
                 // release's own name and cover, which is exactly what the
                 // record wants.
-                onDownloadAll = act { songs ->
+                onDownloadAll = if (target.type == BrowseType.ARTIST) {
+                    target.browseId?.let { id -> { browseActions = null; artistDownload(id) } }
+                } else act { songs ->
                     startDownload(
                         songs,
                         target.browseId
@@ -6110,12 +6221,6 @@ private fun CielApp(
                 val studio: app.ciel.haze.ai.StudioViewModel = viewModel()
                 val studioState by studio.state.collectAsStateWithLifecycle()
                 val studioLabel = stringResource(R.string.studio_title)
-                Text(
-                    stringResource(R.string.studio_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 4.dp),
-                )
                 app.ciel.haze.ui.screens.StudioScreen(
                     state = studioState,
                     onPrompt = studio::setPrompt,
@@ -6243,6 +6348,23 @@ private fun CielApp(
                 },
                 dismissButton = {
                     TextButton(onClick = viewModel::cancelSignInGate) { Text(stringResource(R.string.not_now)) }
+                },
+            )
+        }
+
+        artistCatalogConfirm?.let { (id, releases) ->
+            GlassAlertDialog(
+                onDismissRequest = { artistCatalogConfirm = null },
+                title = { Text(stringResource(R.string.download)) },
+                text = { Text(stringResource(R.string.artist_catalog_confirm, releases.sumOf { it.songs.size })) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        artistCatalogConfirm = null
+                        queueArtistCatalog(id, releases)
+                    }) { Text(stringResource(R.string.download)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { artistCatalogConfirm = null }) { Text(stringResource(R.string.cancel)) }
                 },
             )
         }

@@ -25,14 +25,25 @@ import java.util.concurrent.ConcurrentHashMap
  * with no symbol here, the drawn bounce stays.
  */
 internal object LayeredSymbols {
-    /** The tab glyphs are drawn by hand rather than taken from the library. */
-    private val tabs: Map<ImageVector, String> by lazy {
+    /** Glyphs drawn by hand rather than taken from the library: the tabs and the player's. */
+    private val drawn: Map<ImageVector, String> by lazy {
         mapOf(
             CielIcons.Home to "music.note.house.fill",
             CielIcons.TabExplore to "square.grid.2x2.fill",
             CielIcons.TabRadio to "dot.radiowaves.left.and.right",
             CielIcons.TabLibrary to "music.note.square.stack.fill",
             CielIcons.TabSearch to "magnifyingglass",
+            CielIcons.LyricsQuote to "quote.bubble",
+            CielIcons.AirPlay to "airplayaudio",
+            CielIcons.Queue to "list.bullet",
+            CielIcons.Shuffle to "shuffle",
+            CielIcons.Repeat to "repeat",
+            CielIcons.QueueRepeat to "repeat",
+            CielIcons.QueueRepeatOne to "repeat.1",
+            CielIcons.Infinity to "infinity",
+            CielIcons.Star to "star",
+            CielIcons.StarFilled to "star.fill",
+            CielIcons.Plus to "plus",
         )
     }
 
@@ -45,7 +56,7 @@ internal object LayeredSymbols {
     private fun key(name: String) = name.replace(".", "").lowercase()
 
     private fun symbolFor(icon: ImageVector): SfSymbol? = found.getOrPut(icon) {
-        tabs[icon]?.let { SfSymbol.named(it) }
+        drawn[icon]?.let { SfSymbol.named(it) }
             ?: icon.name.takeIf { it.startsWith(LIBRARY_PREFIX) }
                 ?.let { byKey[key(it.removePrefix(LIBRARY_PREFIX).removeSuffix(".bold"))] }
             ?: NONE

@@ -1728,4 +1728,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Esta conta está bloqueada. Configure um bloqueio de tela neste aparelho e entre de novo.</string>
     <string name="nightly_updates">Atualizações noturnas</string>
     <string name="nightly_updates_subtitle">Incluir versões noturnas na busca por atualizações. As versões estáveis continuam disponíveis.</string>
+    <string name="ciel_account_use_youtube_photo">Usar foto do YouTube</string>
+    <string name="reset_settings">Redefinir configurações</string>
+    <string name="reset_settings_confirmation">Restaurar as configurações padrão e voltar à configuração inicial? Suas contas, biblioteca e downloads serão mantidos.</string>
+    <string name="artist_catalog_loading">Carregando catálogo…</string>
+    <string name="artist_catalog_progress">Baixando %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Baixado</string>
+    <string name="artist_catalog_confirm">Baixar todas as %1$d faixas deste artista?</string>
 </resources>

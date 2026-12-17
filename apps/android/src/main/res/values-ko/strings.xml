@@ -27,7 +27,7 @@
     <string name="downloads">다운로드</string>
     <string name="downloaded_songs">다운로드한 곡</string>
     <string name="local_music">로컬 음악</string>
-    <string name="search_source_youtube" translatable="false">YouTube</string>
+    <string name="search_source_youtube" translatable="false">YouTube Music</string>
     <string name="search_source_addons">애드온</string>
     <string name="search_addons_none">활성화된 애드온이 없습니다. 설정 → 소스에서 애드온을 추가하세요.</string>
     <string name="audio_files_on_device">기기의 오디오 파일</string>
@@ -1548,4 +1548,11 @@
     <string name="ciel_account_locked_needs_screen_lock">이 계정은 잠겨 있습니다. 이 기기에 화면 잠금을 설정한 후 다시 로그인하세요.</string>
     <string name="nightly_updates">나이틀리 업데이트</string>
     <string name="nightly_updates_subtitle">업데이트 확인에 나이틀리 빌드를 포함합니다. 안정 버전도 계속 제공됩니다.</string>
+    <string name="ciel_account_use_youtube_photo">YouTube 사진 사용</string>
+    <string name="reset_settings">설정 초기화</string>
+    <string name="reset_settings_confirmation">기본 설정을 복원하고 초기 설정으로 돌아갈까요? 계정, 보관함, 다운로드는 유지됩니다.</string>
+    <string name="artist_catalog_loading">카탈로그 불러오는 중…</string>
+    <string name="artist_catalog_progress">다운로드 중 %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">다운로드됨</string>
+    <string name="artist_catalog_confirm">이 아티스트의 곡 %1$d개를 모두 다운로드할까요?</string>
 </resources>

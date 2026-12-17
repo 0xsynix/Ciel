@@ -9,6 +9,7 @@ import app.ciel.haze.data.spotify.LocalPlaylistStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.BufferedInputStream
 import java.util.zip.ZipInputStream
 
 /**
@@ -32,28 +33,45 @@ object PlayerImport {
 
     suspend fun importFrom(context: Context, source: Uri): Result<Summary> = withContext(Dispatchers.IO) {
         runCatching {
-            val db = File(context.cacheDir, "player-import.db")
+            // SQLite may need to write journal files while opening a copied database.
+            // Give each import its own file in the app's writable cache directory.
+            val db = File.createTempFile("player-import-", ".db", context.cacheDir)
             try {
                 copyDatabase(context, source, db)
-                SQLiteDatabase.openDatabase(db.path, null, SQLiteDatabase.OPEN_READONLY).use(::read)
+                val header = db.inputStream().use { input -> ByteArray(16).also { input.read(it) } }
+                require(header.contentEquals("SQLite format 3\u0000".toByteArray())) {
+                    "That file is not a SQLite music library"
+                }
+                SQLiteDatabase.openDatabase(
+                    db.absolutePath, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+                ).use(::read)
             } finally {
                 db.delete()
                 File(db.path + "-journal").delete()
+                File(db.path + "-wal").delete()
+                File(db.path + "-shm").delete()
             }
         }
     }
 
     /** The database out of [source]: the file itself, or the first `.db` inside a zip. */
     private fun copyDatabase(context: Context, source: Uri, target: File) {
-        val resolver = context.contentResolver
-        val head = ByteArray(4).also { b -> resolver.openInputStream(source)?.use { it.read(b) } ?: error("Couldn't open that file") }
-        val isZip = head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()
-        resolver.openInputStream(source)!!.use { input ->
-            if (!isZip) return@use target.outputStream().use { input.copyTo(it) }
+        val stream = context.contentResolver.openInputStream(source) ?: error("Couldn't open that file")
+        BufferedInputStream(stream).use { input ->
+            input.mark(4)
+            val first = input.read()
+            val second = input.read()
+            input.reset()
+            if (first != 'P'.code || second != 'K'.code) {
+                target.outputStream().use { input.copyTo(it) }
+                return
+            }
             ZipInputStream(input).use { zip ->
-                generateSequence { zip.nextEntry }
-                    .firstOrNull { !it.isDirectory && it.name.substringAfterLast('/').endsWith(".db") }
-                    ?: error("There's no music library in that backup")
+                var entry = zip.nextEntry
+                while (entry != null && (entry.isDirectory || !entry.name.substringAfterLast('/').endsWith(".db", ignoreCase = true))) {
+                    entry = zip.nextEntry
+                }
+                requireNotNull(entry) { "There's no music library in that backup" }
                 target.outputStream().use { zip.copyTo(it) }
             }
         }

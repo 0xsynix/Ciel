@@ -3,7 +3,6 @@
 package app.ciel.haze.ui.screens
 
 import androidx.compose.runtime.mutableIntStateOf
-import app.ciel.haze.ui.components.symbolBounce
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.components.GlassAlertDialog
 import app.ciel.haze.ui.icons.CielIcons
@@ -345,6 +344,23 @@ fun SettingsScreen(
     var confirmImport by remember { mutableStateOf(false) }
     var chooseExportImport by remember { mutableStateOf(false) }
     var confirmClearSongCache by remember { mutableStateOf(false) }
+    var confirmResetSettings by remember { mutableStateOf(false) }
+    val resetLockPrompt = stringResource(R.string.app_lock_prompt)
+    fun resetSettings() {
+        val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<app.ciel.haze.MainActivity>().firstOrNull() ?: return
+        val reset = {
+            AppSettings.resetSettings()
+            app.ciel.haze.AppIcon.apply(context, app.ciel.haze.AppIcon.Default)
+            val locales = androidx.core.os.LocaleListCompat.getEmptyLocaleList()
+            val changedLanguage = !AppCompatDelegate.getApplicationLocales().isEmpty
+            if (changedLanguage) AppCompatDelegate.setApplicationLocales(locales)
+            else activity.recreate()
+        }
+        if (AppSettings.appLock.value || app.ciel.haze.auth.CielAccounts.session.value?.user?.appLockEnabled == true) {
+            activity.unlock(resetLockPrompt) { if (it) reset() }
+        } else reset()
+    }
     var confirmDeleteAutomixModel by remember { mutableStateOf(false) }
     var showPerformanceWarning by remember { mutableStateOf(false) }
     var showPerformanceConfirmation by remember { mutableStateOf(false) }
@@ -515,10 +531,6 @@ fun SettingsScreen(
                         onClick = { showDevices = true },
                     )
                     if (showDevices) ConnectedDevicesDialog(onDismiss = { showDevices = false })
-                }
-                val appLockTitle = stringResource(R.string.app_lock)
-                row(appLockTitle, "lock", "face", "fingerprint", "passcode", "pin", "privacy") {
-                    AppLockRow(appLockTitle)
                 }
                 val listenTogetherTitle = stringResource(R.string.listen_together)
                 row(listenTogetherTitle, "jam", "party", "sync", "friends") {
@@ -2376,6 +2388,18 @@ fun SettingsScreen(
             }
         }
 
+        if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search) {
+            val resetTitle = stringResource(R.string.reset_settings)
+            row(resetTitle, "reset", "defaults", "onboarding") {
+                SettingsRow(
+                    icon = SfIcons.Settings,
+                    title = resetTitle,
+                    subtitle = stringResource(R.string.reset_settings_confirmation),
+                    onClick = { confirmResetSettings = true },
+                )
+            }
+        }
+
         // Read after every group above has had its turn at the query, which is
         // what makes this an accurate "nothing here" rather than a guess.
         if (searching && !search.anyMatch) {
@@ -2395,6 +2419,23 @@ fun SettingsScreen(
                 .padding(top = 24.dp, bottom = 8.dp),
         )
         }
+    }
+
+    if (confirmResetSettings) {
+        GlassAlertDialog(
+            onDismissRequest = { confirmResetSettings = false },
+            title = { Text(stringResource(R.string.reset_settings)) },
+            text = { Text(stringResource(R.string.reset_settings_confirmation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmResetSettings = false
+                    resetSettings()
+                }) { Text(stringResource(R.string.reset_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmResetSettings = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 
     // Everything in the Cached songs folder goes with it, so say so first.
@@ -3169,7 +3210,8 @@ internal fun SettingsRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE).symbolBounce(key = taps, play = taps > 0),
+                modifier = Modifier.size(ICON_SIZE),
+                bounceKey = taps,
             )
         }
         Spacer(Modifier.width(ICON_GAP))
@@ -3457,29 +3499,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             MISCELLANEOUS -> SfIcons.Miscellaneous
             LANGUAGE -> SfIcons.Language
         }
-}
-
-/** The App lock switch: proves the lock works before turning it on, so nobody is locked out. */
-@Composable
-internal fun AppLockRow(title: String) {
-    val context = LocalContext.current
-    val appLock by AppSettings.appLock.collectAsStateWithLifecycle()
-    val canLock = remember { app.ciel.haze.security.AppLock.available(context) }
-    val prompt = stringResource(R.string.app_lock_prompt)
-    // Proving it works before it is switched on, so nobody locks themselves out.
-    val toggle: (Boolean) -> Unit = { on ->
-        val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
-            .filterIsInstance<app.ciel.haze.MainActivity>().firstOrNull()
-        activity?.unlock(prompt) { ok -> if (ok) AppSettings.setAppLock(on) }
-    }
-    SettingsRow(
-        icon = SfIcons.Lock,
-        title = title,
-        subtitle = stringResource(if (canLock) R.string.app_lock_subtitle else R.string.app_lock_needs_screen_lock),
-        enabled = canLock,
-        trailing = { IosSwitch(checked = appLock && canLock, onCheckedChange = toggle, enabled = canLock) },
-        onClick = { if (canLock) toggle(!appLock) },
-    )
 }
 
 /** The settings whose options are a page of their own — see [SettingsChoicePage]. */

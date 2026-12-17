@@ -1757,4 +1757,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Этот аккаунт заблокирован. Настройте блокировку экрана на этом устройстве и войдите снова.</string>
     <string name="nightly_updates">Ночные обновления</string>
     <string name="nightly_updates_subtitle">Включать ночные сборки при проверке обновлений. Стабильные версии останутся доступны.</string>
+    <string name="ciel_account_use_youtube_photo">Использовать фото YouTube</string>
+    <string name="reset_settings">Сбросить настройки</string>
+    <string name="reset_settings_confirmation">Восстановить настройки по умолчанию и вернуться к начальной настройке? Аккаунты, медиатека и загрузки сохранятся.</string>
+    <string name="artist_catalog_loading">Загрузка каталога…</string>
+    <string name="artist_catalog_progress">Скачивание %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Скачано</string>
+    <string name="artist_catalog_confirm">Скачать все треки этого исполнителя (%1$d)?</string>
 </resources>

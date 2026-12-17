@@ -19,9 +19,8 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * Two steps. A phone short of memory or cores is turned away at once ([mayRun]), before
  * its user downloads a model it can't use. Any other phone is timed on the first full
- * window it works out ([record]): one that prepares song faster than [MIN_SPEED] times
- * real time passes, a slower one is told Karaoke needs a faster phone and its model is
- * deleted. The verdict is kept until the app is updated, since a new version may run the
+ * windows it works out ([record]): after a warm-up window, the average must meet
+ * [MIN_SPEED] times real time. The verdict is kept until the app is updated, since a new version may run the
  * model faster.
  */
 object KaraokeDevice {
@@ -39,6 +38,10 @@ object KaraokeDevice {
         private set
 
     private var prefs: SharedPreferences? = null
+    private var warmupDone = false
+    private var measuredMillis = 0L
+    private var measuredSeconds = 0.0
+    private var samples = 0
 
     fun install(context: Context) {
         val manager = context.getSystemService(ActivityManager::class.java)
@@ -50,7 +53,8 @@ object KaraokeDevice {
             Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
         val stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { prefs = it }
         // Timed again when the app or the model changes: either may run faster.
-        val timedHere = stored.getInt(KEY_VERSION, -1) == BuildConfig.VERSION_CODE &&
+        val timedHere = stored.getInt(KEY_REVISION, -1) == BENCHMARK_REVISION &&
+            stored.getInt(KEY_VERSION, -1) == BuildConfig.VERSION_CODE &&
             stored.getString(KEY_MODEL, null) == AutomixModels.STEMS.fileName
         _verdict.value = if (timedHere) {
             Verdict.entries.getOrNull(stored.getInt(KEY_VERDICT, 0)) ?: Verdict.Unknown
@@ -63,12 +67,20 @@ object KaraokeDevice {
     }
 
     /**
-     * The first full window's timing: [audioSeconds] of song prepared in [millis]. Settles
-     * the verdict the first time; returns it.
+     * Measure full windows after the first one has warmed the model and runtime.
      */
-    fun record(audioSeconds: Double, millis: Long): Verdict {
+    @Synchronized fun record(audioSeconds: Double, millis: Long): Verdict {
         if (_verdict.value != Verdict.Unknown) return _verdict.value
-        val speed = audioSeconds * 1000.0 / millis.coerceAtLeast(1)
+        if (!warmupDone) {
+            warmupDone = true
+            return Verdict.Unknown
+        }
+        measuredMillis += millis.coerceAtLeast(1)
+        measuredSeconds += audioSeconds
+        samples++
+        val speed = measuredSeconds * 1000.0 / measuredMillis
+        Log.i(TAG, "window $samples, sustained speed ${"%.2f".format(speed)}x")
+        if (samples < 3) return Verdict.Unknown
         val verdict = if (speed >= MIN_SPEED) Verdict.Capable else Verdict.TooSlow
         Log.i(TAG, "separated ${"%.1f".format(audioSeconds)} s in $millis ms (${"%.2f".format(speed)}x): $verdict")
         _verdict.value = verdict
@@ -76,6 +88,7 @@ object KaraokeDevice {
         prefs?.edit()
             ?.putInt(KEY_VERDICT, verdict.ordinal)
             ?.putInt(KEY_VERSION, BuildConfig.VERSION_CODE)
+            ?.putInt(KEY_REVISION, BENCHMARK_REVISION)
             ?.putString(KEY_MODEL, AutomixModels.STEMS.fileName)
             ?.apply()
         return verdict
@@ -86,6 +99,8 @@ object KaraokeDevice {
     private const val KEY_VERDICT = "verdict"
     private const val KEY_VERSION = "version"
     private const val KEY_MODEL = "model"
+    private const val KEY_REVISION = "benchmark_revision"
+    private const val BENCHMARK_REVISION = 2
 
     /** An 8 GB phone reports a little under 8e9 bytes, what the system keeps for itself taken off. */
     private const val MIN_MEMORY_BYTES = 7_000_000_000L

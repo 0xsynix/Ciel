@@ -91,8 +91,8 @@ import app.ciel.haze.auth.CielAccounts
 import app.ciel.haze.data.stats.Backup
 import app.ciel.haze.ui.components.AccountAvatar
 import app.ciel.haze.ui.components.CielAccountDialog
+import app.ciel.haze.ui.components.rememberCielAccountOpener
 import app.ciel.haze.ui.components.encodeAvatar
-import app.ciel.haze.ui.screens.AppLockRow
 import app.ciel.haze.ui.screens.SettingsCategory
 import app.ciel.haze.ui.screens.SettingsGroup
 import app.ciel.haze.ui.screens.SettingsPageTitle
@@ -188,12 +188,6 @@ fun OnboardingScreen(
                 WelcomePage.CONNECT -> OnboardingPage {
                     ConnectPage(onBack = back, onSignIn = onSignIn, onSkip = next)
                 }
-                WelcomePage.APP_LOCK -> SettingsStep(onBack = back, onNext = next, last = last) {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        SettingsPageTitle(stringResource(R.string.app_lock))
-                        SettingsGroup { AppLockRow(stringResource(R.string.app_lock)) }
-                    }
-                }
                 WelcomePage.IMPORT -> OnboardingPage { ImportPage(onBack = back, onFinish = onFinish) }
                 else -> SettingsStep(onBack = back, onNext = next, last = last) {
                     settingsPage(shown.category!!, PaddingValues(bottom = 16.dp))
@@ -209,7 +203,6 @@ private enum class WelcomePage(val category: SettingsCategory? = null) {
     CONNECT,
     DOWNLOADS(SettingsCategory.DOWNLOADS),
     PLAYBACK(SettingsCategory.PLAYBACK),
-    APP_LOCK,
     CONTENT(SettingsCategory.CONTENT_PREFERENCES),
     APPEARANCE(SettingsCategory.APPEARANCE),
     IMPORT,
@@ -428,13 +421,14 @@ private fun PhotoPicker() {
 private fun CielAccountLink() {
     val session by CielAccounts.session.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
+    val openAccount = rememberCielAccountOpener { open = true }
     if (session == null) {
         Text(
             text = stringResource(R.string.onboarding_account_sign_in),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.W600,
             color = Color.White,
-            modifier = Modifier.clip(CircleShape).clickable { open = true }.padding(horizontal = 4.dp, vertical = 8.dp),
+            modifier = Modifier.clip(CircleShape).clickable(onClick = openAccount).padding(horizontal = 4.dp, vertical = 8.dp),
         )
     }
     if (open) CielAccountDialog(onDismiss = { open = false })

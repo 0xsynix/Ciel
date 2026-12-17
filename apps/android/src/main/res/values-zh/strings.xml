@@ -1688,4 +1688,11 @@
     <string name="ciel_account_locked_needs_screen_lock">此账号已锁定。请先在此设备上设置屏幕锁，然后重新登录。</string>
     <string name="nightly_updates">每日构建更新</string>
     <string name="nightly_updates_subtitle">检查更新时包含每日构建。稳定版仍然可用。</string>
+    <string name="ciel_account_use_youtube_photo">使用 YouTube 照片</string>
+    <string name="reset_settings">重置设置</string>
+    <string name="reset_settings_confirmation">恢复默认设置并返回初始设置？账户、音乐库和下载内容将保留。</string>
+    <string name="artist_catalog_loading">正在加载目录…</string>
+    <string name="artist_catalog_progress">正在下载 %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">已下载</string>
+    <string name="artist_catalog_confirm">下载这位艺人的全部 %1$d 首曲目？</string>
 </resources>

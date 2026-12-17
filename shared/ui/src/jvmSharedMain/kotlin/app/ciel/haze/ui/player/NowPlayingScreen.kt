@@ -2339,6 +2339,10 @@ fun NowPlayingScreen(
                     },
                     transport = {
                         TransportRow(
+                            shuffleEnabled = shuffleEnabled,
+                            onToggleShuffle = onToggleShuffle,
+                            repeatMode = repeatMode,
+                            onCycleRepeat = onCycleRepeat,
                             isPlaying = isPlaying,
                             isLoading = isLoading || audioVersionSwitching,
                             previousEnabled = !controlsLocked && (hasPrevious || pastRestartPoint),
@@ -2617,6 +2621,10 @@ fun NowPlayingScreen(
                             },
                             transport = {
                                 TransportRow(
+                            shuffleEnabled = shuffleEnabled,
+                            onToggleShuffle = onToggleShuffle,
+                            repeatMode = repeatMode,
+                            onCycleRepeat = onCycleRepeat,
                                     isPlaying = isPlaying,
                                     isLoading = isLoading || audioVersionSwitching,
                                     previousEnabled = !controlsLocked &&
@@ -4650,6 +4658,10 @@ fun NowPlayingScreen(
 
                     val transport: @Composable () -> Unit = {
                         TransportRow(
+                            shuffleEnabled = shuffleEnabled,
+                            onToggleShuffle = onToggleShuffle,
+                            repeatMode = repeatMode,
+                            onCycleRepeat = onCycleRepeat,
                             isPlaying = isPlaying,
                             isLoading = isLoading || audioVersionSwitching,
                             previousEnabled = !controlsLocked &&

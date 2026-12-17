@@ -2,6 +2,22 @@ package app.ciel.haze.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -138,6 +154,34 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
     labelSmall = labelSmall.copy(fontFamily = family),
 )
 
+private object CielPressIndication : IndicationNodeFactory {
+    override fun equals(other: Any?): Boolean = this === other
+    override fun hashCode(): Int = 0
+    override fun create(interactionSource: InteractionSource): DelegatableNode = PressNode(interactionSource)
+
+    private class PressNode(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode {
+        private val pressScale = Animatable(1f)
+
+        override fun onAttach() {
+            coroutineScope.launch {
+                source.interactions.collectLatest { interaction ->
+                    val target = when (interaction) {
+                        is PressInteraction.Press -> 0.97f
+                        is PressInteraction.Release, is PressInteraction.Cancel -> 1f
+                        else -> return@collectLatest
+                    }
+                    pressScale.animateTo(target, spring())
+                }
+            }
+        }
+
+        override fun ContentDrawScope.draw() {
+            scale(scale = pressScale.value, pivot = center) { this@draw.drawContent() }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CielTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -150,7 +194,13 @@ fun CielTheme(
             AppFont.DEFAULT -> CielTypography
             AppFont.LEGACY -> LegacyTypography
         },
-        content = content,
+        content = {
+            CompositionLocalProvider(
+                LocalIndication provides CielPressIndication,
+                LocalRippleConfiguration provides null,
+                content = content,
+            )
+        },
     )
 }
 

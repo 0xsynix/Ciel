@@ -1658,4 +1658,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Questo account è bloccato. Imposta un blocco schermo su questo dispositivo, poi accedi di nuovo.</string>
     <string name="nightly_updates">Aggiornamenti nightly</string>
     <string name="nightly_updates_subtitle">Includi le versioni nightly nella ricerca di aggiornamenti. Le versioni stabili restano disponibili.</string>
+    <string name="ciel_account_use_youtube_photo">Usa foto di YouTube</string>
+    <string name="reset_settings">Ripristina impostazioni</string>
+    <string name="reset_settings_confirmation">Ripristinare le impostazioni predefinite e tornare alla configurazione iniziale? Account, libreria e download saranno conservati.</string>
+    <string name="artist_catalog_loading">Caricamento catalogo…</string>
+    <string name="artist_catalog_progress">Download %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Scaricato</string>
+    <string name="artist_catalog_confirm">Scaricare tutti i %1$d brani di questo artista?</string>
 </resources>

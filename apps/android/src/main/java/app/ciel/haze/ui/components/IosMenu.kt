@@ -309,8 +309,7 @@ fun RowScope.IosMenuQuickAction(
 }
 
 /**
- * One line of an iOS-style menu: the glyph leading in a fixed column, so the
- * labels line up whether a row has one or not, then the label with an
+ * One line of an iOS-style menu: a label with an
  * optional dimmer line under it, and an optional value at the far end.
  *
  * Pressing paints a rounded fill under the row rather than a ripple, the way
@@ -357,17 +356,6 @@ fun IosMenuRow(
             .padding(start = 12.dp, end = 14.dp, top = 11.dp, bottom = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = (iconTint ?: foreground).let { it.copy(alpha = it.alpha * alpha) },
-                    modifier = Modifier.size(21.dp),
-                )
-            }
-        }
-        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
                 text = label,
@@ -399,6 +387,17 @@ fun IosMenuRow(
                 fontSize = 15.sp,
                 maxLines = 1,
             )
+        }
+        if (icon != null) {
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = (iconTint ?: foreground).let { it.copy(alpha = it.alpha * alpha) },
+                    modifier = Modifier.size(21.dp),
+                )
+            }
         }
         trailing?.invoke()
     }

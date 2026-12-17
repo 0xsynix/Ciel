@@ -20,6 +20,7 @@ import app.ciel.haze.data.smb.SmbConfig
 import app.ciel.haze.data.LocalMediaRepository
 import app.ciel.haze.data.LikeState
 import app.ciel.haze.data.YtMusicRepository
+import app.ciel.haze.data.YouTubeSearch
 import app.ciel.haze.data.TopPicks
 import app.ciel.haze.data.AppleArtistPhotos
 import app.ciel.haze.data.model.ArtistRef
@@ -126,7 +127,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
-enum class SearchSource { YOUTUBE, LIBRARY, ADDONS }
+enum class SearchSource { YOUTUBE, LIBRARY, ADDONS, VIDEO }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -287,6 +288,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _addonResults = MutableStateFlow<UiState<List<Song>>?>(null)
     val addonResults: StateFlow<UiState<List<Song>>?> = _addonResults.asStateFlow()
     private var addonSearchJob: Job? = null
+    private val _videoResults = MutableStateFlow<UiState<List<Song>>?>(null)
+    val videoResults: StateFlow<UiState<List<Song>>?> = _videoResults.asStateFlow()
+    private var videoSearchJob: Job? = null
+    private var videoQuery: String? = null
 
     /** The words typed into the Addons search before, newest first. */
     val addonSearchHistory: StateFlow<List<String>> = SearchHistory.addonRecent
@@ -2526,6 +2531,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onQueryChange(newValue: String) {
         _query.value = newValue
+        if (newValue.trim() != videoQuery) {
+            videoSearchJob?.cancel()
+            videoQuery = null
+            _videoResults.value = null
+        }
         if (newValue.isBlank()) {
             searchSubmitted = false
             _suggestions.value = emptyList()
@@ -2618,7 +2628,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _searchScrollReset.value += 1
         when (source) {
             SearchSource.LIBRARY -> loadLibrarySongs()
-            SearchSource.YOUTUBE -> submitSearch()
+            SearchSource.YOUTUBE, SearchSource.VIDEO -> if (_query.value.isNotBlank()) {
+                searchSubmitted = true
+                runSearch()
+            }
             SearchSource.ADDONS -> if (_query.value.isNotBlank()) submitSearch()
         }
     }
@@ -2700,6 +2713,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val id = newestRequestId.incrementAndGet()
+        if (videoQuery != query.trim() || refresh) {
+            val term = query.trim()
+            videoSearchJob?.cancel()
+            videoQuery = term
+            _videoResults.value = UiState.Loading
+            videoSearchJob = viewModelScope.launch {
+                val result = YouTubeSearch.search(term)
+                if (videoQuery == term) {
+                    _videoResults.value = result.fold(
+                        onSuccess = { UiState.Success(it) },
+                        onFailure = { UiState.Error(it.friendly()) },
+                    )
+                }
+            }
+        }
         _searchScrollReset.value += 1
         searchSession = null
         _searchLoadingMore.value = false

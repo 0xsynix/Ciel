@@ -1689,4 +1689,11 @@
     <string name="ciel_account_locked_needs_screen_lock">このアカウントはロックされています。このデバイスで画面ロックを設定してから、もう一度サインインしてください。</string>
     <string name="nightly_updates">ナイトリー更新</string>
     <string name="nightly_updates_subtitle">更新の確認にナイトリービルドを含めます。安定版も引き続き利用できます。</string>
+    <string name="ciel_account_use_youtube_photo">YouTube の写真を使用</string>
+    <string name="reset_settings">設定をリセット</string>
+    <string name="reset_settings_confirmation">設定を初期値に戻して初期設定に戻りますか？アカウント、ライブラリ、ダウンロードは保持されます。</string>
+    <string name="artist_catalog_loading">カタログを読み込み中…</string>
+    <string name="artist_catalog_progress">ダウンロード中 %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">ダウンロード済み</string>
+    <string name="artist_catalog_confirm">このアーティストの全%1$d曲をダウンロードしますか？</string>
 </resources>

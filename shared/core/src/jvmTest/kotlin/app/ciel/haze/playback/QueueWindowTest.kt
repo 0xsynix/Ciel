@@ -150,6 +150,21 @@ class QueueWindowTest {
     }
 
     @Test
+    fun enablingShuffleOnlyReordersUpcomingAndDisablingRestoresIt() {
+        for (seed in 0L..30L) {
+            val window = QueueWindow(8, shuffleSeed = seed).startAt(3, shuffle = false)
+            window.setShuffle(true, seed)
+            val upcoming = window.upcoming().map { it.canonicalIndex }
+            assertEquals(3, window.currentCanonicalIndex)
+            assertEquals((4..7).toSet(), upcoming.toSet())
+            assertNotEquals((4..7).toList(), upcoming)
+            window.setShuffle(false)
+            assertEquals(3, window.currentCanonicalIndex)
+            assertEquals((4..7).toList(), window.upcoming().map { it.canonicalIndex })
+        }
+    }
+
+    @Test
     fun snapshotRestoresLogicalState() {
         val original = QueueWindow(30, shuffleSeed = 17L).startAt(11, shuffle = true)
         original.advanceAutomatically()

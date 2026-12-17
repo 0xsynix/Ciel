@@ -1,6 +1,7 @@
 package app.ciel.haze.ui.screens
 
 import app.ciel.haze.ui.icons.Glyphs
+import app.ciel.haze.ui.icons.SfIcons
 import app.ciel.haze.ui.components.trackArtSize
 import android.os.Build
 import app.ciel.haze.R
@@ -292,6 +293,10 @@ fun DetailScreen(
     onSongLongPress: (Song) -> Unit,
     onSongSwipe: (Song) -> Unit,
     onShuffle: (List<Song>) -> Unit,
+    onArtistDownload: (() -> Unit)? = null,
+    artistDownloadLabel: String? = null,
+    artistDownloading: Boolean = false,
+    artistDownloaded: Boolean = false,
     /** The Play button: the songs from the top, in order. */
     onPlay: (List<Song>) -> Unit,
     onSectionItemClick: (ShelfItem) -> Unit,
@@ -615,11 +620,14 @@ fun DetailScreen(
 
             val description = page.description
 
-            if (songs.isNotEmpty() && isArtist) {
+            if (isArtist && (songs.isNotEmpty() || page.sections.isNotEmpty())) {
                 item(key = "actions") {
                     ActionRow(
                         onPlay = { onPlay(songs) },
-                        onShuffle = { onShuffle(songs) },
+                        onDownload = onArtistDownload,
+                        downloadLabel = artistDownloadLabel,
+                        downloading = artistDownloading,
+                        downloaded = artistDownloaded,
                         subscription = page.subscription?.takeIf { onToggleSubscription != null },
                         onToggleSubscription = onToggleSubscription,
                         bottomSpace = 22.dp,
@@ -1603,7 +1611,10 @@ private val SOFT_FOOT_BLUR = 48.dp
 @Composable
 private fun ActionRow(
     onPlay: () -> Unit,
-    onShuffle: () -> Unit,
+    onDownload: (() -> Unit)?,
+    downloadLabel: String?,
+    downloading: Boolean,
+    downloaded: Boolean,
     bottomSpace: Dp = 22.dp,
     /** The artist header's subscribe state, or null where it isn't offered. */
     subscription: SubscriptionState? = null,
@@ -1619,9 +1630,14 @@ private fun ActionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircleIconButton(
-            icon = CielIcons.Shuffle,
-            contentDescription = stringResource(R.string.shuffle),
-            onClick = onShuffle,
+            icon = when {
+                downloading -> SfIcons.Close
+                downloaded -> CielIcons.Check
+                else -> CielIcons.Download
+            },
+            contentDescription = downloadLabel ?: stringResource(R.string.download),
+            onClick = { onDownload?.invoke() },
+            enabled = onDownload != null && !downloaded,
             haptic = Haptic.Resume,
             size = ARTIST_SIDE_BUTTON,
         )
@@ -1652,6 +1668,15 @@ private fun ActionRow(
                 enabled = false,
             )
         }
+    }
+    if (downloadLabel != null) {
+        Text(
+            downloadLabel,
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
     Spacer(Modifier.height(bottomSpace))
 }

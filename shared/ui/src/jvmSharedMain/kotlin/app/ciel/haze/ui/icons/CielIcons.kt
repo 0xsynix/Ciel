@@ -333,8 +333,8 @@ object CielIcons {
 
     val Repeat: ImageVector by lazy { repeatLoop("bc_repeat") }
 
-    internal val QueueRepeat: ImageVector by lazy { queueRepeatGlyph("bc_queue_repeat", one = false) }
-    internal val QueueRepeatOne: ImageVector by lazy { queueRepeatGlyph("bc_queue_repeat_one", one = true) }
+    val QueueRepeat: ImageVector by lazy { queueRepeatGlyph("bc_queue_repeat", one = false) }
+    val QueueRepeatOne: ImageVector by lazy { queueRepeatGlyph("bc_queue_repeat_one", one = true) }
 
     /** The queue's rounded counter-running arrows; One shortens the top run for the numeral. */
     private fun queueRepeatGlyph(name: String, one: Boolean): ImageVector =

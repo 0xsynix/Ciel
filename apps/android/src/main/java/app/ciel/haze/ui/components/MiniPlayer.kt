@@ -4,6 +4,8 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.Icons
 import app.ciel.haze.ui.icons.Glyphs
+import app.ciel.haze.ui.icons.CielIcons
+import app.ciel.haze.ui.icons.Icon
 import app.ciel.haze.R
 
 import androidx.compose.foundation.background
@@ -358,6 +360,8 @@ fun MiniPlayer(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onExpand: () -> Unit,
+    shuffleEnabled: Boolean = false,
+    onToggleShuffle: (() -> Unit)? = null,
     /** @see app.ciel.haze.data.listentogether.ListenTogether.State.controlsLocked */
     controlsLocked: Boolean = false,
     onBlockedControl: () -> Unit = {},
@@ -482,7 +486,22 @@ fun MiniPlayer(
                     )
                 }
             } else {
-                IconButton(
+            if (onToggleShuffle != null) IconButton(
+                onClick = {
+                    haptics.play(if (shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn)
+                    onToggleShuffle()
+                },
+                enabled = !controlsLocked,
+                modifier = Modifier.size(GLYPH_SLOT),
+            ) {
+                Icon(
+                    CielIcons.Shuffle,
+                    contentDescription = stringResource(if (shuffleEnabled) R.string.shuffle_on else R.string.shuffle_off),
+                    tint = if (shuffleEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(GLYPH_SIZE),
+                )
+            }
+            IconButton(
                     onClick = {
                         haptics.play(if (isPlaying) Haptic.Pause else Haptic.Resume)
                         playPauseMotion.onTap()

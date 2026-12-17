@@ -223,4 +223,6 @@
     <string name="mixes_yours">你的混音</string>
     <string name="mixes_none">暂无混音。继续收听，YouTube Music 会为你生成混音。</string>
     <string name="home_chip_empty">这里暂时没有内容。</string>
+    <string name="search_videos_empty">搜索 YouTube 视频。</string>
+    <string name="search_videos_no_results">未找到“%1$s”的视频。</string>
 </resources>

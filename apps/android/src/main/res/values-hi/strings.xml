@@ -1718,4 +1718,11 @@
     <string name="ciel_account_locked_needs_screen_lock">यह खाता लॉक है। इस डिवाइस पर स्क्रीन लॉक सेट करें, फिर दोबारा साइन इन करें।</string>
     <string name="nightly_updates">नाइटली अपडेट</string>
     <string name="nightly_updates_subtitle">अपडेट जाँच में नाइटली बिल्ड शामिल करें। स्थिर संस्करण उपलब्ध रहेंगे।</string>
+    <string name="ciel_account_use_youtube_photo">YouTube की फ़ोटो इस्तेमाल करें</string>
+    <string name="reset_settings">सेटिंग रीसेट करें</string>
+    <string name="reset_settings_confirmation">डिफ़ॉल्ट सेटिंग बहाल करके शुरुआती सेटअप पर लौटें? आपके खाते, लाइब्रेरी और डाउनलोड सुरक्षित रहेंगे।</string>
+    <string name="artist_catalog_loading">कैटलॉग लोड हो रहा है…</string>
+    <string name="artist_catalog_progress">डाउनलोड हो रहा है %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">डाउनलोड किया गया</string>
+    <string name="artist_catalog_confirm">इस कलाकार के सभी %1$d ट्रैक डाउनलोड करें?</string>
 </resources>

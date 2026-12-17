@@ -1694,4 +1694,11 @@
     <string name="ciel_account_locked_needs_screen_lock">บัญชีนี้ถูกล็อก ตั้งค่าการล็อกหน้าจอในอุปกรณ์นี้ แล้วลงชื่อเข้าใช้อีกครั้ง</string>
     <string name="nightly_updates">อัปเดตไนต์ลี</string>
     <string name="nightly_updates_subtitle">รวมบิลด์ไนต์ลีเมื่อตรวจสอบการอัปเดต ยังคงมีรุ่นเสถียรให้ใช้งาน</string>
+    <string name="ciel_account_use_youtube_photo">ใช้รูปจาก YouTube</string>
+    <string name="reset_settings">รีเซ็ตการตั้งค่า</string>
+    <string name="reset_settings_confirmation">คืนค่าการตั้งค่าเริ่มต้นและกลับไปตั้งค่าครั้งแรกหรือไม่ บัญชี คลังเพลง และรายการดาวน์โหลดจะยังอยู่</string>
+    <string name="artist_catalog_loading">กำลังโหลดแค็ตตาล็อก…</string>
+    <string name="artist_catalog_progress">กำลังดาวน์โหลด %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">ดาวน์โหลดแล้ว</string>
+    <string name="artist_catalog_confirm">ดาวน์โหลดทั้ง %1$d เพลงของศิลปินนี้หรือไม่</string>
 </resources>

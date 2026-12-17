@@ -654,6 +654,9 @@ fun RowMoreButton(
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     iconSize: Dp = 20.dp,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.9f else 1f, spring(), label = "rowMenuPress")
     Box(
         modifier = modifier
             .leftOutOfHeldPicture()
@@ -661,7 +664,8 @@ fun RowMoreButton(
             .size(36.dp)
             .menuAnchor()
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

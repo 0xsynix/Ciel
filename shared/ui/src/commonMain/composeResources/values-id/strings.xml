@@ -223,4 +223,6 @@
     <string name="mixes_yours">Mix Anda</string>
     <string name="mixes_none">Belum ada mix. Terus dengarkan dan YouTube Music akan membuatkannya untuk Anda.</string>
     <string name="home_chip_empty">Belum ada apa pun di sini.</string>
+    <string name="search_videos_empty">Cari video di YouTube.</string>
+    <string name="search_videos_no_results">Tidak ada video untuk “%1$s”.</string>
 </resources>

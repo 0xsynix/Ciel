@@ -1724,4 +1724,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Ce compte est verrouillé. Configure un verrouillage d\'écran sur cet appareil, puis reconnecte-toi.</string>
     <string name="nightly_updates">Mises à jour nocturnes</string>
     <string name="nightly_updates_subtitle">Inclure les versions nocturnes dans la recherche de mises à jour. Les versions stables restent disponibles.</string>
+    <string name="ciel_account_use_youtube_photo">Utiliser la photo YouTube</string>
+    <string name="reset_settings">Réinitialiser les réglages</string>
+    <string name="reset_settings_confirmation">Rétablir les réglages par défaut et revenir à l’accueil initial ? Vos comptes, votre bibliothèque et vos téléchargements seront conservés.</string>
+    <string name="artist_catalog_loading">Chargement du catalogue…</string>
+    <string name="artist_catalog_progress">Téléchargement %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Téléchargé</string>
+    <string name="artist_catalog_confirm">Télécharger les %1$d titres de cet artiste ?</string>
 </resources>

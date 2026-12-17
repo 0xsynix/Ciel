@@ -470,7 +470,16 @@ class QueueWindow(
         }
 
         logicalOrder = if (enabled) {
-            shuffledOrderAnchoredAt(current, activeCycleId)
+            // Shuffle only the remaining queue. Earlier canonical entries belong
+            // to history, including entries before a manually selected start.
+            val history = (0..current).toList()
+            val upcoming = (current + 1 until canonicalCount).toList()
+            val shuffledUpcoming = upcoming.shuffled(Random(seedForCycle(activeCycleId)))
+            val moved = if (upcoming.size > 1 && shuffledUpcoming == upcoming) {
+                shuffledUpcoming.drop(1) + shuffledUpcoming.first()
+            } else shuffledUpcoming
+            consumed.addAll(history)
+            (history + moved).toIntArray()
         } else {
             IntArray(canonicalCount) { it }
         }

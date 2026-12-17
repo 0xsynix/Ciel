@@ -223,4 +223,6 @@
     <string name="mixes_yours">Deine Mixe</string>
     <string name="mixes_none">Noch keine Mixe. Hör weiter Musik, dann erstellt YouTube Music welche für dich.</string>
     <string name="home_chip_empty">Hierzu gibt es gerade nichts.</string>
+    <string name="search_videos_empty">YouTube-Videos suchen.</string>
+    <string name="search_videos_no_results">Keine Videos für „%1$s“ gefunden.</string>
 </resources>

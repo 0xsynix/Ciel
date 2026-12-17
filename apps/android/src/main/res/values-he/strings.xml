@@ -1744,4 +1744,11 @@
     <string name="ciel_account_locked_needs_screen_lock">החשבון הזה נעול. יש להגדיר נעילת מסך במכשיר הזה ולהתחבר שוב.</string>
     <string name="nightly_updates">עדכוני לילה</string>
     <string name="nightly_updates_subtitle">כלול גרסאות לילה בבדיקת עדכונים. גרסאות יציבות יישארו זמינות.</string>
+    <string name="ciel_account_use_youtube_photo">שימוש בתמונת YouTube</string>
+    <string name="reset_settings">איפוס הגדרות</string>
+    <string name="reset_settings_confirmation">לשחזר את הגדרות ברירת המחדל ולחזור להגדרה הראשונית? החשבונות, הספרייה וההורדות יישמרו.</string>
+    <string name="artist_catalog_loading">הקטלוג נטען…</string>
+    <string name="artist_catalog_progress">מוריד %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">הורד</string>
+    <string name="artist_catalog_confirm">להוריד את כל %1$d הרצועות של האמן?</string>
 </resources>

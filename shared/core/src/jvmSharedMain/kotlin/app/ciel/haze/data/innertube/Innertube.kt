@@ -703,6 +703,31 @@ object Innertube {
         }.body<JsonObject>()
     }
 
+    /** Search the regular YouTube catalogue anonymously. */
+    suspend fun webSearch(query: String): JsonObject = withRetry(attempts = 2) {
+        client.post("$YOUTUBE_ORIGIN/youtubei/v1/search") {
+            contentType(ContentType.Application.Json)
+            parameter("prettyPrint", "false")
+            header("User-Agent", WEB_USER_AGENT)
+            header("Origin", YOUTUBE_ORIGIN)
+            header("Referer", "$YOUTUBE_ORIGIN/")
+            header("X-YouTube-Client-Name", WEB_CLIENT_ID)
+            header("X-YouTube-Client-Version", WEB_CLIENT_VERSION)
+            header("Accept-Language", acceptLanguageHeader)
+            setBody(buildJsonObject {
+                putJsonObject("context") {
+                    putJsonObject("client") {
+                        put("clientName", "WEB")
+                        put("clientVersion", WEB_CLIENT_VERSION)
+                        put("hl", currentLanguage)
+                        put("gl", currentRegion)
+                    }
+                }
+                put("query", query)
+            })
+        }.body<JsonObject>()
+    }
+
     /**
      * A watch queue started from a playlist rather than a track: a mix such as
      * My Supermix, a playlist radio (`RDAMPL…`), or an artist's Mix / Shuffle

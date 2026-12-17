@@ -1688,4 +1688,11 @@
     <string name="ciel_account_locked_needs_screen_lock">此帳號已鎖定。請先在這部裝置上設定螢幕鎖定，然後重新登入。</string>
     <string name="nightly_updates">每日建置更新</string>
     <string name="nightly_updates_subtitle">檢查更新時包含每日建置。穩定版仍然可用。</string>
+    <string name="ciel_account_use_youtube_photo">使用 YouTube 相片</string>
+    <string name="reset_settings">重設設定</string>
+    <string name="reset_settings_confirmation">還原預設設定並返回初始設定？帳戶、音樂庫和下載內容將保留。</string>
+    <string name="artist_catalog_loading">正在載入目錄…</string>
+    <string name="artist_catalog_progress">正在下載 %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">已下載</string>
+    <string name="artist_catalog_confirm">下載這位藝人的全部 %1$d 首曲目？</string>
 </resources>

@@ -15,6 +15,10 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -123,10 +127,6 @@ internal fun Modifier.sheetGlass(shape: Shape): Modifier {
     val rounded = shape as? CornerBasedShape
     val spec = rememberGlassSpec(GlassMaterial.Sheet)
     if (host != null && rounded != null && LocalLiquidGlassEnabled.current && isGlassSupported() && !spec.opaque) {
-        DisposableEffect(host) {
-            host.attach()
-            onDispose { host.detach() }
-        }
         return liquidGlass(rounded, material = GlassMaterial.Sheet, backdropOverride = host.layer)
     }
     return clip(shape).background(MaterialTheme.colorScheme.surface, shape).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
@@ -159,6 +159,11 @@ fun GlassSheet(
         androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, bottom = 18.dp),
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
+    val host = LocalSheetBackdrop.current
+    DisposableEffect(host) {
+        host?.attach()
+        onDispose { host?.detach() }
+    }
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(1f) } // 1 = fully below the screen, 0 = in place
     var heightPx by remember { mutableFloatStateOf(0f) }
@@ -236,8 +241,7 @@ fun GlassSheet(
     }
 }
 
-/** A question or notice on a [GlassSheet]. Same parameters as [AlertDialog], so every popup reads alike. */
-@OptIn(ExperimentalLayoutApi::class)
+/** A centered alert with separate, hairline-divided actions. */
 @Composable
 fun GlassAlertDialog(
     onDismissRequest: () -> Unit,
@@ -247,36 +251,47 @@ fun GlassAlertDialog(
     icon: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
-    shape: Shape = SHEET_SHAPE,
-    @Suppress("UNUSED_PARAMETER") containerColor: Color = Color.Unspecified,
+    shape: Shape = RoundedCornerShape(22.dp),
+    containerColor: Color = Color.Unspecified,
     properties: DialogProperties = DialogProperties(),
 ) {
-    GlassSheet(onDismissRequest = onDismissRequest, modifier = modifier, shape = shape, properties = properties) {
-        Spacer(Modifier.height(6.dp))
-        if (icon != null) {
-                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.secondary) { icon() }
-            Spacer(Modifier.height(14.dp))
-        }
-        if (title != null) {
-            ProvideTextStyle(MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center)) {
-                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { title() }
-            }
-            Spacer(Modifier.height(12.dp))
-        }
-        if (text != null) {
-            Box(Modifier.fillMaxWidth().weight(1f, fill = false)) {
-                ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { text() }
+    Dialog(onDismissRequest = onDismissRequest, properties = properties) {
+        GlassWindowBlur()
+        val divider = MaterialTheme.colorScheme.outlineVariant
+        Column(
+            modifier = modifier.widthIn(max = 340.dp).fillMaxWidth()
+                .clip(shape).background(if (containerColor == Color.Unspecified) glassPopupColor() else containerColor)
+                .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (icon != null) {
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.secondary) { icon() }
+                    Spacer(Modifier.height(10.dp))
+                }
+                if (title != null) {
+                    ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center)) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { title() }
+                    }
+                }
+                if (text != null) {
+                    if (title != null) Spacer(Modifier.height(8.dp))
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center)) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { text() }
+                    }
                 }
             }
-            Spacer(Modifier.height(20.dp))
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            dismissButton?.invoke()
-            confirmButton()
+            Spacer(Modifier.fillMaxWidth().height(0.5.dp).background(divider))
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (dismissButton != null) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { dismissButton() }
+                    Spacer(Modifier.width(0.5.dp).height(48.dp).background(divider))
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { confirmButton() }
+            }
         }
     }
 }

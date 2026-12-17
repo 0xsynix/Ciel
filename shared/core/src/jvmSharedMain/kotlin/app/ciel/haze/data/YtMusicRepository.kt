@@ -34,6 +34,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import java.util.Locale
@@ -1211,6 +1213,44 @@ object YtMusicRepository {
      */
     suspend fun artistLanding(browseId: String): Result<ArtistPage> = call("artistLanding:$browseId") {
         InnertubeParser.parseArtistPage(Innertube.browse(browseId))
+    }
+
+    /** Fetch the entire discography before returning any tracks to the downloader. */
+    suspend fun artistCatalog(browseId: String): Result<List<ArtistRelease>> = call("artistCatalog:$browseId") {
+        val landing = InnertubeParser.parseArtistPage(Innertube.browse(browseId))
+        fun isRelease(item: ShelfItem) = item.browseId?.let {
+            it.startsWith("MPREb") || it.startsWith("OLAK5uy_") || it.startsWith("VLOLAK5uy_")
+        } == true
+        val releases = landing.sections.filter { it.items.any(::isRelease) }.flatMap { shelf ->
+            val more = shelf.moreBrowseId ?: return@flatMap shelf.items.filter(::isRelease)
+            val first = InnertubeParser.parseLibraryItemPage(Innertube.browse(more, shelf.moreParams))
+            check(first.items.isNotEmpty()) { "Could not load the artist's releases" }
+            collectCatalogPages(first.items, first.continuation) { token ->
+                val page = InnertubeParser.parseLibraryItemPage(Innertube.browseContinuation(token))
+                page.items to page.continuation
+            }.filter(::isRelease)
+        }.distinctBy { it.browseId }
+        check(releases.isNotEmpty()) { "No releases found for this artist" }
+        val gate = Semaphore(4)
+        val complete = coroutineScope {
+            releases.map { release ->
+                async {
+                    gate.withPermit {
+                        val id = requireNotNull(release.browseId)
+                        val first = browseSongs(if (id.startsWith("OLAK5uy_")) "VL$id" else id).getOrThrow()
+                        val songs = collectCatalogPages(first.songs, first.continuation) { token ->
+                            val page = moreSongs(token).getOrThrow()
+                            page.songs to page.continuation
+                        }
+                        check(songs.isNotEmpty()) { "Could not load ${release.title}" }
+                        ArtistRelease(id, release.title, release.thumbnailUrl, songs.map {
+                            if (it.albumName == null) it.copy(albumName = release.title) else it
+                        })
+                    }
+                }
+            }.awaitAll()
+        }
+        distinctCatalog(complete)
     }
 
     /**

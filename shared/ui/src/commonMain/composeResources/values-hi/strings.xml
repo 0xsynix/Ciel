@@ -223,4 +223,6 @@
     <string name="mixes_yours">आपके मिक्स</string>
     <string name="mixes_none">अभी कोई मिक्स नहीं है। सुनते रहें, YouTube Music आपके लिए मिक्स बनाएगा।</string>
     <string name="home_chip_empty">अभी यहाँ कुछ नहीं है।</string>
+    <string name="search_videos_empty">YouTube पर वीडियो खोजें।</string>
+    <string name="search_videos_no_results">“%1$s” के लिए कोई वीडियो नहीं मिला।</string>
 </resources>

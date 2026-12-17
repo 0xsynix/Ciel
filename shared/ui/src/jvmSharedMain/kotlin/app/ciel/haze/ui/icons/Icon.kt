@@ -27,7 +27,11 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onVisibilityChanged
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.MotionDurationScale
 import kotlin.math.PI
@@ -111,6 +115,22 @@ fun Icon(
     }
     MaterialIcon(painter, contentDescription, tapping, tint)
 }
+
+/**
+ * Gives what follows [room] more space on every side without moving anything
+ * else: a blend or offscreen layer applied after it is that much larger, so a
+ * bouncing icon inside isn't cut off at its own edges. Follow the layer with
+ * `.padding(room)` so the icon keeps its size.
+ */
+fun Modifier.bounceRoom(room: Dp = BOUNCE_ROOM): Modifier = layout { measurable, constraints ->
+    val r = room.roundToPx()
+    val placeable = measurable.measure(constraints.offset(2 * r, 2 * r))
+    layout((placeable.width - 2 * r).coerceAtLeast(0), (placeable.height - 2 * r).coerceAtLeast(0)) {
+        placeable.place(-r, -r)
+    }
+}
+
+val BOUNCE_ROOM = 8.dp
 
 @Composable
 fun Icon(painter: Painter, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) =

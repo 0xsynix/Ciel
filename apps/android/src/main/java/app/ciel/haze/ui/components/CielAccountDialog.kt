@@ -7,7 +7,9 @@ import android.net.Uri
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +43,7 @@ import app.ciel.haze.MainActivity
 import app.ciel.haze.R
 import app.ciel.haze.auth.CielAccounts
 import app.ciel.haze.data.listentogether.ListenTogether
+import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.security.AppLock
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.icons.Icon
@@ -59,8 +62,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
+/** Opens the account only after the device credential check when its lock is on. */
 @Composable
-fun CielAccountDialog(onDismiss: () -> Unit) {
+fun rememberCielAccountOpener(onOpen: () -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val activity = remember(context) {
+        generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<MainActivity>().firstOrNull()
+    }
+    val title = stringResource(R.string.app_lock_prompt)
+    return {
+        val locked = AppSettings.appLock.value || CielAccounts.session.value?.user?.appLockEnabled == true
+        if (locked) {
+            activity?.unlock(title) { if (it) onOpen() }
+        } else {
+            onOpen()
+        }
+    }
+}
+
+@Composable
+fun CielAccountDialog(youtubePhoto: String? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val session by CielAccounts.session.collectAsStateWithLifecycle()
@@ -75,22 +96,29 @@ fun CielAccountDialog(onDismiss: () -> Unit) {
         CielAccounts.refresh(context)
         providers = CielAccounts.providers()
     }
-    val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    fun savePhoto(source: Any) {
         scope.launch {
             changing = true
             failed = false
             try {
-                failed = CielAccounts.setAvatar(context, encodeAvatar(context, uri)).isFailure
+                val result = CielAccounts.setAvatar(context, encodeAvatar(context, source))
+                result.exceptionOrNull()?.let { android.util.Log.w("CielAccountDialog", "Could not save profile photo", it) }
+                failed = result.isFailure
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                android.util.Log.w("CielAccountDialog", "Could not load profile photo", error)
                 failed = true
             } finally {
                 changing = false
             }
         }
     }
+    val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        savePhoto(uri)
+    }
+    val pickPhoto = { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     val activity = remember(context) {
         generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<MainActivity>().firstOrNull()
     }
@@ -101,10 +129,16 @@ fun CielAccountDialog(onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.ciel_account_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccountAvatar(user?.avatar ?: localAvatar.takeIf { user == null }, null, 64.dp, Modifier.align(Alignment.CenterHorizontally))
+                AccountAvatar(user?.avatar ?: localAvatar.takeIf { user == null }, stringResource(R.string.ciel_account_change_photo), 64.dp,
+                    Modifier.align(Alignment.CenterHorizontally).clickable(enabled = !changing, onClick = pickPhoto))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { pickAvatar.launch("image/*") }, enabled = !changing) {
+                    TextButton(onClick = pickPhoto, enabled = !changing) {
                         Text(stringResource(R.string.ciel_account_change_photo))
+                    }
+                    if (!youtubePhoto.isNullOrBlank()) {
+                        TextButton(onClick = { savePhoto(youtubePhoto) }, enabled = !changing) {
+                            Text(stringResource(R.string.ciel_account_use_youtube_photo))
+                        }
                     }
                     if (user?.customAvatar == true || user == null && localAvatar != null) {
                         TextButton(
@@ -130,12 +164,10 @@ fun CielAccountDialog(onDismiss: () -> Unit) {
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text(stringResource(R.string.ciel_account_sign_in_prompt))
                     val available = providers
-                    when {
-                        available == null -> Text(stringResource(R.string.ciel_account_checking))
-                        available.isEmpty() -> Text(stringResource(R.string.ciel_account_unavailable))
-                        else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!available.isNullOrEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(R.string.ciel_account_sign_in_prompt))
                             available.forEach { provider ->
                                 val label = if (provider == "google") "Google" else "Discord"
                                 TextButton(enabled = !changing, onClick = {
@@ -148,14 +180,17 @@ fun CielAccountDialog(onDismiss: () -> Unit) {
                     signInError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 } else {
                     Text(stringResource(R.string.ciel_account_signed_in, user.name))
+                }
+                    val localLock by AppSettings.appLock.collectAsStateWithLifecycle()
                     val canChangeLock = !changing && activity != null && AppLock.available(context)
-                    val lockEnabled = user.appLockEnabled == true
+                    val lockEnabled = if (user == null) localLock else user.appLockEnabled == true
                     val changeLock: (Boolean) -> Unit = { enable ->
                         activity?.unlock(lockTitle) { authorized ->
                             if (authorized) scope.launch {
                                 changing = true
                                 try {
-                                    failed = CielAccounts.setAccountAppLock(context, enable).isFailure
+                                    if (user == null) AppSettings.setAppLock(enable)
+                                    else failed = CielAccounts.setAccountAppLock(context, enable).isFailure
                                 } finally {
                                     changing = false
                                 }
@@ -165,15 +200,16 @@ fun CielAccountDialog(onDismiss: () -> Unit) {
                     SettingsRow(
                         icon = SfIcons.Lock,
                         title = stringResource(R.string.ciel_account_app_lock),
-                        subtitle = stringResource(R.string.ciel_account_app_lock_subtitle),
+                        subtitle = stringResource(if (user == null) R.string.app_lock_subtitle else R.string.ciel_account_app_lock_subtitle),
                         enabled = canChangeLock,
                         trailing = { IosSwitch(lockEnabled, changeLock, enabled = canChangeLock) },
                         onClick = { changeLock(!lockEnabled) },
                     )
-                    TextButton(enabled = !changing, onClick = { scope.launch { CielAccounts.signOut(context) } }) {
-                        Text(stringResource(R.string.sign_out))
+                    if (user != null) {
+                        TextButton(enabled = !changing, onClick = { scope.launch { CielAccounts.signOut(context) } }) {
+                            Text(stringResource(R.string.sign_out))
+                        }
                     }
-                }
                 if (failed) Text(stringResource(R.string.ciel_account_update_failed), color = MaterialTheme.colorScheme.error)
             }
         },
@@ -189,8 +225,8 @@ fun CielAccountDialog(onDismiss: () -> Unit) {
 private const val AVATAR_PREFIX = "data:image/jpeg;base64,"
 private const val AVATAR_SIDE = 256
 
-internal suspend fun encodeAvatar(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
-    val request = ImageRequest.Builder(context).data(uri).size(AVATAR_SIDE)
+internal suspend fun encodeAvatar(context: Context, source: Any): String = withContext(Dispatchers.IO) {
+    val request = ImageRequest.Builder(context).data(source).size(AVATAR_SIDE)
         .allowHardware(false).memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED).build()
     val bitmap = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toBitmap()
         ?: error("Could not read profile photo")

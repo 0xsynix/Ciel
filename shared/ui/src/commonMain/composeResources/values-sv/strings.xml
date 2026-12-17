@@ -315,4 +315,6 @@
     <string name="queue_selection_remove">Ta bort</string>
     <string name="queue_add_all_to_playlist">Lägg till alla i spellista</string>
     <string name="home_chip_empty">Inget här för den här just nu.</string>
+    <string name="search_videos_empty">Sök videor på YouTube.</string>
+    <string name="search_videos_no_results">Inga videor hittades för ”%1$s”.</string>
 </resources>

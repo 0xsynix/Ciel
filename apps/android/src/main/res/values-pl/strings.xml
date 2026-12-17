@@ -1772,4 +1772,11 @@
     <string name="ciel_account_locked_needs_screen_lock">To konto jest zablokowane. Ustaw blokadę ekranu na tym urządzeniu i zaloguj się ponownie.</string>
     <string name="nightly_updates">Aktualizacje nocne</string>
     <string name="nightly_updates_subtitle">Uwzględniaj kompilacje nocne podczas sprawdzania aktualizacji. Stabilne wersje pozostają dostępne.</string>
+    <string name="ciel_account_use_youtube_photo">Użyj zdjęcia z YouTube</string>
+    <string name="reset_settings">Resetuj ustawienia</string>
+    <string name="reset_settings_confirmation">Przywrócić domyślne ustawienia i wrócić do konfiguracji początkowej? Konta, biblioteka i pobrane pliki zostaną zachowane.</string>
+    <string name="artist_catalog_loading">Wczytywanie katalogu…</string>
+    <string name="artist_catalog_progress">Pobieranie %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Pobrano</string>
+    <string name="artist_catalog_confirm">Pobrać wszystkie utwory tego artysty (%1$d)?</string>
 </resources>

@@ -91,6 +91,7 @@ object Downloads {
     private const val TAG = "Ciel"
     private const val KEY_SAVED_METADATA = "downloaded_tracks_metadata"
     private const val KEY_SAVED_COLLECTIONS = "downloaded_collections"
+    private const val KEY_ARTIST_CATALOGS = "artist_catalogs"
     private const val KEY_PENDING_JOBS = "pending_download_jobs_v1"
     private const val RECOVERY_WORK = "download-recovery"
     private const val RECOVERY_PERIODIC_WORK = "download-recovery-periodic"
@@ -100,6 +101,7 @@ object Downloads {
     private val serializer = MapSerializer(String.serializer(), String.serializer())
     private val metadataSerializer = MapSerializer(String.serializer(), SavedSongMetadata.serializer())
     private val collectionSerializer = MapSerializer(String.serializer(), SavedCollection.serializer())
+    private val catalogSerializer = MapSerializer(String.serializer(), SavedArtistCatalog.serializer())
 
     private val _active = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
     val active: StateFlow<Map<String, DownloadState>> = _active.asStateFlow()
@@ -148,6 +150,15 @@ object Downloads {
      * [collectionsAmong], which is what turns it into something drawable.
      */
     val collections: StateFlow<Map<String, SavedCollection>> = _collections.asStateFlow()
+    private val _artistCatalogs = MutableStateFlow<Map<String, SavedArtistCatalog>>(emptyMap())
+    val artistCatalogs: StateFlow<Map<String, SavedArtistCatalog>> = _artistCatalogs.asStateFlow()
+
+    @Synchronized
+    fun rememberArtistCatalog(id: String, catalog: SavedArtistCatalog) {
+        val updated = _artistCatalogs.value + (id to catalog)
+        _artistCatalogs.value = updated
+        prefs.edit().putString(KEY_ARTIST_CATALOGS, json.encodeToString(catalogSerializer, updated)).apply()
+    }
 
     /** Waiting, in the order asked for. Guarded by [lock]. */
     private val pending = LinkedHashMap<String, Song>()
@@ -194,6 +205,9 @@ object Downloads {
         }.getOrDefault(emptyMap())
         _collections.value = runCatching {
             json.decodeFromString(collectionSerializer, prefs.getString(KEY_SAVED_COLLECTIONS, null) ?: "{}")
+        }.getOrDefault(emptyMap())
+        _artistCatalogs.value = runCatching {
+            json.decodeFromString(catalogSerializer, prefs.getString(KEY_ARTIST_CATALOGS, null) ?: "{}")
         }.getOrDefault(emptyMap())
 
         val restored = DownloadJobCodec.decode(prefs.getString(KEY_PENDING_JOBS, null))
@@ -2010,6 +2024,9 @@ data class DownloadTarget(
  * are looked up out of what the Downloads page already read off disk instead;
  * see [Downloads.collectionsAmong].
  */
+@kotlinx.serialization.Serializable
+data class SavedArtistCatalog(val videoIds: List<String>, val requestedIds: List<String>)
+
 @kotlinx.serialization.Serializable
 data class SavedCollection(
     val id: String,

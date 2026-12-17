@@ -1628,4 +1628,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Tài khoản này đã bị khóa. Hãy đặt khóa màn hình trên thiết bị này rồi đăng nhập lại.</string>
     <string name="nightly_updates">Cập nhật hằng đêm</string>
     <string name="nightly_updates_subtitle">Bao gồm bản dựng hằng đêm khi kiểm tra cập nhật. Bản ổn định vẫn có sẵn.</string>
+    <string name="ciel_account_use_youtube_photo">Dùng ảnh YouTube</string>
+    <string name="reset_settings">Đặt lại cài đặt</string>
+    <string name="reset_settings_confirmation">Khôi phục cài đặt mặc định và quay lại thiết lập ban đầu? Tài khoản, thư viện và nội dung tải xuống sẽ được giữ lại.</string>
+    <string name="artist_catalog_loading">Đang tải danh mục…</string>
+    <string name="artist_catalog_progress">Đang tải xuống %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Đã tải xuống</string>
+    <string name="artist_catalog_confirm">Tải xuống toàn bộ %1$d bài của nghệ sĩ này?</string>
 </resources>

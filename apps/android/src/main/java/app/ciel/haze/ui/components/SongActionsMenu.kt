@@ -85,10 +85,10 @@ import java.util.Locale
  *
  * Everything that writes to the account is hidden outright when [signedIn] is
  * false rather than shown and refused. A track playing from a local file or a
- * finished download (`song.localUri != null`) carries no YouTube identity to
- * rate, fetch again or share, so it gets the offline player's rows instead:
+ * finished download (`song.localUri != null`) gets the offline player's rows:
  * Like and Add to playlist against the device's own playlists (see
- * [app.ciel.haze.data.OfflinePlaylists]), signed in or not.
+ * [app.ciel.haze.data.OfflinePlaylists]), signed in or not. Downloads with a
+ * YouTube ID can still be shared.
  *
  * [showSleepTimer] and [onShare] are the player's extras: a sleep timer isn't a
  * property of some row in a list, so it only appears where it means something.
@@ -216,7 +216,7 @@ fun SongActionsMenu(
         var drawnAny = false
         fun startsGroup(): Boolean = drawnAny.also { drawnAny = true }
         val canRate = isOffline || signedIn
-        val shareAction = onShare?.takeIf { !isOffline }
+        val shareAction = onShare
 
         // Leads with the actions it is opened for most, as tiles: the rating
         // — kept up after a tap, so the new state shows in place — and Share.
@@ -256,6 +256,7 @@ fun SongActionsMenu(
                 icon = SfIcons.History,
                 label = stringResource(R.string.remove_from_history),
                 accent = palette.accent,
+                destructive = true,
                 onClick = it,
             )
         }
@@ -328,6 +329,7 @@ fun SongActionsMenu(
                     icon = SfIcons.RemoveFromPlaylist,
                     label = stringResource(R.string.remove_from_playlist),
                     accent = palette.accent,
+                    destructive = true,
                     onClick = it,
                 )
             }
@@ -363,6 +365,7 @@ fun SongActionsMenu(
                 icon = SfIcons.Trash,
                 label = stringResource(R.string.remove_from_cache),
                 accent = palette.accent,
+                destructive = true,
                 onClick = it,
             )
         }
@@ -947,6 +950,7 @@ internal fun ActionRow(
     tint: Color? = null,
     accent: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
+    destructive: Boolean = false,
     /** A dimmer second line — only the popup draws it, as iOS menus do. */
     description: String? = null,
     onClick: () -> Unit,
@@ -958,13 +962,14 @@ internal fun ActionRow(
             onClick = onClick,
             description = description,
             value = value,
-            iconTint = tint,
+            iconTint = if (destructive) MaterialTheme.colorScheme.error else tint,
+            labelColor = if (destructive) MaterialTheme.colorScheme.error else null,
             valueColor = accent,
             enabled = enabled,
         )
         return
     }
-    val foreground = MaterialTheme.colorScheme.onBackground
+    val foreground = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground
     val alpha = if (enabled) 1f else 0.4f
     Row(
         modifier = Modifier

@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.R
 import app.ciel.haze.auth.NeteaseAccount
 import app.ciel.haze.ui.components.CielAccountDialog
+import app.ciel.haze.ui.components.rememberCielAccountOpener
 import app.ciel.haze.ui.components.NeteaseAccountDialog
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,6 +85,7 @@ fun AccountAndScrobblingScreen(
     val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsStateWithLifecycle()
 
     var showCielAccount by remember { mutableStateOf(false) }
+    val openCielAccount = rememberCielAccountOpener { showCielAccount = true }
     var showNeteaseAccount by remember { mutableStateOf(false) }
     Column(
         modifier = modifier
@@ -143,7 +145,7 @@ fun AccountAndScrobblingScreen(
                 subtitle = cielSession?.user?.name
                     ?: remember(showCielAccount) { app.ciel.haze.data.listentogether.ListenTogether.nickname() }
                         .ifBlank { stringResource(R.string.ciel_account_sign_in_prompt) },
-                onClick = { showCielAccount = true },
+                onClick = openCielAccount,
             )
             RowDivider()
             val neteaseSession by NeteaseAccount.session.collectAsStateWithLifecycle()
@@ -156,7 +158,7 @@ fun AccountAndScrobblingScreen(
                 onClick = { showNeteaseAccount = true },
             )
         }
-        if (showCielAccount) CielAccountDialog(onDismiss = { showCielAccount = false })
+        if (showCielAccount) CielAccountDialog(youtubePhoto = account?.thumbnailUrl?.takeIf { signedIn }, onDismiss = { showCielAccount = false })
         if (showNeteaseAccount) NeteaseAccountDialog(onDismiss = { showNeteaseAccount = false })
 
         SettingsGroup(

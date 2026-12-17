@@ -3925,10 +3925,15 @@ class PlaybackService : MediaLibraryService() {
             if (window.currentCanonicalIndex != anchor) window.jumpTo(anchor)
         }
         if (edit.desiredShuffle != null) {
+            val snapshot = boundedContextRegistry.snapshot()
+            if (snapshot == null || snapshot.contextToken != boundedContextToken) {
+                Log.w("QueueShuffle", "Cannot reorder: bounded context is no longer available")
+                return
+            }
             window.setShuffle(edit.desiredShuffle, shuffleSeed = Random.nextLong())
+            replaceBoundedUpcoming(exoPlayer, window)
             QueueShuffle.setEnabled(edit.desiredShuffle)
             AppSettings.setShuffleEnabled(edit.desiredShuffle)
-            replaceBoundedUpcoming(exoPlayer, window)
         }
         if (edit.refresh) replaceBoundedUpcoming(exoPlayer, window)
         if (edit.topUp) {

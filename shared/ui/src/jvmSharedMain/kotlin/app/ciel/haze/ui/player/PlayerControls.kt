@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
 import dev.chrisbanes.haze.HazeState
-import app.ciel.haze.ui.components.symbolBounce
 import app.ciel.haze.ui.components.liveMenuFrost
 import app.ciel.haze.ui.components.MenuFrostDark
 import app.ciel.haze.playback.PlaybackPosition
@@ -70,7 +69,9 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import app.ciel.haze.ui.icons.BOUNCE_ROOM
 import app.ciel.haze.ui.icons.Icon
+import app.ciel.haze.ui.icons.bounceRoom
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -635,6 +636,10 @@ private const val GLASS_FLAT_ALPHA = 0.72f
  */
 @Composable
 internal fun TransportRow(
+    shuffleEnabled: Boolean,
+    onToggleShuffle: () -> Unit,
+    repeatMode: Int,
+    onCycleRepeat: () -> Unit,
     isPlaying: Boolean,
     /** While the stream resolves and buffers, the play glyph would be a lie. */
     isLoading: Boolean,
@@ -671,6 +676,14 @@ internal fun TransportRow(
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        BottomGlyph(
+            icon = CielIcons.Shuffle,
+            contentDescription = stringResource(if (shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off),
+            onClick = onToggleShuffle,
+            highlighted = shuffleEnabled,
+            haptic = if (shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
+            tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
+        )
         TransportGlyph(
             icon = Res.drawable.ic_player_previous,
             contentDescription = stringResource(Res.string.widget_previous),
@@ -715,6 +728,16 @@ internal fun TransportRow(
             haptic = Haptic.SkipNext,
             skipMotion = nextMotion,
         )
+        BottomGlyph(
+            icon = if (repeatMode == RepeatModes.ONE) CielIcons.QueueRepeatOne else CielIcons.QueueRepeat,
+            contentDescription = stringResource(when (repeatMode) {
+                RepeatModes.ONE -> Res.string.repeat_one
+                RepeatModes.ALL -> Res.string.repeat_all
+                else -> Res.string.repeat_off
+            }),
+            onClick = onCycleRepeat,
+            highlighted = repeatMode != RepeatModes.OFF,
+        )
     }
 }
 
@@ -741,7 +764,7 @@ internal fun VolumeRow(
             Glyphs.VolumeDown,
             contentDescription = null,
             tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            modifier = Modifier.bounceRoom().brightRowChrome(chrome).padding(BOUNCE_ROOM).size(20.dp),
         )
         Spacer(Modifier.width(10.dp))
         val ink = sliderInk()
@@ -761,7 +784,7 @@ internal fun VolumeRow(
             Glyphs.VolumeUp,
             contentDescription = null,
             tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            modifier = Modifier.bounceRoom().brightRowChrome(chrome).padding(BOUNCE_ROOM).size(20.dp),
         )
     }
 }
@@ -1053,7 +1076,7 @@ private fun QueuePlaybackPill(
                 .indication(interaction, ripple(bounded = false, color = ink)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp).symbolBounce(key = icon to active, play = active))
+            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp), bounceKey = active)
         }
     }
 }
@@ -1190,7 +1213,6 @@ internal fun CircleGlyph(
         }
         Crossfade(
             targetState = icon,
-            modifier = Modifier.symbolBounce(key = active, play = active),
             animationSpec = tween(durationMillis = 180),
             label = "playerMenuGlyph",
         ) { glyph ->
@@ -1199,6 +1221,7 @@ internal fun CircleGlyph(
                 contentDescription = contentDescription,
                 tint = Color.White,
                 modifier = Modifier.size(iconSize),
+                bounceKey = active,
             )
         }
     }
@@ -1621,7 +1644,7 @@ private fun PillSegment(
         }
         Crossfade(
             targetState = loading,
-            modifier = Modifier.vibrantChrome(chrome && vibrant),
+            modifier = Modifier.bounceRoom().vibrantChrome(chrome && vibrant).padding(BOUNCE_ROOM),
             animationSpec = tween(durationMillis = 200),
             label = "pillSegmentLoading",
         ) { isLoading ->
@@ -1876,7 +1899,8 @@ private fun BottomGlyph(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,
-                modifier = Modifier.size(iconSize).then(glyphChrome),
+                modifier = Modifier.bounceRoom().then(glyphChrome).padding(BOUNCE_ROOM).size(iconSize),
+                bounceKey = highlighted,
             )
         } else if (label != null) {
             Text(

@@ -10,10 +10,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.io.PushbackInputStream
+import java.util.zip.GZIPInputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -114,7 +120,7 @@ object Backup {
     suspend fun importFrom(context: Context, source: Uri): Result<Summary> = withContext(Dispatchers.IO) {
         runCatching {
             context.contentResolver.openInputStream(source)
-                ?.use { readFrom(it) }
+                ?.use { readFrom(it, context) }
                 ?: error("Couldn't open that file")
         }
     }
@@ -125,10 +131,8 @@ object Backup {
      * this device is touched. [input] is left open: the caller owns it.
      */
     @OptIn(ExperimentalSerializationApi::class)
-    suspend fun readFrom(input: InputStream): Summary = withContext(Dispatchers.IO) {
-        val file = runCatching { json.decodeFromStream(BackupFile.serializer(), input) }
-            .getOrElse { error("That doesn't look like a Ciel backup") }
-        require(file.app == APP_TAG) { "That backup is from another app" }
+    suspend fun readFrom(input: InputStream, context: Context): Summary = withContext(Dispatchers.IO) {
+        val file = decodeBackup(input)
         require(file.version <= SCHEMA_VERSION) {
             "That backup was written by a newer version of Ciel"
         }
@@ -138,12 +142,47 @@ object Backup {
         // Shares AppSettings' preference file, so it has already been
         // overwritten by the line above — it just doesn't know yet.
         SearchHistory.reload()
+        file.cielAccount?.takeIf { it.id == null && app.ciel.haze.auth.CielAccounts.session.value == null }?.let { account ->
+            app.ciel.haze.data.listentogether.ListenTogether.setNickname(account.name)
+            account.avatar?.let { app.ciel.haze.auth.CielAccounts.setAvatar(
+                context, it,
+            ).getOrThrow() }
+        }
         Summary(
             months = file.listening.size,
             settings = file.settings.size,
             from = file.versionName,
             at = file.exportedAt,
         )
+    }
+
+    /** Read the portable format and the compatible tags also supported on desktop. */
+    @OptIn(ExperimentalSerializationApi::class)
+    internal fun decodeBackup(input: InputStream): BackupFile {
+        val peek = PushbackInputStream(input, 2)
+        val header = ByteArray(2)
+        val count = peek.read(header)
+        if (count > 0) peek.unread(header, 0, count)
+        val stream = if (count == 2 && header[0] == 0x1f.toByte() && header[1] == 0x8b.toByte()) GZIPInputStream(peek) else peek
+        val root = runCatching { json.decodeFromStream<JsonObject>(stream) }
+            .getOrElse { error("That doesn't look like a Ciel backup") }
+        val app = (root["app"] as? JsonPrimitive)?.content?.lowercase()
+        require(app == null || app in setOf("ciel", "daze", "aveu", "bitchord", "nuvx", "convx", "metrolist")) {
+            "That backup is from another app"
+        }
+        require(root["settings"] is JsonObject || root["listening"] is JsonArray || root["replay"] is JsonArray) {
+            "That doesn't look like a Ciel backup"
+        }
+        val normalized = if ("listening" !in root && root["replay"] is JsonArray) {
+            JsonObject(root + ("listening" to root.getValue("replay")))
+        } else root
+        val file = json.decodeFromJsonElement(BackupFile.serializer(), normalized)
+        require(file.version in 0..SCHEMA_VERSION) { "That backup was written by a newer version of Ciel" }
+        // Older aggregate-only buckets cannot be restored into dated Replay storage.
+        require(file.listening.all { runCatching { java.time.YearMonth.parse(it.month) }.isSuccess }) {
+            "This backup contains undated listening data that this version cannot restore"
+        }
+        return file
     }
 
     /** What an import turned out to contain, for the line shown afterwards. */

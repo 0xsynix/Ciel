@@ -20,6 +20,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import app.ciel.haze.ui.components.PillSegmentedControl
+import app.ciel.haze.ui.components.AppleLargeTitle
+import app.ciel.haze.ui.components.AppleInlineTitle
 import app.ciel.haze.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,6 +166,8 @@ fun SearchScreen(
      * about the results, and the switcher would just push them down.
      */
     sourceSwitcher: (@Composable () -> Unit)? = null,
+    showSourceSwitcherWithQuery: Boolean = false,
+    searchingVideos: Boolean = false,
     /** Explore's moods and genres, as tiles under the recent searches while the field is empty. */
     categories: List<MoodGenre> = emptyList(),
     onCategoryClick: (MoodGenre) -> Unit = {},
@@ -196,6 +200,7 @@ fun SearchScreen(
     // appear as a dropdown beneath the text completions rather than floating
     // after the search has committed.
     val showTypeahead = typeaheadResults.isNotEmpty() && suggesting
+    val searchTitle = stringResource(Res.string.search)
     LaunchedEffect(listState, results, loadingMore, searchingLibrary, searchingAddons) {
         if (results !is UiState.Success || searchingLibrary || searchingAddons) return@LaunchedEffect
         snapshotFlow {
@@ -219,7 +224,9 @@ fun SearchScreen(
                     onQueryChange = onQueryChange,
                     onSubmit = onSubmit,
                     focusRequester = focusRequester,
-                    placeholder = if (searchingLibrary) {
+                    placeholder = if (searchingVideos) {
+                        stringResource(Res.string.search_videos_empty)
+                    } else if (searchingLibrary) {
                         stringResource(Res.string.search_library_hint)
                     } else if (searchingAddons) {
                         stringResource(Res.string.search_addons_hint)
@@ -229,9 +236,12 @@ fun SearchScreen(
                     modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 4.dp),
                 )
             }
+            if (!suggesting && listState.firstVisibleItemIndex > 0) {
+                AppleInlineTitle(searchTitle)
+            }
             if (sourceSwitcher != null) {
                 AnimatedVisibility(
-                    visible = query.isEmpty(),
+                    visible = query.isEmpty() || showSourceSwitcherWithQuery,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
@@ -261,11 +271,15 @@ fun SearchScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
         ) {
+            if (!suggesting) {
+                item(key = "search-large-title") { AppleLargeTitle(searchTitle) }
+            }
             when {
                 searchingLibrary || searchingAddons -> librarySearchResults(
                     query = query.trim(),
                     results = if (searchingAddons) addonResults else libraryResults,
                     addons = searchingAddons,
+                    videos = searchingVideos,
                     addonHistory = addonHistory,
                     onAddonHistoryClick = onAddonHistoryClick,
                     onAddonHistoryRemove = onAddonHistoryRemove,
@@ -435,6 +449,7 @@ private fun LazyListScope.librarySearchResults(
     query: String,
     results: UiState<List<Song>>?,
     addons: Boolean,
+    videos: Boolean,
     addonHistory: List<String>,
     onAddonHistoryClick: (String) -> Unit,
     onAddonHistoryRemove: (String) -> Unit,
@@ -452,7 +467,7 @@ private fun LazyListScope.librarySearchResults(
             recentAddonSearches(addonHistory, onAddonHistoryClick, onAddonHistoryRemove, onAddonHistoryClear)
         } else item(key = "library:empty") {
             MessageState(
-                stringResource(if (addons) Res.string.search_addons_empty else Res.string.search_library_empty),
+                stringResource(if (videos) Res.string.search_videos_empty else if (addons) Res.string.search_addons_empty else Res.string.search_library_empty),
             )
         }
         UiState.Loading -> songListSkeleton(keyPrefix = "skeleton:search:library")
@@ -460,7 +475,9 @@ private fun LazyListScope.librarySearchResults(
         is UiState.Success -> if (results.data.isEmpty()) {
             item(key = "library:no-match") {
                 MessageState(
-                    if (addons) {
+                    if (videos) {
+                        stringResource(Res.string.search_videos_no_results, query)
+                    } else if (addons) {
                         stringResource(Res.string.search_addons_no_results, query)
                     } else {
                         stringResource(Res.string.search_library_no_results, query)

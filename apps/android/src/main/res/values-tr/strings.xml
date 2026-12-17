@@ -1671,4 +1671,11 @@
     <string name="ciel_account_locked_needs_screen_lock">Bu hesap kilitli. Bu cihazda bir ekran kilidi ayarla, sonra tekrar giriş yap.</string>
     <string name="nightly_updates">Gece güncellemeleri</string>
     <string name="nightly_updates_subtitle">Güncelleme denetimine gece sürümlerini de ekle. Kararlı sürümler kullanılabilir kalır.</string>
+    <string name="ciel_account_use_youtube_photo">YouTube fotoğrafını kullan</string>
+    <string name="reset_settings">Ayarları sıfırla</string>
+    <string name="reset_settings_confirmation">Varsayılan ayarlar geri yüklenip ilk kuruluma dönülsün mü? Hesaplarınız, kitaplığınız ve indirilenler korunur.</string>
+    <string name="artist_catalog_loading">Katalog yükleniyor…</string>
+    <string name="artist_catalog_progress">İndiriliyor %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">İndirildi</string>
+    <string name="artist_catalog_confirm">Bu sanatçının %1$d parçasının tümü indirilsin mi?</string>
 </resources>

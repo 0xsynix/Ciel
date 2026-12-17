@@ -187,6 +187,11 @@ object SourceRegistry {
         forceJioSaavnOff: Boolean,
         seedDefaultAddons: Boolean = false,
     ): List<SourceConfig> {
+        val stored = stored.map { config ->
+            if (config.kind == SourceKind.ADDON) {
+                config.copy(baseUrl = config.baseUrl.replace(ARCHIVE_HOST_MIGRATION, "archive"))
+            } else config
+        }
         // Ciel's own addons, added once; removing one afterwards sticks.
         val defaults = if (!seedDefaultAddons) emptyList() else DEFAULT_ADDONS
             .filter { url -> stored.none { it.kind == SourceKind.ADDON && it.baseUrl.trimEnd('/') == url } }
@@ -671,7 +676,8 @@ object SourceRegistry {
     private const val KEY_JIOSAAVN_OPT_IN_V1 = "jiosaavn_opt_in_v1"
     /** One-shot: Ciel's own addons are added on first run of 2.0.0. */
     private const val KEY_DEFAULT_ADDONS_V1 = "default_addons_v1"
-    internal val DEFAULT_ADDONS = listOf("https://flachires.ciel.party", "https://archives.ciel.party")
+    internal val DEFAULT_ADDONS = listOf("https://flachires.ciel.party", "https://archive.ciel.party")
+    private val ARCHIVE_HOST_MIGRATION = Regex("(?<=://)archives(?=\\.ciel\\.party(?:[/:?#]|$))", RegexOption.IGNORE_CASE)
     private const val PREFIX = "src:"
     private const val SEPARATOR = "::"
 }

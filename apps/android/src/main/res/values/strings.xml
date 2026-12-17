@@ -65,7 +65,8 @@
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Saved songs</string>
     <string name="local_music">Music on this phone</string>
-    <string name="search_source_youtube" translatable="false">YouTube</string>
+    <string name="search_source_youtube" translatable="false">YouTube Music</string>
+    <string name="search_source_video" translatable="false">YouTube</string>
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are on. Turn one on in Settings → Sources.</string>
     <string name="addon_blocked_title">This song won\'t play</string>
@@ -1572,4 +1573,11 @@
     <string name="ciel_account_locked_needs_screen_lock">This account is locked. Set a screen lock on this device, then sign in again.</string>
     <string name="nightly_updates">Nightly updates</string>
     <string name="nightly_updates_subtitle">Include nightly builds when checking for updates. Stable releases remain available.</string>
+    <string name="ciel_account_use_youtube_photo">Use YouTube photo</string>
+    <string name="reset_settings">Reset settings</string>
+    <string name="reset_settings_confirmation">Restore default settings and return to onboarding? Your accounts, library and downloads will be kept.</string>
+    <string name="artist_catalog_loading">Loading catalog…</string>
+    <string name="artist_catalog_progress">Downloading %1$d/%2$d</string>
+    <string name="artist_catalog_downloaded">Downloaded</string>
+    <string name="artist_catalog_confirm">Download all %1$d tracks by this artist?</string>
 </resources>
