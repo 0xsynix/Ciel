@@ -138,6 +138,10 @@ internal fun TvArtistContent(
                     )
                 }
 
+                page?.browseId?.let { artistId ->
+                    item(key = "artistDownload") { TvArtistDownload(artistId) }
+                }
+
                 when (val state = page?.songs) {
                     null, UiState.Loading -> item(key = "loading") {
                         Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
