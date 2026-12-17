@@ -673,7 +673,6 @@
     </plurals>
     <string name="hebrew">עברית</string>
 
-    <!-- Listen together -->
     <string name="listen_together">להאזין ביחד</string>
     <string name="listen_together_subtitle">שתפו קוד ונגנו את אותה מוזיקה, יחד</string>
     <string name="listen_together_in_party">במסיבה · %1$s</string>
@@ -1367,7 +1366,6 @@
     <string name="queue_selected_count">%1$d נבחרו</string>
     <string name="queue_playlist_added">נוספו %1$d מתוך %2$d שירים</string>
     <string name="queue_playlist_partial">%1$s (%2$d לא תואמים, %3$d כבר קיימים, %4$d נכשלו)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">גיבוי ל-Google Drive</string>
     <string name="drive_backup_unavailable">גיבוי ל-Google Drive דורש את שירותי Google Play, שאינם קיימים במכשיר זה.</string>
     <string name="drive_backup_never">אף פעם</string>
@@ -1387,7 +1385,6 @@
     <string name="drive_frequency_daily">יומי</string>
     <string name="drive_frequency_weekly">שבועי</string>
     <string name="drive_frequency_monthly">חודשי</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">סנכרון אוטומטי</string>
     <string name="drive_auto_sync_footer">הטלפון הזה מעלה את היסטוריית ההאזנה שלו ומוריד את זו של המכשירים האחרים שלך ברקע כשהסוללה אינה חלשה. סנכרון ידני נספר בלוח הזמנים.</string>
     <string name="drive_choose_device">בחירת המכשיר של הטלפון הזה</string>

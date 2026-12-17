@@ -31,6 +31,6 @@ private:
 	FeatureVectorConsumer *m_consumer;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

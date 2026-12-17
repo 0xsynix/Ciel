@@ -60,7 +60,6 @@ import app.ciel.haze.ui.icons.SfIcons
 private enum class RecognitionInput { MICROPHONE, PLAYBACK }
 private val listeningTimes = listOf(12, 20, 30)
 
-/** Recognizes a short clip from the microphone or Android playback. */
 @Composable
 fun RecognitionSheet(
     onDismiss: () -> Unit,

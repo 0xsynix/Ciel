@@ -93,7 +93,6 @@ internal fun previousSetupStep(step: SetupStep, signedIn: Boolean): SetupStep {
     return if (previous == SetupStep.Connect && signedIn) SetupStep.Name else previous
 }
 
-/** First-run choices use the same persisted settings as the rest of the TV app. */
 @Composable
 fun TvSetupScreen(viewModel: MainViewModel, onComplete: () -> Unit, modifier: Modifier = Modifier) {
     val signedIn by viewModel.signedIn.collectAsState()
@@ -352,7 +351,6 @@ private fun TvImportStep(onNext: () -> Unit, onImported: (String?, String?) -> U
 }
 
 
-/** A small picture of the theme's canvas with two placeholder cards, its name under it. */
 @Composable
 private fun TvThemeSwatch(
     option: AppThemeOption,

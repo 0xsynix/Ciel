@@ -652,7 +652,6 @@
         <item quantity="other">%1$d meses de escuta</item>
     </plurals>
 
-    <!-- Listen together -->
     <string name="listen_together">Ouvir junto</string>
     <string name="listen_together_subtitle">Compartilhe um código e ouçam a mesma música, em sincronia</string>
     <string name="listen_together_in_party">Em uma festa · %1$s</string>
@@ -1347,7 +1346,6 @@
     <string name="queue_selected_count">Selecionadas: %1$d</string>
     <string name="queue_playlist_added">%1$d de %2$d músicas adicionadas</string>
     <string name="queue_playlist_partial">%1$s (%2$d incompatíveis, %3$d já presentes, %4$d com falha)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Backup no Google Drive</string>
     <string name="drive_backup_unavailable">O backup no Google Drive precisa do Google Play Services, que este dispositivo não tem.</string>
     <string name="drive_backup_never">Nunca</string>
@@ -1367,7 +1365,6 @@
     <string name="drive_frequency_daily">Diário</string>
     <string name="drive_frequency_weekly">Semanal</string>
     <string name="drive_frequency_monthly">Mensal</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">Sincronização automática</string>
     <string name="drive_auto_sync_footer">Este telefone envia seu histórico de reprodução e baixa o dos seus outros dispositivos em segundo plano quando a bateria não está baixa. Uma sincronização manual conta para o agendamento.</string>
     <string name="drive_choose_device">Escolha o dispositivo deste telefone</string>
@@ -1423,7 +1420,6 @@
     <string name="replay_year_opener_end">no Ciel</string>
     <string name="replay_year_opener_detail">Vamos relembrar o que você ouviu.</string>
     <string name="replay_year_minutes_start">Este ano você ouviu por</string>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_minutes_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">minuto</item>
         <item quantity="many">minutos</item>
@@ -1461,19 +1457,16 @@
     <string name="replay_year_albums">Álbuns em que você morou</string>
     <string name="replay_year_months">Seu ano, mês a mês</string>
     <string name="replay_year_discovery_start">Este ano você explorou</string>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_songs_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">música</item>
         <item quantity="many">músicas</item>
         <item quantity="other">músicas</item>
     </plurals>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_artists_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">artista</item>
         <item quantity="many">artistas</item>
         <item quantity="other">artistas</item>
     </plurals>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_albums_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">álbum</item>
         <item quantity="many">álbuns</item>

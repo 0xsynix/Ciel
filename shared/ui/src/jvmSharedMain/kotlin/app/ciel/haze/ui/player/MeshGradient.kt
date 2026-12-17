@@ -61,14 +61,11 @@ private val FallbackColors = listOf(
     Color(0xFFFFAF7B),
 )
 
-/** The four mesh colours, wrapped so the backdrop can skip recomposition. */
 @Immutable
 data class MeshPalette(val colors: List<Color>)
 
-/** Ciel's cool band: blue at 225°, through violet, to purple at 295°. */
 fun coldHue(hue: Float): Float = 225f + (((hue % 360f) + 360f) % 360f) / 360f * 70f
 
-/** [this] moved into [coldHue]'s band, tone untouched — Replay and onboarding wear only cool colours. */
 fun Color.cold(): Color {
     val (h, s, l) = hslOf(this)
     return Color.hsl(coldHue(h), s, l, alpha)
@@ -76,7 +73,6 @@ fun Color.cold(): Color {
 
 fun MeshPalette.cold(): MeshPalette = MeshPalette(colors.map { it.cold() })
 
-/** Plain RGB→HSL, because this module also runs on the desktop without Android's colour utilities. */
 fun hslOf(c: Color): Triple<Float, Float, Float> {
     val mx = maxOf(c.red, c.green, c.blue)
     val mn = minOf(c.red, c.green, c.blue)
@@ -92,63 +88,16 @@ fun hslOf(c: Color): Triple<Float, Float, Float> {
     return Triple(h, s, l)
 }
 
-/**
- * The Apple Music "Playing now" backdrop: four luminous colour blobs sampled
- * from the album art, drawn as soft radial gradients and blurred into a mesh.
- * Colour changes on track skip crossfade over ~1.4s instead of snapping.
- *
- * The blobs drift when there is a reason to — the player opening, or
- * [trackKey] changing — and then come to rest. They used to orbit forever,
- * which meant re-blurring a full-screen layer at display refresh rate for as
- * long as the player was up: the most expensive thing in the app, for motion
- * that reads as ambient at best and is invisible while the phone is in a
- * pocket. The settled frame looks the same; only the battery drain is gone.
- */
 @Composable
 fun MeshGradientBackground(
     palette: MeshPalette,
     modifier: Modifier = Modifier,
     trackKey: Any? = null,
     driftMillis: Int = 8_000,
-    /**
-     * Keep the blobs orbiting instead of letting them settle.
-     *
-     * Off everywhere the mesh fills a screen, for the reason in the class note:
-     * a full-screen blur re-drawn at refresh rate is the most expensive thing
-     * this app does, and nobody is looking at it. On the Replay's cards it is
-     * the opposite trade — the surface is a few hundred dp of a card the user
-     * has deliberately opened and is looking straight at, the motion is what
-     * makes the card feel like an object rather than a picture of one, and
-     * "reduce animation" still stops it dead.
-     */
     continuous: Boolean = false,
-    /**
-     * How far the blobs are smeared. The default is sized for a full screen;
-     * a small surface needs proportionally less, or the four colours blend into
-     * one wash before they reach its edges.
-     */
     blurRadius: Dp = 64.dp,
-    /**
-     * Off for a surface that should read as a still image: colours snap
-     * straight to target instead of crossfading, and the blobs never drift
-     * on a [trackKey] change, only settling once on first composition. The
-     * Replay page and its cards use this — a grid of these redrawing a
-     * blurred layer every time a card is opened or swiped past was the
-     * expensive case the class note above warns about, multiplied by however
-     * many cards are on screen.
-     */
     animated: Boolean = true,
-    /**
-     * How long a palette change takes to crossfade. A track skip wants it
-     * brisk; a surface that changes colour on a timer wants it long enough
-     * that one fade runs into the next and the colour never sits still.
-     */
     colorFadeMillis: Int = 1400,
-    /**
-     * Holds the blobs where they are, without the settling drift that turning
-     * [continuous] off would start. For a caller that stops the mesh for a
-     * while — a scroll, the player up over it — and picks it up again after.
-     */
     paused: Boolean = false,
 ) {
     MeshGradientBackground(palette, modifier, trackKey, driftMillis, continuous, blurRadius, animated,
@@ -175,8 +124,6 @@ internal fun MeshGradientBackground(
     }
     val tuned = held?.slots ?: palette.tunedSlots()
 
-    // Each colour slot crossfades independently when the track (palette) changes,
-    // unless "reduce animation" is on, in which case colours snap straight to target.
     val colorSpec: AnimationSpec<Color> = if (directStill || reduceAnimation || !animated) snap() else tween(colorFadeMillis)
     val (animatedColors, baseColor) = key(snapKey) {
         val slots = tuned.mapIndexed { index, color ->
@@ -188,17 +135,11 @@ internal fun MeshGradientBackground(
         mix?.prepared?.palette?.tunedSlots()?.let { LegacyAmbientColors(it, it.first().dimmed()) }
     }
 
-    // Read in the draw lambda, not here: an Animatable read during draw
-    // invalidates only the drawing, leaving composition out of the loop.
     val phase = remember { Animatable(0f) }
     LaunchedEffect(trackKey, reduceAnimation, continuous, animated, paused, mix, settled) {
         when {
             !animated || reduceAnimation -> phase.snapTo(0f)
             paused || mix != null || settled -> Unit
-            // A full turn at a time, restarted rather than looped with an
-            // infinite spec: the blobs' speeds are irrational multiples of each
-            // other, so the pattern never repeats, and a linear phase keeps the
-            // orbit even instead of easing to a halt each lap.
             continuous -> while (isActive) {
                 phase.animateTo(
                     targetValue = phase.value + (2 * PI).toFloat(),
@@ -212,20 +153,6 @@ internal fun MeshGradientBackground(
         }
     }
 
-    // Scale up slightly so the blur's clamped edges never show, then blur the
-    // whole layer (RenderEffect, API 31+; a no-op below — the radial falloff
-    // already reads soft there).
-    //
-    // Clipped on the way out, and from a layer of its own rather than by setting
-    // `clip` on the one below: that one clips what is drawn *into* it, in its own
-    // coordinates, and the scale is applied after — so the overhang the scale
-    // creates survives it. This has to sit outside the scale to contain it.
-    //
-    // The overhang is a third of the backdrop's width and it is painted, not
-    // transparent: whatever this is standing in gets it. Off a full-window sheet
-    // that is the far side of the window and nobody ever saw it, which is how it
-    // went unnoticed; in a pane beside a page it was a hand's width of gradient
-    // laid over the feed.
     Canvas(
         modifier = modifier
             .fillMaxSize()
@@ -264,9 +191,6 @@ internal fun MeshGradientBackground(
             )
             val radius = size.maxDimension * 0.62f
             drawCircle(
-                // Along smootherstep rather than a straight falloff: a straight one
-                // stops dead at the rim, and that corner showed as a ring where each
-                // blob ended, even through the blur.
                 brush = Brush.radialGradient(
                     colorStops = Array(FADE_CURVE_STOPS + 1) { i ->
                         val t = i / FADE_CURVE_STOPS.toFloat()
@@ -280,7 +204,6 @@ internal fun MeshGradientBackground(
             )
         }
 
-        // Gentle scrim so white text stays legible over bright art.
         drawRect(
             brush = Brush.verticalGradient(
                 colors = listOf(
@@ -301,43 +224,21 @@ private fun MeshPalette.tunedSlots(): List<Color> =
 private fun ambientColor(from: Color, to: Color?, e: Float): Color = when {
     to == null || e <= 0f -> from
     e >= 1f -> to
-    else -> lerp(from, to, e) // Compose interpolates in Oklab.
+    else -> lerp(from, to, e)
 }
 
-/** A blob's opacity at its centre. */
 private const val BLOB_ALPHA = 0.85f
 
-/**
- * How long each palette in a [cyclingMeshPalette] is held, which is also how
- * long the fade into it takes — pass it as `colorFadeMillis` so one crossfade
- * runs straight into the next and the colour is never at rest.
- */
 const val MESH_CYCLE_MILLIS = 3_600
 
-/**
- * Ciel's own colours, for the surfaces that have no artwork to take them
- * from: the welcome pages and the sign-in card on Home.
- * Only cool colours: purple, blue and violet.
- */
 val WelcomeMeshPalettes: List<MeshPalette> = listOf(
-    // Purple into blue.
     MeshPalette(listOf(Color(0xFF7B2FF7), Color(0xFF2F6BFF), Color(0xFF9D4EDD), Color(0xFF1B1464))),
-    // Violet night.
     MeshPalette(listOf(Color(0xFF8E44EC), Color(0xFF4834D4), Color(0xFFB388FF), Color(0xFF240B5C))),
-    // Ice blue.
     MeshPalette(listOf(Color(0xFF3A7BFF), Color(0xFF6A5CFF), Color(0xFF00B4FF), Color(0xFF0D1B6E))),
-    // Indigo.
     MeshPalette(listOf(Color(0xFF5E35B1), Color(0xFF3D5AFE), Color(0xFF7C4DFF), Color(0xFF1A237E))),
-    // Lavender.
     MeshPalette(listOf(Color(0xFFA06CFF), Color(0xFF536DFE), Color(0xFFC77DFF), Color(0xFF311B92))),
 )
 
-/**
- * Steps through [palettes] for as long as the caller is composed, one every
- * [stepMillis]. "Reduce animation" would make every step a snap, so there it
- * stays on the first palette instead. While [running] is off it holds the
- * palette it is on, and carries on from there once it is back.
- */
 @Composable
 fun cyclingMeshPalette(
     palettes: List<MeshPalette>,
@@ -356,15 +257,6 @@ fun cyclingMeshPalette(
     return palettes[step % palettes.size]
 }
 
-/**
- * Loads the artwork with Coil (software bitmap, thumbnail-sized) and pulls a
- * 4-colour palette out of it. Recomputes when [imageUrl] changes.
- *
- * A track's motion artwork is frequently lit nothing like its still sleeve —
- * a different shot, a different grade. [canvasFrame], a frame captured off
- * the playing clip once one is available, is quantised the same way and
- * takes over from there, crossfading in exactly like a track skip.
- */
 @Composable
 fun rememberArtworkColors(imageUrl: String?, canvasFrame: ImageBitmap? = null): MeshPalette =
     rememberArtworkColors(imageUrl, canvasFrame, seed = null)
@@ -388,9 +280,6 @@ internal fun rememberArtworkColors(
 
     LaunchedEffect(imageUrl, clipKey, canvasFrame) {
         val frame = canvasFrame ?: return@LaunchedEffect
-        // Reject near-black frames (first read after surface recreation, before
-        // ExoPlayer decodes real content).  A dark sleeve will still exceed the
-        // threshold because compression noise pushes mean luminance above ~12.
         if (isLikelyBlackFrame(frame)) return@LaunchedEffect
         val colors = withContext(Dispatchers.Default) { paletteOf(frame) }
         palette = MeshPalette(colors)
@@ -398,7 +287,6 @@ internal fun rememberArtworkColors(
     return palette
 }
 
-// Keep quantized still palettes ready for ambient handoff, not just their 128px decodes.
 private val artworkPaletteCache = object : LinkedHashMap<String, MeshPalette>(0, 0.75f, true) {
     override fun removeEldestEntry(eldest: Map.Entry<String, MeshPalette>) = size > 8
 }
@@ -416,34 +304,18 @@ internal suspend fun prefetchArtworkPalette(context: PlatformContext, imageUrl: 
 private suspend fun loadArtworkPaletteBitmap(context: PlatformContext, imageUrl: String): ImageBitmap? {
     val request = ImageRequest.Builder(context)
         .data(imageUrl)
-        .size(128) // palette quality is fine at thumbnail size, and it's fast
+        .size(128)
         .forPixelAccess()
         .build()
     val result = SingletonImageLoader.get(context).execute(request)
     return (result as? SuccessResult)?.image?.toImageBitmap()
 }
 
-/**
- * How far the blobs travel in one settle. A shade under half a turn: enough
- * that the backdrop visibly reacts to a track change, short of a full orbit
- * that would land the blobs back where they started.
- */
 private const val DRIFT_RADIANS = (PI * 0.45f).toFloat()
 
-/** The player's four mesh colours for [bitmap], for surfaces that draw their own mesh. */
 fun artworkMeshColors(bitmap: ImageBitmap): List<Color> = paletteOf(bitmap)
 
 
-/**
- * Four mesh colours drawn from the artwork.
- *
- * The named swatches — vibrant, muted and friends — are a convenience over the
- * full set, and on dark or desaturated sleeves every vibrant slot comes back
- * null: Karan Aujla's marble interior fills two of the five. Topping the rest
- * up from [FallbackColors] is what left those covers sitting under the stock
- * purple. So the whole swatch list is read instead, and any shortfall is
- * derived from the art's own colours rather than borrowed.
- */
 private fun paletteOf(bitmap: ImageBitmap): List<Color> {
     fun swatchesOf(clearFilters: Boolean): List<Color> =
         paletteSwatches(bitmap, 24, clearFilters)
@@ -451,8 +323,6 @@ private fun paletteOf(bitmap: ImageBitmap): List<Color> {
             .map { Color(it.rgb) }
 
     val found = swatchesOf(clearFilters = false).ifEmpty {
-        // The default filter discards near-black and near-white, which on a
-        // monochrome sleeve can be everything there is.
         swatchesOf(clearFilters = true)
     }
 
@@ -464,7 +334,6 @@ private fun paletteOf(bitmap: ImageBitmap): List<Color> {
     }
 }
 
-/** Drop near-duplicates, so the four blobs don't collapse into one wash. */
 private fun List<Color>.distinctEnough(): List<Color> {
     val kept = mutableListOf<Color>()
     forEach { color -> if (kept.none { it.isCloseTo(color) }) kept += color }
@@ -478,7 +347,6 @@ private fun Color.isCloseTo(other: Color): Boolean {
     return hueGap < 15f && abs(a[2] - b[2]) < 0.12f
 }
 
-/** Fill the empty slots off the art itself, fanning hue and lightness out. */
 private fun List<Color>.expandedToFour(): List<Color> {
     val out = toMutableList()
     var step = 1
@@ -499,7 +367,6 @@ private fun Color.shifted(hue: Float, lightness: Float): Color {
 private fun Color.hsl(): FloatArray =
     FloatArray(3).also { ColorUtils.colorToHSL(toArgb(), it) }
 
-/** Boost saturation and clamp lightness so any artwork yields a rich, non-muddy mesh. */
 private fun Color.tuned(): Color {
     val hsl = FloatArray(3)
     ColorUtils.colorToHSL(toArgb(), hsl)

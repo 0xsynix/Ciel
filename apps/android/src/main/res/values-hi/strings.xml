@@ -647,7 +647,6 @@
     <string name="this_year">इस साल</string>
     <string name="all_time">अब तक</string>
 
-    <!-- Listen together -->
     <string name="listen_together">साथ में सुनें</string>
     <string name="listen_together_subtitle">एक कोड शेयर करें और एक ही म्यूज़िक, एक साथ सुनें</string>
     <string name="listen_together_in_party">पार्टी में · %1$s</string>
@@ -1342,7 +1341,6 @@
     <string name="queue_selected_count">%1$d चुने गए</string>
     <string name="queue_playlist_added">%2$d में से %1$d गाने जोड़े गए</string>
     <string name="queue_playlist_partial">%1$s (%2$d असंगत, %3$d पहले से मौजूद, %4$d विफल)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Google Drive बैकअप</string>
     <string name="drive_backup_unavailable">Google Drive बैकअप के लिए Google Play सेवाएँ चाहिए, जो इस डिवाइस पर नहीं हैं।</string>
     <string name="drive_backup_never">कभी नहीं</string>
@@ -1362,7 +1360,6 @@
     <string name="drive_frequency_daily">रोज़ाना</string>
     <string name="drive_frequency_weekly">साप्ताहिक</string>
     <string name="drive_frequency_monthly">मासिक</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">ऑटो सिंक</string>
     <string name="drive_auto_sync_footer">बैटरी कम न होने पर यह फ़ोन बैकग्राउंड में अपनी सुनने की हिस्ट्री अपलोड करता है और आपके दूसरे डिवाइस की डाउनलोड करता है। हाथ से किया गया सिंक भी शेड्यूल में गिना जाता है।</string>
     <string name="drive_choose_device">इस फ़ोन का डिवाइस चुनें</string>
@@ -1418,7 +1415,6 @@
     <string name="replay_year_opener_end"></string>
     <string name="replay_year_opener_detail">आइए देखें कि आपने क्या-क्या सुना।</string>
     <string name="replay_year_minutes_start">इस साल आपने संगीत सुना</string>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_minutes_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">मिनट</item>
         <item quantity="other">मिनट</item>
@@ -1454,17 +1450,14 @@
     <string name="replay_year_albums">वे एल्बम जिनमें आप रमे रहे</string>
     <string name="replay_year_months">आपका साल, महीने दर महीने</string>
     <string name="replay_year_discovery_start">इस साल आपने खोजे</string>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_songs_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">गाना</item>
         <item quantity="other">गाने</item>
     </plurals>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_artists_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">कलाकार</item>
         <item quantity="other">कलाकार</item>
     </plurals>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_albums_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">एल्बम</item>
         <item quantity="other">एल्बम</item>

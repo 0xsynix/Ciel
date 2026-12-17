@@ -1,15 +1,3 @@
-# Native analysis front end for Automix.
-#
-# Phase 1: whole-track DSP analysis (tempo/key/energy/structure via
-# autocorrelation, no ML model). Phase 2 adds the log-mel front end the
-# Beat This! ONNX beat/downbeat model reads (mel_spectrogram.cpp / mel_jni.cpp).
-# Phase 3 adds the linear-frequency STFT the open-unmix vocal-separation model
-# reads (vocal_spectrogram.cpp / vocal_jni.cpp). Both models themselves run
-# through ONNX Runtime on the Kotlin side, not here. The shared analyzer
-# sources live under the repo's root `shared/native/` tree rather than here, so a
-# later phase adding a Rubber Band-based transition renderer can add sources
-# to that same tree without duplicating this module.
-
 cmake_minimum_required(VERSION 3.22.1)
 project(ciel_analysis LANGUAGES C CXX)
 
@@ -36,16 +24,11 @@ target_include_directories(ciel_analysis PRIVATE
     ${CIEL_NATIVE_DIR}
 )
 
-# -ffast-math is deliberately NOT enabled: the analyzer's log/mel-adjacent
-# arithmetic (see audio_analysis.cpp) is tuned against exact IEEE behaviour.
 target_compile_options(ciel_analysis PRIVATE -O3 -fvisibility=hidden)
 
 find_library(log-lib log)
 target_link_libraries(ciel_analysis ${log-lib})
 
-# 16KB page-size support (Android 15+ 16KB kernels, Play requirement): align
-# LOAD segments to 16KB. A superset of 4KB alignment, so 4KB devices are
-# unaffected. APK-side alignment of uncompressed .so files is handled by AGP.
 target_link_options(ciel_analysis PRIVATE "-Wl,-z,max-page-size=16384")
 
 # Automix's loop mix: two Signalsmith Stretch decks looping whole bars on a
@@ -64,10 +47,6 @@ target_include_directories(ciel_loopmix PRIVATE
 target_compile_options(ciel_loopmix PRIVATE -O3 -ffast-math -fvisibility=hidden -Wno-unused-parameter)
 target_link_options(ciel_loopmix PRIVATE "-Wl,-z,max-page-size=16384")
 
-# DSD playback (DSF/DFF). The decimator turns 1-bit DSD into float PCM for
-# DsdExtractor; DST is the lossless compression SACD rips use inside DFF.
-# DST is LGPL (see dsd/dst/NOTICE.md), so it is a library of its own that can
-# be rebuilt or swapped without touching the rest.
 add_library(ciel_dsd SHARED dsd/dsd_decimator.cpp)
 target_compile_options(ciel_dsd PRIVATE -O3 -fno-fast-math -ffp-contract=off -fvisibility=hidden)
 target_link_options(ciel_dsd PRIVATE "-Wl,-z,max-page-size=16384")
@@ -90,8 +69,6 @@ FetchContent_MakeAvailable(oboe)
 add_library(ciel_exclusive SHARED bitperfect/exclusive_output.cpp)
 target_compile_options(ciel_exclusive PRIVATE -O2 -Wall -Wextra -fvisibility=hidden)
 target_link_libraries(ciel_exclusive PRIVATE oboe ${log-lib})
-# Only JNI is public: Oboe is static, and its symbols must not keep otherwise
-# unused code alive or be exported from this library.
 target_link_options(ciel_exclusive PRIVATE
     "-Wl,-z,max-page-size=16384"
     "-Wl,--gc-sections"
@@ -139,8 +116,6 @@ target_link_options(ciel_usb PRIVATE
 set_property(TARGET ciel_usb APPEND PROPERTY LINK_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/bitperfect/exports.map")
 
-# Host/emulator native tests are opt-in so ordinary app builds do not grow a
-# second test executable. The policy header has no libusb dependency.
 option(BCHORD_BUILD_NATIVE_TESTS "Build Ciel native regression tests" OFF)
 if(BCHORD_BUILD_NATIVE_TESTS)
     enable_testing()

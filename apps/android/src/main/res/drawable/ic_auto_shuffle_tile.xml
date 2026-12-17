@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Android Auto's Shuffle entry at the head of a song list, where a cover sits on a
-  song: a Ciel-red tile with the player's crossed strands, so it reads as an
-  action rather than another track. Android Auto draws no buttons on a list.
--->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"

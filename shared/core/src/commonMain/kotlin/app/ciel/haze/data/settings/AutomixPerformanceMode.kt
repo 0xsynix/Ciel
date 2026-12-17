@@ -1,6 +1,5 @@
 package app.ciel.haze.data.settings
 
-/** CPU budget for Automix's background analysis, not its audible mix algorithm. */
 enum class AutomixPerformanceMode(val inferenceThreads: Int) {
     EFFICIENT(1),
     BALANCED(2),

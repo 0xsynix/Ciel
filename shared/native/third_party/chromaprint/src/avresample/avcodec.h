@@ -21,10 +21,6 @@
 #ifndef AVCODEC_H
 #define AVCODEC_H
 
-/* Just a heavily bastardized version of the original file from
- * ffmpeg, just enough to get resample2.c to compile without
- * modification -- Lennart */
-
 #if defined(HAVE_CONFIG_H)
 #include <config.h>
 #endif
@@ -81,21 +77,16 @@ void av_resample_compensate(struct AVResampleContext *c, int sample_delta, int c
 void av_resample_close(struct AVResampleContext *c);
 void av_build_filter(int16_t *filter, double factor, int tap_count, int phase_count, int scale, int type);
 
-/* error handling */
 #if EDOM > 0
-#define AVERROR(e) (-(e))   ///< Returns a negative error code from a POSIX error code, to return from library functions.
-#define AVUNERROR(e) (-(e)) ///< Returns a POSIX error code from a library function error return value.
+#define AVERROR(e) (-(e))
+#define AVUNERROR(e) (-(e))
 #else
-/* Some platforms have E* and errno already negated. */
 #define AVERROR(e) (e)
 #define AVUNERROR(e) (e)
 #endif
 
-/*
- * crude lrintf for non-C99 systems.
- */
 #ifndef HAVE_LRINTF
 #define lrintf(x) ((long int)floor(x + 0.5))
 #endif
 
-#endif /* AVCODEC_H */
+#endif

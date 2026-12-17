@@ -47,10 +47,6 @@ import app.ciel.haze.data.spotify.SpotifyLibrary
 import app.ciel.haze.data.spotify.SpotifyPlaylist
 import app.ciel.haze.data.spotify.SpotifyTrack
 
-/**
- * The signed-in Spotify account's playlists. A tap opens one as an ordinary
- * playlist page ([onOpenPlaylist]) — this screen is only the way in.
- */
 @Composable
 fun SpotifyLibraryScreen(
     onOpenPlaylist: (SpotifyPlaylist) -> Unit,

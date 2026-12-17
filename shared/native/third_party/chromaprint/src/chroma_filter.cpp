@@ -49,4 +49,4 @@ void ChromaFilter::Consume(std::vector<double> &features)
 	}
 }
 
-}; // namespace chromaprint
+};

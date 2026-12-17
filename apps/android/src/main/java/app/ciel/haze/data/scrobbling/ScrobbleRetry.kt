@@ -20,22 +20,6 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/**
- * The Android half of durable scrobbling.
- *
- * [ScrobbleOutbox] decides what to keep and when to retry; this object gives it
- * somewhere to keep it, turns a queued row into the provider call it stands for,
- * and asks WorkManager to come back later. Playback hands work to [submitLastFm]
- * and [submitListenBrainz] and never awaits a network response.
- *
- * ## Why WorkManager
- *
- * The app already runs its background work through WorkManager (see
- * [app.ciel.haze.download.PlaylistSync]) and its own configuration, so a
- * one-shot constrained worker is the smallest thing that is still durable
- * across process death and Doze. A coroutine would retry only while the process
- * lived, which is exactly the case a commute tests.
- */
 object ScrobbleRetry {
     private const val TAG = "ScrobbleRetry"
     private const val PREFS_NAME = "ciel_scrobble_outbox"
@@ -43,7 +27,6 @@ object ScrobbleRetry {
     private const val WORK_NAME = "scrobble-outbox"
     private const val RETRY_BACKOFF_SECONDS = 30L
 
-    /** Its own scope: delivery must outlive a service being torn down. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -52,7 +35,6 @@ object ScrobbleRetry {
     @Volatile
     private var appContext: Context? = null
 
-    /** Called once from [app.ciel.haze.CielApplication]. */
     fun install(context: Context) {
         appContext = context.applicationContext
         if (outbox == null) {
@@ -70,7 +52,6 @@ object ScrobbleRetry {
         return outbox
     }
 
-    /** The account a queued Last.fm listen belongs to, or "" when signed out. */
     fun lastFmAccount(): String {
         val username = AppSettings.lastfmUsername.value.trim()
         if (username.isNotEmpty()) return "lastfm:$username"
@@ -78,19 +59,11 @@ object ScrobbleRetry {
         return if (sessionKey.isBlank()) "" else "lastfm:${ScrobbleOutbox.fingerprint(sessionKey)}"
     }
 
-    /** The account a queued ListenBrainz listen belongs to, or "" when signed out. */
     fun listenBrainzAccount(): String {
         val token = AppSettings.listenBrainzToken.value
         return if (token.isBlank()) "" else "listenbrainz:${ScrobbleOutbox.fingerprint(token)}"
     }
 
-    /**
-     * The account a queued Resonance listen belongs to, or "" when unconfigured.
-     *
-     * The server, username and API key all identify the destination: a listen
-     * queued for one server must never be delivered to another, so all three
-     * feed the fingerprint rather than just the key.
-     */
     fun resonanceAccount(): String {
         val server = ResonanceManager.normalizeServer(AppSettings.resonanceServer.value)
         val username = AppSettings.resonanceUsername.value.trim()
@@ -99,12 +72,6 @@ object ScrobbleRetry {
         return "resonance:${ScrobbleOutbox.fingerprint("$server\u0000$username\u0000$apiKey")}"
     }
 
-    /**
-     * Queues one Last.fm scrobble, then starts delivery.
-     *
-     * Suspending on the enqueue is deliberate: the listen is on disk before the
-     * caller moves on, so a process death a moment later cannot lose it.
-     */
     suspend fun submitLastFm(
         artist: String,
         track: String,
@@ -135,7 +102,6 @@ object ScrobbleRetry {
         if (queued) flushAsync() else scheduleRetry()
     }
 
-    /** Queues one finished ListenBrainz listen, then starts delivery. */
     suspend fun submitListenBrainz(
         song: Song,
         startMs: Long,
@@ -169,7 +135,6 @@ object ScrobbleRetry {
         if (queued) flushAsync() else scheduleRetry()
     }
 
-    /** Queues one finished Resonance listen, then starts delivery. */
     suspend fun submitResonance(
         song: Song,
         startMs: Long,
@@ -203,18 +168,10 @@ object ScrobbleRetry {
         if (queued) flushAsync() else scheduleRetry()
     }
 
-    /** Starts a delivery pass without blocking the caller. */
     fun flushAsync() {
         scope.launch { flush() }
     }
 
-    /**
-     * Delivers everything that is due, then schedules whatever is left.
-     *
-     * Reads the accounts at call time rather than caching them: the user may
-     * have switched or signed out since the queue was written, and a listen
-     * must never be submitted under an account it does not belong to.
-     */
     suspend fun flush() {
         val box = requireOutbox() ?: return
         val scrobblingAvailable = AppSettings.scrobblingAvailable
@@ -231,8 +188,6 @@ object ScrobbleRetry {
                 if (resonance.isNotBlank()) add(resonance)
             }
 
-        // Leftovers from a replaced credential or a sign-out that raced the
-        // cleanup: not deliverable, and not something to keep on disk.
         withContext(Dispatchers.IO) { box.retainAccounts(accounts) }
         if (accounts.isEmpty()) return
 
@@ -246,10 +201,8 @@ object ScrobbleRetry {
         if (result.remaining > 0) scheduleRetry()
     }
 
-    /** Number of listens still waiting, for diagnostics. */
     fun pendingCount(): Int = requireOutbox()?.pendingCount() ?: 0
 
-    /** Sign-out: the listens belong to the account that just left. */
     fun clearLastFm() {
         requireOutbox()?.clearProvider(ScrobbleProvider.LASTFM)
     }
@@ -288,7 +241,6 @@ object ScrobbleRetry {
             ScrobbleProvider.LISTENBRAINZ -> {
                 val token = AppSettings.listenBrainzToken.value
                 if (token.isBlank()) {
-                    // Signed out between the drain starting and this row.
                     ScrobbleDelivery.Permanent("signed out")
                 } else {
                     val code =
@@ -311,8 +263,6 @@ object ScrobbleRetry {
                 val username = AppSettings.resonanceUsername.value
                 val apiKey = AppSettings.resonanceApiKey.value
                 if (!ResonanceManager.isConfigured(server, username, apiKey)) {
-                    // Disconnected or reconfigured between the drain starting
-                    // and this row: there is nowhere to send this.
                     ScrobbleDelivery.Permanent("signed out")
                 } else {
                     val code =
@@ -331,15 +281,6 @@ object ScrobbleRetry {
             }
         }
 
-    /**
-     * Turns a Last.fm failure into a retry decision.
-     *
-     * The numeric codes are Last.fm's own error codes, which arrive as the
-     * "status" of [LastFM]'s exception; HTTP statuses arrive the same way. The
-     * distinction that matters is whether waiting can ever help: a bad session
-     * key or a suspended API key cannot be fixed by retrying, while a service
-     * outage or a rate limit can.
-     */
     internal fun classifyLastFm(failure: Throwable): ScrobbleDelivery {
         val code = (failure as? LastFM.LastFmException)?.code
         val reason = failure.message ?: failure::class.java.simpleName
@@ -355,12 +296,6 @@ object ScrobbleRetry {
         }
     }
 
-    /**
-     * Turns an HTTP status into a retry decision for ListenBrainz.
-     *
-     * A negative code is [ListenBrainzManager.HTTP_TRANSPORT_FAILURE]: the
-     * request never got an answer, which is the definition of "try again".
-     */
     internal fun classifyListenBrainz(code: Int): ScrobbleDelivery =
         when {
             code in 200..299 -> ScrobbleDelivery.Sent
@@ -372,14 +307,6 @@ object ScrobbleRetry {
             else -> ScrobbleDelivery.Transient("HTTP $code")
         }
 
-    /**
-     * Turns a Resonance HTTP status into a retry decision.
-     *
-     * A 401/403/404 means the server, username or API key is wrong — retrying
-     * the same request cannot help, and the listener has to fix the settings.
-     * A 400 is a malformed listen; anything else 4xx is permanent for the same
-     * reason. Timeouts, rate limits and server errors are worth retrying.
-     */
     internal fun classifyResonance(code: Int): ScrobbleDelivery =
         when {
             code in 200..299 -> ScrobbleDelivery.Sent
@@ -409,11 +336,6 @@ object ScrobbleRetry {
         }.onFailure { Log.w(TAG, "could not schedule scrobble retry: ${it.message}") }
     }
 
-    /**
-     * Nothing before 2005 is a real listen start, and a clock that says 1970 is
-     * a clock that has not synced yet. Last.fm and ListenBrainz both reject
-     * those, so they are replaced with "now" exactly once, when queuing.
-     */
     private fun clampListenedAt(seconds: Long): Long {
         if (seconds >= MIN_LISTEN_TIMESTAMP) return seconds
         return System.currentTimeMillis() / 1000L
@@ -430,15 +352,11 @@ object ScrobbleRetry {
         override fun read(): String? = prefs.getString(PREF_KEY, null)
 
         override fun write(text: String) {
-            // commit(), not apply(): the caller has just accepted a listen and
-            // is about to be allowed to move on, so the row has to be on disk
-            // when this returns. It runs on an IO dispatcher.
             prefs.edit().putString(PREF_KEY, text).commit()
         }
     }
 }
 
-/** WorkManager's wake-up call for a queue that still has listens in it. */
 class ScrobbleRetryWorker(
     appContext: Context,
     params: WorkerParameters,

@@ -12,10 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
-/**
- * The NetEase Cloud Music session: cookies from the QR sign-in, kept only in
- * the encrypted store (no plaintext fallback) and rotated from every response.
- */
 object NeteaseAccount {
     private const val PREFS = "ciel_netease"
     private const val KEY_SESSION = "session"
@@ -28,7 +24,6 @@ object NeteaseAccount {
 
     @Volatile private var store: SharedPreferences? = null
 
-    /** Whether the device can hold a session at all; the sign-in UI says so when it can't. */
     val canStore: Boolean get() = store != null
 
     fun load(context: Context) {
@@ -36,7 +31,6 @@ object NeteaseAccount {
         _session.value = NeteaseSession.decode(store?.getString(KEY_SESSION, null))
     }
 
-    /** A client bound to the stored session; response cookies rotate and persist it. */
     fun client(): NeteaseClient = NeteaseClient(
         cookie = { _session.value.header() },
         onCookies = { save(_session.value.rotate(it)) },
@@ -50,7 +44,6 @@ object NeteaseAccount {
         if (!session.signedIn) _profile.value = null
     }
 
-    /** Re-reads who is signed in; a session NetEase no longer honours is dropped here. */
     suspend fun refreshProfile() {
         if (!_session.value.signedIn) return
         try {
@@ -60,7 +53,6 @@ object NeteaseAccount {
             save(NeteaseSession())
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            // Offline, throttled or region-blocked: keep the session until NetEase says otherwise.
         }
     }
 
@@ -71,7 +63,6 @@ object NeteaseAccount {
     }
 }
 
-/** What a NetEase failure means to the person who hit it. */
 @androidx.annotation.StringRes
 fun neteaseErrorText(e: Throwable): Int = when (e) {
     is app.ciel.haze.data.netease.NeteaseError.NeedsVerification -> app.ciel.haze.R.string.netease_error_verify

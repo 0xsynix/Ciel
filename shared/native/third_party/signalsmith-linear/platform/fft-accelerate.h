@@ -1,4 +1,3 @@
-// If possible, only include vecLib, since JUCE has conflicts with vImage
 #if defined(__has_include) && __has_include(<vecLib/vecLib.h>)
 #	include <vecLib/vecLib.h>
 #else
@@ -37,7 +36,6 @@ namespace _impl {
 		vDSP_zvmul(&cSplit, 1, &bSplit, 1, &aSplit, 1, size, -1);
 	}
 	
-	// doubles
 	template<>
 	inline void complexMul<double>(std::complex<double> *a, const std::complex<double> *b, const std::complex<double> *c, size_t size) {
 		DSPDoubleSplitComplex aSplit = {(double *)a, (double *)a + 1};
@@ -80,10 +78,8 @@ struct Pow2FFT<float> {
 	~Pow2FFT() {
 		if (hasSetup) vDSP_destroy_fftsetup(fftSetup);
 	}
-	// Allow move, but not copy
 	Pow2FFT(const Pow2FFT &other) = delete;
 	Pow2FFT(Pow2FFT &&other) : _size(other._size), hasSetup(other.hasSetup), fftSetup(other.fftSetup), log2(other.log2), splitReal(std::move(other.splitReal)), splitImag(std::move(other.splitImag)) {
-		// Avoid double-free
 		other.hasSetup = false;
 	}
 
@@ -146,10 +142,8 @@ struct Pow2RealFFT<float> {
 	~Pow2RealFFT() {
 		if (hasSetup) vDSP_destroy_fftsetup(fftSetup);
 	}
-	// Allow move, but not copy
 	Pow2RealFFT(const Pow2RealFFT &other) = delete;
 	Pow2RealFFT(Pow2RealFFT &&other) : _size(other._size), hasSetup(other.hasSetup), fftSetup(other.fftSetup), log2(other.log2), splitReal(std::move(other.splitReal)), splitImag(std::move(other.splitImag)) {
-		// Avoid double-free
 		other.hasSetup = false;
 	}
 
@@ -196,7 +190,6 @@ struct Pow2RealFFT<float> {
 		DSPSplitComplex tmpSplit{splitReal.data(), splitImag.data()};
 		vDSP_fft_zrop(fftSetup, &inputSplit, 1, &tmpSplit, 1, log2, kFFTDirection_Inverse);
 		DSPSplitComplex outputSplit{outR, outR + 1};
-		// We can't use vDSP_ztoc without knowing the alignment
 		vDSP_zvmov(&tmpSplit, 1, &outputSplit, 2, _size/2);
 	}
 
@@ -325,7 +318,6 @@ struct Pow2RealFFT<double> {
 		DSPDoubleSplitComplex tmpSplit{splitReal.data(), splitImag.data()};
 		vDSP_fft_zropD(fftSetup, &inputSplit, 1, &tmpSplit, 1, log2, kFFTDirection_Inverse);
 		DSPDoubleSplitComplex outputSplit{outR, outR + 1};
-		// We can't use vDSP_ztoc without knowing the alignment
 		vDSP_zvmovD(&tmpSplit, 1, &outputSplit, 2, _size/2);
 	}
 
@@ -337,4 +329,4 @@ private:
 	std::vector<double> splitReal, splitImag;
 };
 
-}} // namespace
+}}

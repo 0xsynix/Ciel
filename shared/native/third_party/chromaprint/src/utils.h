@@ -127,7 +127,6 @@ inline double FreqToBark(double f)
 	return z;
 }
 
-// https://graphics.stanford.edu/~seander/bithacks.html#CountBitsSetParallel
 #define CHROMAPRINT_POPCNT_IMPL(T) \
 	v = v - ((v >> 1) & (T)~(T)0/3);                           \
 	v = (v & (T)~(T)0/15*3) + ((v >> 2) & (T)~(T)0/15*3);      \
@@ -188,6 +187,6 @@ inline unsigned int HammingDistance(T a, T b) {
 	return CountSetBits(a ^ b);
 }
 
-}; // namespace chromaprint
+};
 
 #endif

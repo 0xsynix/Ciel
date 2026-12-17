@@ -89,11 +89,6 @@ object LocalPlaylistStore {
         persist(updated)
     }
 
-    /**
-     * Takes one row of [song] out of the playlist at [browseId]. The first
-     * copy, when the playlist holds it twice: rows here carry no per-row id
-     * to say which copy was picked, and they play the same either way.
-     */
     fun removeSong(browseId: String, song: Song) {
         val updated = _playlists.value.map { playlist ->
             if (playlist.browseId != browseId) return@map playlist
@@ -104,7 +99,6 @@ object LocalPlaylistStore {
         persist(updated)
     }
 
-    /** Puts [song] at the end of the playlist at [browseId], unless it is there already. */
     fun addSong(browseId: String, song: Song) {
         val target = getPlaylist(browseId)?.id ?: return
         val updated = _playlists.value.map { playlist ->
@@ -118,7 +112,6 @@ object LocalPlaylistStore {
         persist(updated)
     }
 
-    /** Sets the playlist at [id] to exactly [songs], in that order. */
     fun replaceSongs(id: String, songs: List<Song>) {
         val target = getPlaylist(id)?.id ?: return
         val updated = _playlists.value.map { if (it.id == target) it.copy(songs = songs) else it }

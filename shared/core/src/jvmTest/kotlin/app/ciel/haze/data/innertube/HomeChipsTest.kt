@@ -7,7 +7,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Shapes trimmed from an `FEmusic_home` browse response: the chip cloud over the feed. */
 class HomeChipsTest {
 
     private fun json(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject

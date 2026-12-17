@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Picker artwork for the 4×1 widget, on hosts older than API 31. The capsule,
-  the placeholder cover, a bar standing in for the title, and the five glyphs.
--->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="250dp"
     android:height="64dp"
@@ -16,10 +12,8 @@
         android:fillColor="#FF2E3446"
         android:pathData="M32,6A26,26 0,1 1,32 58A26,26 0,1 1,32 6Z" />
 
-    <!-- Title. -->
     <path android:pathData="M72,18L150,18" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="7" />
 
-    <!-- Like, previous, play, next, shuffle; each 24-unit glyph scaled to 20. -->
     <group android:translateX="68" android:translateY="30" android:scaleX="0.83" android:scaleY="0.83">
         <path android:pathData="M12,20C12,20 3.2,14.6 3.2,8.9A4.5,4.5 0,0 1,12 7.4A4.5,4.5 0,0 1,20.8 8.9C20.8,14.6 12,20 12,20Z" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2.4" />
     </group>

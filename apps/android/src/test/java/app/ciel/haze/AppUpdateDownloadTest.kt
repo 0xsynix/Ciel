@@ -18,12 +18,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.IOException
 
-/**
- * The update download's resume path against a local server: a plain download,
- * continuing a partial file with a Range request, a server that ignores Range,
- * a partial that is already complete (416), and a connection that drops
- * mid-body.
- */
 class AppUpdateDownloadTest {
 
     @get:Rule
@@ -33,12 +27,10 @@ class AppUpdateDownloadTest {
     private val ranges = mutableListOf<String?>()
     private val payload = ByteArray(300_000) { (it % 251).toByte() }
 
-    /** Whether the server honours Range; flipped off to simulate one that doesn't. */
     private var supportsRange = true
 
     @Before
     fun setUp() {
-        // The cancel flag lives on the object, so it would leak between tests.
         AppUpdateChecker::class.java.getDeclaredField("downloadCancelled")
             .apply { isAccessible = true }
             .setBoolean(AppUpdateChecker, false)
@@ -65,7 +57,6 @@ class AppUpdateDownloadTest {
     private fun body(bytes: ByteArray, code: Int) =
         MockResponse().setResponseCode(code).setBody(okio.Buffer().write(bytes))
 
-    /** The 206 a real server sends: the tail of [payload] from [start], with its Content-Range. */
     private fun tail(start: Int, rangeStart: Int = start) =
         body(payload.copyOfRange(start, payload.size), 206)
             .setHeader("Content-Range", "bytes $rangeStart-${payload.size - 1}/${payload.size}")
@@ -214,7 +205,6 @@ class AppUpdateDownloadTest {
         AppUpdateChecker.cancelDownload()
         worker.join(3_000)
         assertFalse("cancel should have interrupted the stalled request", worker.isAlive)
-        // Either shape is fine: it stopped, and it didn't report success.
         assertTrue(outcome?.getOrNull() != true)
     }
 

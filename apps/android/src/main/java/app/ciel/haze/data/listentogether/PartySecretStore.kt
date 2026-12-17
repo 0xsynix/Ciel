@@ -11,12 +11,6 @@ package app.ciel.haze.data.listentogether
 
 import java.util.UUID
 
-/**
- * Migration policy for the party pseudonym key. The key is only usable when
- * it has been written to secure storage and read back successfully. A failed
- * secure write never falls back to a plaintext key and never removes the old
- * preference before the encrypted copy is verified.
- */
 internal class PartySecretStore(
     private val readSecure: () -> String?,
     private val writeSecureVerified: (String) -> Boolean,

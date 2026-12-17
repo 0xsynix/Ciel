@@ -1,9 +1,5 @@
 package app.ciel.haze.data.netease
 
-/**
- * What the QR sign-in screen does with each poll answer. An expired code is
- * replaced, but only [maxCodes] times: nobody is scanning a screen left open.
- */
 class QrLoginMachine(private val maxCodes: Int = 3) {
     private var codes = 1
 

@@ -10,7 +10,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
-/** A [Song] in a form the challenge can store. */
 @Serializable
 data class YbySong(
     val videoId: String,
@@ -33,11 +32,9 @@ data class YbySong(
     }
 }
 
-/** One pick, kept so a replaced winner's history survives. */
 @Serializable
 data class YbyPick(val year: Int, val videoId: String, val at: Long)
 
-/** One Year by Year challenge: one winner per year, all of them in one local playlist. */
 @Serializable
 data class YbySession(
     val id: String,
@@ -57,14 +54,11 @@ data class YbySession(
     val nextYear: Int? get() = years.firstOrNull { it !in winners }
     val complete: Boolean get() = nextYear == null
 
-    /** The winners in year order. */
     fun winnerSongs(): List<Song> = winners.toSortedMap().values.map { it.toSong() }
 }
 
-/** The rules, apart from storage so they can be tested on their own. */
 object YearByYear {
 
-    /** Makes [song] the winner of [year]; picking the same winner again changes nothing. */
     fun pick(s: YbySession, year: Int, song: Song, now: Long): YbySession {
         require(year in s.years) { "$year is outside ${s.years}" }
         if (s.winners[year]?.videoId == song.videoId) return s
@@ -74,23 +68,12 @@ object YearByYear {
         )
     }
 
-    /**
-     * What the playlist should hold: the winners in year order, then any song
-     * the listener added by hand. A song that once won and no longer does is
-     * dropped, and so is a winner's second copy. A winner the listener removed
-     * by hand comes back, since the game owns that part of the playlist.
-     */
     fun playlistSongs(s: YbySession, current: List<Song>): List<Song> {
         val everPicked = s.history.mapTo(HashSet()) { it.videoId } + s.winners.values.map { it.videoId }
         return s.winnerSongs() + current.filter { it.videoId !in everPicked }.distinctBy { it.videoId }
     }
 }
 
-/**
- * The challenges on this device. A pick is saved here first and then written
- * into the playlist, so the playlist can always be rebuilt from this store
- * (see [repair]): replaying a pick or a resume never adds a song twice.
- */
 object YearByYearStore {
     private const val PREF_NAME = "ciel_year_by_year"
     private const val KEY = "sessions_json"
@@ -130,16 +113,11 @@ object YearByYearStore {
     fun setCandidates(id: String, year: Int, songs: List<Song>) =
         update(id) { it.copy(candidates = it.candidates + (year to songs.map(YbySong::of))) }
 
-    /** Saves the winner for [year], then brings the playlist in line. */
     fun choose(id: String, year: Int, song: Song) {
         update(id) { YearByYear.pick(it, year, song, System.currentTimeMillis()) } ?: return
         repair(id)
     }
 
-    /**
-     * Rewrites the session's playlist from its winners. Recreates it if the
-     * listener deleted it, so a pick is never lost to a missing playlist.
-     */
     fun repair(id: String) {
         val s = get(id) ?: return
         val existing = s.playlistId?.let(LocalPlaylistStore::getPlaylist)
@@ -154,7 +132,6 @@ object YearByYearStore {
 
     fun markSynced(id: String, remotePlaylistId: String) = update(id) { it.copy(remotePlaylistId = remotePlaylistId) }
 
-    /** An unfinished challenge takes its playlist with it; a finished one leaves it in the library. */
     fun delete(id: String) {
         val s = get(id) ?: return
         if (!s.complete) s.playlistId?.let(LocalPlaylistStore::deletePlaylist)
@@ -170,7 +147,6 @@ object YearByYearStore {
 
     private fun write(list: List<YbySession>) {
         _sessions.value = list
-        // commit, not apply: a pick has to survive the app being killed right after it.
         prefs?.edit()?.putString(KEY, encode(list))?.commit()
     }
 }

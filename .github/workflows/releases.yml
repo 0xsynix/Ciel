@@ -93,7 +93,6 @@ jobs:
           CHANNEL: ${{ steps.plan.outputs.channel }}
         run: |
           set -euo pipefail
-          # Avoid publishing an obsolete build after main has advanced.
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [ "$head" != "$GITHUB_SHA" ]; then
             echo "::notice::main advanced while building; skipping this release."

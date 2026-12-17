@@ -29,6 +29,6 @@ private:
 	kiss_fftr_cfg m_cfg;
 };
 
-}; // namespace chromaprint
+};
 
-#endif // CHROMAPRINT_FFT_LIB_KISSFFT_H_
+#endif

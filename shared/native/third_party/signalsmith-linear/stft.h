@@ -11,7 +11,6 @@ enum {
 	STFT_SPECTRUM_UNPACKED=2,
 };
 
-/// A self-normalising STFT, with variable position/window for output blocks
 template<typename Sample, bool splitComputation=false, int spectrumType=STFT_SPECTRUM_PACKED>
 struct DynamicSTFT {
 	static constexpr bool modified = (spectrumType == STFT_SPECTRUM_MODIFIED);
@@ -94,7 +93,7 @@ struct DynamicSTFT {
 			}
 		}
 		for (auto &v : output.windowProducts) v = v*productWeight + almostZero;
-		moveOutput(_defaultInterval); // ready for first block immediately
+		moveOutput(_defaultInterval);
 	}
 
 	void writeInput(size_t channel, size_t offset, size_t length, const Sample *inputArray) {
@@ -139,7 +138,6 @@ struct DynamicSTFT {
 		return _samplesSinceAnalysis;
 	}
 
-	/// When no more synthesis is expected, let output taper away to 0 based on windowing.  Otherwise, the output will be scaled as if there's just a very long block interval, which can exaggerate artefacts and numerical errors.  You still can't read more than `blockSamples()` into the future.
 	void finishOutput(Sample strength=1, size_t offset=0) {
 		Sample maxWindowProduct = 0;
 		
@@ -213,7 +211,7 @@ struct DynamicSTFT {
 		return replaceOutput(channel, 0, length, newOutputArray);
 	}
 	void moveOutput(size_t samples) {
-		if (samples == 1) { // avoid all the loops/chunks if we can
+		if (samples == 1) {
 			for (size_t c = 0; c < _synthesisChannels; ++c) {
 				output.buffer[output.pos + c*_blockSamples] = 0;
 			}
@@ -221,7 +219,6 @@ struct DynamicSTFT {
 			if (++output.pos >= _blockSamples) output.pos = 0;
 			return;
 		}
-		// Zero the output buffer as we cross it
 		size_t outputWrapIndex = _blockSamples - output.pos;
 		size_t chunk1 = std::min(samples, outputWrapIndex);
 		for (size_t c = 0; c < _synthesisChannels; ++c) {
@@ -263,7 +260,6 @@ struct DynamicSTFT {
 	const Sample * analysisWindow() const {
 		return _analysisWindow.data();
 	}
-	// Sets the centre index of the window
 	void analysisOffset(size_t offset) {
 		_analysisOffset = offset;
 	}
@@ -276,7 +272,6 @@ struct DynamicSTFT {
 	const Sample * synthesisWindow() const {
 		return _synthesisWindow.data();
 	}
-	// Sets the centre index of the window
 	void synthesisOffset(size_t offset) {
 		_synthesisOffset = offset;
 	}
@@ -309,7 +304,6 @@ struct DynamicSTFT {
 				_analysisWindow[i] = _synthesisWindow[_blockSamples - 1 - i];
 			}
 		}
-		// Set offsets to peak's index
 		for (size_t i = 0; i < _blockSamples; ++i) {
 			if (_analysisWindow[i] > _analysisWindow[_analysisOffset]) _analysisOffset = i;
 			if (_synthesisWindow[i] > _synthesisWindow[_synthesisOffset]) _synthesisOffset = i;
@@ -332,14 +326,14 @@ struct DynamicSTFT {
 		size_t channel = step/(fftSteps + 1);
 		step -= channel*(fftSteps + 1);
 		
-		if (step-- == 0) { // extra step at start of each channel: copy windowed input into buffer
+		if (step-- == 0) {
 			size_t offsetPos = (_inputLengthSamples*2 + input.pos - _blockSamples - samplesInPast)%_inputLengthSamples;
 			size_t inputWrapIndex = _inputLengthSamples - offsetPos;
 			size_t chunk1 = std::min(_analysisOffset, inputWrapIndex);
 			size_t chunk2 = std::max(_analysisOffset, std::min(_blockSamples, inputWrapIndex));
 
 			_samplesSinceAnalysis = samplesInPast;
-			size_t bufferSize = timeBuffer.size(); // Use this rather than FFT size to handle undersized-FFT case
+			size_t bufferSize = timeBuffer.size();
 			Sample *buffer = input.buffer.data() + channel*_inputLengthSamples;
 			for (size_t i = 0; i < chunk1; ++i) {
 				Sample w = modified ? -_analysisWindow[i] : _analysisWindow[i];
@@ -369,7 +363,7 @@ struct DynamicSTFT {
 				for (size_t i = _blockSamples - _analysisOffset; i < _fftSamples - _analysisOffset; ++i) {
 					timeBuffer[i] = 0;
 				}
-			} else { // undersized FFT - move first part of analysis window forwards in the buffer
+			} else {
 				size_t delta = _blockSamples - _fftSamples;
 				for (size_t i = _fftSamples - _analysisOffset; i < _blockSamples - _analysisOffset; ++i) {
 					timeBuffer[i] += timeBuffer[delta + i];
@@ -406,7 +400,7 @@ struct DynamicSTFT {
 		return splitComputation ? (_synthesisChannels*(fft.steps() + 1) + 1) : _synthesisChannels;
 	}
 	void synthesiseStep(size_t step) {
-		if (step == 0) { // Extra first step which adds in the effective gain for a pure analysis-synthesis cycle
+		if (step == 0) {
 			addWindowProduct();
 			if (splitComputation) return;
 		}
@@ -417,7 +411,7 @@ struct DynamicSTFT {
 		step -= channel*(fftSteps + 1);
 
 		auto *spectrumPtr = spectrum(channel);
-		if (unpacked && step == 0) { // re-pack
+		if (unpacked && step == 0) {
 			spectrumPtr[0].imag(spectrumPtr[_fftBins - 1].real());
 		}
 
@@ -430,7 +424,6 @@ struct DynamicSTFT {
 			fft.ifft(spectrumPtr, timeBuffer.data());
 		}
 		
-		// extra step after each channel's FFT
 		Sample *buffer = output.buffer.data() + channel*_blockSamples;
 		size_t outputWrapIndex = _blockSamples - output.pos;
 		size_t chunk1 = std::min(_synthesisOffset, outputWrapIndex);
@@ -438,7 +431,6 @@ struct DynamicSTFT {
 
 		if (hookTimeOutput) hookTimeOutput(hookContext, channel, timeBuffer.data(), _fftSamples - _synthesisOffset, _fftSamples, _blockSamples - _synthesisOffset);
 
-		// Use the FFT size (rather than `timeBuffer.size()`) to handle the undersized-FFT case
 		for (size_t i = 0; i < chunk1; ++i) {
 			Sample w = modified ? -_synthesisWindow[i] : _synthesisWindow[i];
 			size_t ti = i + (_fftSamples - _synthesisOffset);
@@ -477,7 +469,6 @@ struct DynamicSTFT {
 	COMPAT_SPELLING(synthesiseStep, synthesizeStep)
 	COMPAT_SPELLING(synthesiseSteps, synthesizeSteps)
 
-	/// Input (only available so we can save/restore the input state)
 	struct Input {
 		void swap(Input &other) {
 			std::swap(pos, other.pos);
@@ -496,7 +487,6 @@ struct DynamicSTFT {
 	};
 	Input input;
 	
-	/// Output (only available so we can save/restore the output state)
 	struct Output {
 		void swap(Output &other) {
 			std::swap(pos, other.pos);
@@ -521,7 +511,6 @@ struct DynamicSTFT {
 protected:
 	void *hookContext = nullptr;
 	
-	/* 0 .... postEnd, ____, preStart .... preEnd  */
 	typedef void (*TimeHook)(void *, size_t channel, Sample *timeBuffer, size_t preStart, size_t preEnd, size_t postEnd);
 	TimeHook hookTimeInput = nullptr;
 	TimeHook hookTimeOutput = nullptr;
@@ -588,7 +577,6 @@ private:
 		}
 	}
 	
-	// Copied from DSP library `windows.h`
 	class Kaiser {
 		inline static double bessel0(double x) {
 			const double significanceLimit = 1e-4;
@@ -616,7 +604,7 @@ private:
 			return Kaiser(bandwidthToBeta(bandwidth, heuristicOptimal));
 		}
 		static double bandwidthToBeta(double bandwidth, bool heuristicOptimal=false) {
-			if (heuristicOptimal) { // Heuristic based on numerical search
+			if (heuristicOptimal) {
 				bandwidth = heuristicBandwidth(bandwidth);
 			}
 			bandwidth = std::max(bandwidth, 2.0);
@@ -635,7 +623,6 @@ private:
 				data[i] = bessel0(beta*arg)*invB0;
 			}
 			if (warp) {
-				// Warp window vertically as well, to restore some width
 				for (size_t i = 0; i < size; ++i) {
 					data[i] *= std::sqrt((warp + 1)/(1 + warp*(2*data[i] - 1)));
 				}
@@ -659,7 +646,6 @@ private:
 
 		ApproximateConfinedGaussian(double sigma) : gaussianFactor(0.0625/(sigma*sigma)) {}
 	
-		/// Fills an arbitrary container
 		template<typename Data>
 		void fill(Data &&data, size_t size, double warp, bool isForSynthesis) const {
 			double invSize = 1.0/size;
@@ -672,7 +658,6 @@ private:
 				data[i] = norm*(gaussian(r) - offsetScale*(gaussian(r - 2) + gaussian(r + 2)));
 			}
 			if (warp) {
-				// Warp window vertically as well, to restore some width
 				for (size_t i = 0; i < size; ++i) {
 					data[i] *= std::sqrt((warp + 1)/(1 + warp*(2*data[i] - 1)));
 				}
@@ -695,6 +680,6 @@ private:
 	}
 };
 
-}} // namespace
+}}
 
-#endif // include guard
+#endif

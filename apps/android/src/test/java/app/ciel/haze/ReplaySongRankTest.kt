@@ -7,7 +7,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Replay's top songs weigh times played alongside time listened, and leave podcasts out. */
 class ReplaySongRankTest {
 
     private data class Row(val id: String, val ms: Long, val plays: Int)

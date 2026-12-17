@@ -674,7 +674,6 @@
     <string name="switch_profile_hint">Cambia con el avatar y luego usa este perfil.</string>
     <string name="profile_unavailable">Aún no hay un perfil con sesión iniciada en esta página.</string>
 
-    <!-- Listen together -->
     <string name="listen_together">Escuchar juntos</string>
     <string name="listen_together_subtitle">Comparte un código para escuchar la misma música al mismo tiempo</string>
     <string name="listen_together_in_party">En una fiesta · %1$s</string>
@@ -1314,7 +1313,6 @@
     <string name="queue_selected_count">Seleccionadas: %1$d</string>
     <string name="queue_playlist_added">Se añadieron %1$d de %2$d canciones</string>
     <string name="queue_playlist_partial">%1$s (%2$d incompatibles, %3$d ya estaban, %4$d fallaron)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Copia de seguridad en Google Drive</string>
     <string name="drive_backup_unavailable">La copia en Google Drive necesita los servicios de Google Play, que este dispositivo no tiene.</string>
     <string name="drive_backup_never">Nunca</string>
@@ -1334,7 +1332,6 @@
     <string name="drive_frequency_daily">Diaria</string>
     <string name="drive_frequency_weekly">Semanal</string>
     <string name="drive_frequency_monthly">Mensual</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">Sincronización automática</string>
     <string name="drive_auto_sync_footer">Este teléfono sube su historial de escucha y descarga el de tus otros dispositivos en segundo plano si la batería no está baja. Una sincronización manual cuenta para la programación.</string>
     <string name="drive_choose_device">Elige el dispositivo de este teléfono</string>

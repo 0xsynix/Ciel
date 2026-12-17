@@ -36,6 +36,6 @@ private:
 	Image *m_image;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

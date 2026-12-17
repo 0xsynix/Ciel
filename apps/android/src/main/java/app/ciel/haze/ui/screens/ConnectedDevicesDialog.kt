@@ -41,7 +41,6 @@ import app.ciel.haze.ui.components.QrCode
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-/** Pair this device with another Ciel by QR or code, and control the paired ones. */
 @Composable
 fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
     val devices by LinkHub.devices.collectAsState()
@@ -57,7 +56,6 @@ fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
     var relay by remember { mutableStateOf(LinkRelay.enabled) }
     var sharing by remember { mutableStateOf(LibrarySync.sharing) }
 
-    // Open only while this dialog is: the pairing port and the LAN announcement.
     DisposableEffect(Unit) {
         val opened = LinkHub.openPairing()
         if (opened != null) LinkDiscovery.start(context, opened.port, opened.id, opened.name, LinkHub.kind)

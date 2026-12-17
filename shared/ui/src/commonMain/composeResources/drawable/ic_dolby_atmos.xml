@@ -3,8 +3,6 @@
     android:height="9dp"
     android:viewportWidth="83.288"
     android:viewportHeight="56.625">
-    <!-- Dolby's double-D mark as Apple Music draws it beside "Dolby Atmos":
-         the two Ds filled, no frame around them. -->
     <group
         android:translateX="-12.882"
         android:translateY="-9.987">

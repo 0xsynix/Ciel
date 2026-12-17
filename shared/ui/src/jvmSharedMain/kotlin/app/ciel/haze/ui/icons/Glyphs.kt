@@ -84,11 +84,6 @@ import androidx.compose.material.icons.rounded.Upgrade
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/**
- * The general-purpose glyphs the shared, phone and TV UIs draw. Material by
- * default; the Android app swaps in SF Symbols at startup (see
- * `SfIcons.installGlyphs`), before anything is composed.
- */
 object Glyphs {
     var Add: ImageVector = Icons.Rounded.Add
     var Album: ImageVector = Icons.Rounded.Album

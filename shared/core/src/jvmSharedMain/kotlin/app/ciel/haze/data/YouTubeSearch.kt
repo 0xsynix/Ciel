@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-/** Results from youtube.com, whose catalogue includes non-music videos. */
 object YouTubeSearch {
     suspend fun search(query: String): Result<List<Song>> = try {
         val response = Innertube.webSearch(query)

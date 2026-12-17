@@ -117,6 +117,6 @@ private:
 	std::vector<double> m_data;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

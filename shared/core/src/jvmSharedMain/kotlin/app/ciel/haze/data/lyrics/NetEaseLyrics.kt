@@ -7,10 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
-/**
- * NetEase Cloud Music lyrics: word-timed YRC where NetEase has it, LRC
- * otherwise. Searching needs no account, so this never touches a session.
- */
 object NetEaseLyrics {
     private const val DURATION_TOLERANCE_MS = 3_000L
 
@@ -20,7 +16,6 @@ object NetEaseLyrics {
         lines(client.lyric(track.id))
     }
 
-    /** The closest cut by length, and none at all past [DURATION_TOLERANCE_MS]: a cover is worse than nothing. */
     internal fun pick(results: List<NeteaseTrack>, durationMs: Long): NeteaseTrack? =
         results.filter { abs(it.durationMs - durationMs) <= DURATION_TOLERANCE_MS }
             .minByOrNull { abs(it.durationMs - durationMs) }

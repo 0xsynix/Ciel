@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- shortcut: English only so far; translate with the next locale pass. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="link_devices_title">Ciel Connect</string>
     <string name="link_devices_subtitle">Pair with a QR code or a number, then control your other devices</string>

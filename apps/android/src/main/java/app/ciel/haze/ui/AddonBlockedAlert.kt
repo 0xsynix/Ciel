@@ -11,12 +11,6 @@ import app.ciel.haze.data.sources.SourceRegistry
 import app.ciel.haze.ui.components.InfoAlert
 import dev.chrisbanes.haze.HazeState
 
-/**
- * Says why an addon row in the search results won't play, in an alert rather
- * than a toast, because the answer names the setting to change and a toast is
- * gone before it can be read.
- * The quality the listener chose for this connection is what blocks it.
- */
 @Composable
 fun AddonBlockedAlert(hazeState: HazeState, song: Song, onDismiss: () -> Unit) {
     val addon = SourceRegistry.parseTrackKey(song.videoId)

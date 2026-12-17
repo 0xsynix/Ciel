@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Replaces Media3's own Next (a sharp triangle and bar) on the media
-  notification with the player's: sharedUi's ic_player_next, the two rounded
-  triangles, squashed to the player's PLAYER_SKIP_HEIGHT_SCALE. Same name and
-  qualifier as Media3's drawable, so this one wins the resource merge.
--->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

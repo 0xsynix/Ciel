@@ -11,29 +11,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Whether this phone can run Karaoke: the stem separator ([StemSeparator]) works a 7.8 s
- * segment of a song ahead of the playhead in ~0.85 GB, and has to stay ahead of playback.
- * A flagship does that with room to spare; a mid-range phone usually can't keep up, and a
- * phone with little memory would have the app killed under it.
- *
- * Two steps. A phone short of memory or cores is turned away at once ([mayRun]), before
- * its user downloads a model it can't use. Any other phone is timed on the first full
- * windows it works out ([record]): after a warm-up window, the average must meet
- * [MIN_SPEED] times real time. The verdict is kept until the app is updated, since a new version may run the
- * model faster.
- */
 object KaraokeDevice {
     enum class Verdict { Unknown, Capable, TooSlow }
 
     private val _verdict = MutableStateFlow(Verdict.Unknown)
     val verdict: StateFlow<Verdict> = _verdict.asStateFlow()
 
-    /** Karaoke is out of reach here: too little memory or too few cores, or timed too slow. */
     private val _unsupported = MutableStateFlow(false)
     val unsupported: StateFlow<Boolean> = _unsupported.asStateFlow()
 
-    /** Whether this phone may try Karaoke at all; settles at [install], false until then. */
     @Volatile var mayRun = false
         private set
 
@@ -52,7 +38,6 @@ object KaraokeDevice {
             Runtime.getRuntime().availableProcessors() >= MIN_CORES &&
             Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
         val stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { prefs = it }
-        // Timed again when the app or the model changes: either may run faster.
         val timedHere = stored.getInt(KEY_REVISION, -1) == BENCHMARK_REVISION &&
             stored.getInt(KEY_VERSION, -1) == BuildConfig.VERSION_CODE &&
             stored.getString(KEY_MODEL, null) == AutomixModels.STEMS.fileName
@@ -66,9 +51,6 @@ object KaraokeDevice {
             "may run $mayRun, verdict ${_verdict.value}")
     }
 
-    /**
-     * Measure full windows after the first one has warmed the model and runtime.
-     */
     @Synchronized fun record(audioSeconds: Double, millis: Long): Verdict {
         if (_verdict.value != Verdict.Unknown) return _verdict.value
         if (!warmupDone) {
@@ -102,15 +84,8 @@ object KaraokeDevice {
     private const val KEY_REVISION = "benchmark_revision"
     private const val BENCHMARK_REVISION = 2
 
-    /** An 8 GB phone reports a little under 8e9 bytes, what the system keeps for itself taken off. */
     private const val MIN_MEMORY_BYTES = 7_000_000_000L
     private const val MIN_CORES = 8
 
-    /**
-     * How much faster than playback Karaoke has to prepare song on its first, cool window.
-     * Minutes of it heat a phone up: a Galaxy S25 charging at the same time slowed to ~55%
-     * of its first window's speed. A phone has to stay above 1x through that, so its first
-     * window has to manage nearly twice playback.
-     */
     private const val MIN_SPEED = 1.8
 }

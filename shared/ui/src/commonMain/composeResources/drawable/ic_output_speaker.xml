@@ -3,7 +3,6 @@
     android:height="24dp"
     android:viewportWidth="34.36"
     android:viewportHeight="34.36">
-    <!-- A Bluetooth speaker: SF Symbols' hifispeaker.fill, via phranck/sf-symbols-lib. -->
     <group
         android:translateX="7.517"
         android:translateY="4.294">

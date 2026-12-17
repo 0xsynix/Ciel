@@ -1,10 +1,5 @@
 package app.ciel.haze.data.intelligence
 
-/**
- * The music words the parser knows. Genres are matched longest first, so
- * "alternative r&b" wins over "r&b"; each mood carries how energetic it
- * sounds (0 calm, 1 intense), which the sequencer uses.
- */
 object Lexicon {
 
     private val GENRES = listOf(
@@ -25,7 +20,6 @@ object Lexicon {
         "bollywood", "arabic", "turkish", "french pop", "chanson", "latin", "salsa", "cumbia", "flamenco",
     )
 
-    /** Mood words, with how energetic they read. */
     private val MOODS = linkedMapOf(
         "late-night drive" to 0.4f, "late night drive" to 0.4f, "late-night" to 0.3f, "late night" to 0.3f, "night drive" to 0.45f, "drive" to 0.5f, "driving" to 0.55f, "road trip" to 0.6f,
         "rainy" to 0.25f, "rain" to 0.25f, "night" to 0.35f, "midnight" to 0.3f, "sunset" to 0.4f, "sunrise" to 0.35f, "morning" to 0.4f,
@@ -44,16 +38,12 @@ object Lexicon {
     private val genreOrder = GENRES.sortedByDescending { it.length }
     private val moodOrder = MOODS.keys.sortedByDescending { it.length }
 
-    /** The genres in [text], longest phrases first and without overlaps. */
     fun genresIn(text: String): List<String> = find(text, genreOrder)
 
-    /** The mood words in [text], without overlaps. */
     fun moodsIn(text: String): List<String> = find(text, moodOrder)
 
-    /** How energetic [mood] reads, or null for a word the lexicon doesn't rate. */
     fun energyOf(mood: String): Float? = MOODS[mood.lowercase()]
 
-    /** The average energy of the rated words among [words], or null for none. */
     fun energyOf(words: List<String>): Float? = words.mapNotNull { energyOf(it) }.takeIf { it.isNotEmpty() }?.average()?.toFloat()
 
     private fun find(text: String, phrases: List<String>): List<String> {
@@ -66,7 +56,6 @@ object Lexicon {
                 rest = pattern.replace(rest, " | ")
             }
         }
-        // Back in the order the listener said them.
         val lower = text.lowercase()
         return found.sortedBy { lower.indexOf(it).let { i -> if (i < 0) Int.MAX_VALUE else i } }
     }

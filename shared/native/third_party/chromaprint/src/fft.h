@@ -46,6 +46,6 @@ private:
 	FFTFrameConsumer *m_consumer;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

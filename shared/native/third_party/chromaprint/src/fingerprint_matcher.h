@@ -29,8 +29,6 @@ struct Segment
 		: pos1(pos1), pos2(pos2), duration(duration), score(score), left_score(left_score), right_score(right_score) {}
 
 	int public_score() const {
-		//return std::max(0, int(100 - std::round(score * (100.0 / 14.0))));
-		//return std::max(0, int(100 - std::round(score * (100.0 / 14.0))));
 		return int(score * 100 + 0.5);
 	}
 
@@ -49,7 +47,6 @@ class FingerprintMatcher
 public:
 	FingerprintMatcher(FingerprinterConfiguration *config);
 
-	// Anything above this is not considered a match.
 	void set_match_threshold(double t) { m_match_threshold = t; }
 	double match_threshold() const { return m_match_threshold; }
 	static constexpr double kDefaultMatchThreshold = 10.0;
@@ -71,6 +68,6 @@ private:
 	double m_match_threshold = kDefaultMatchThreshold;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

@@ -26,4 +26,4 @@ void FFT::Consume(const int16_t *input, int length) {
 	});
 }
 
-}; // namespace chromaprint
+};

@@ -35,7 +35,7 @@ inline std::string CompressFingerprint(const std::vector<uint32_t> &data, int al
 	return compressor.Compress(data, algorithm);
 }
 
-}; // namespace chromaprint
+};
 
 #endif
 

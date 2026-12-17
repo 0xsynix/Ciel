@@ -27,20 +27,17 @@ object NeteaseCrypto {
     )
     private val random = SecureRandom()
 
-    /** `/weapi/…`: AES-CBC twice (preset key, then a fresh one), the fresh key sent RSA-wrapped. */
     fun weapi(json: String, secretKey: String = randomKey()): Map<String, String> {
         val once = cbc(json, PRESET_KEY)
         return mapOf("params" to cbc(once, secretKey), "encSecKey" to rsa(secretKey.reversed()))
     }
 
-    /** `/eapi/…`: the API path (`/api/…`), the body and an MD5 of both, AES-ECB, uppercase hex. */
     fun eapi(path: String, json: String): Map<String, String> {
         val digest = md5("nobody${path}use${json}md5forencrypt")
         val text = "$path-36cd479b6b5-$json-36cd479b6b5-$digest"
         return mapOf("params" to ecb(Cipher.ENCRYPT_MODE, text.toByteArray()).toHex().uppercase())
     }
 
-    /** Reverses [eapi]'s encoding; eapi responses can come back encoded the same way. */
     fun eapiDecrypt(hex: String): String =
         String(ecb(Cipher.DECRYPT_MODE, hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()))
 
@@ -56,7 +53,6 @@ object NeteaseCrypto {
         doFinal(bytes)
     }
 
-    // Textbook RSA without padding, as the server expects.
     private fun rsa(text: String): String =
         BigInteger(1, text.toByteArray()).modPow(RSA_EXPONENT, RSA_MODULUS).toString(16).padStart(256, '0')
 

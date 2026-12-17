@@ -11,7 +11,6 @@ class IconBounceTest {
     }
 
     @Test fun layersStartInTurn() {
-        // Early on, the first layer has swollen while the last has not started.
         val early = 0.15f
         assertTrue(layerScale(0, 3, early) > 1f)
         assertEquals(1f, layerScale(2, 3, early))

@@ -59,7 +59,6 @@ import app.ciel.haze.ui.components.backdrop.backdrops.layerBackdrop
 import app.ciel.haze.ui.components.backdrop.backdrops.rememberLayerBackdrop
 import kotlinx.coroutines.flow.first
 
-/** Expands from the dock's Search control while the presenting tab stays mounted. */
 @Composable
 internal fun SearchPopup(
     visible: Boolean,

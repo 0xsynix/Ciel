@@ -24,10 +24,6 @@ import app.ciel.haze.ui.tv.TvApp
 import app.ciel.haze.ui.tv.display.TvRefreshRateController
 import app.ciel.haze.ui.tv.theme.CielTvTheme
 
-/**
- * Dedicated TV Activity for Android TV, Google TV, and Fire TV devices.
- * Launched via `android.intent.category.LEANBACK_LAUNCHER`.
- */
 class TvActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
@@ -37,10 +33,8 @@ class TvActivity : ComponentActivity() {
         app.ciel.haze.data.link.LinkHub.init(applicationContext, "tv")
         app.ciel.haze.data.link.LinkRelay.connect()
 
-        // Attach TV Refresh Rate and Display Controller
         TvRefreshRateController.attach(this)
 
-        // Make window full edge-to-edge for 1080p/4K television screens
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
 
@@ -49,12 +43,9 @@ class TvActivity : ComponentActivity() {
         setContent {
             var showIntro by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(playIntro) }
             CielTvTheme {
-                // The phone's Material theme too, so the components shared with
-                // it (lyrics, mood sleeves) are set in SF Pro on its type scale.
                 CielTheme(darkTheme = true) {
                     val mediaController = rememberMediaController()
                     val playerState = rememberPlayerState(mediaController)
-                    // What a paired phone's remote control drives.
                     androidx.compose.runtime.DisposableEffect(mediaController) {
                         app.ciel.haze.data.link.LinkRemote.controller = mediaController
                         onDispose { if (app.ciel.haze.data.link.LinkRemote.controller === mediaController) app.ciel.haze.data.link.LinkRemote.controller = null }
@@ -91,8 +82,6 @@ class TvActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        // Closing the app (back out of Home, or the task being swiped away)
-        // pauses the music rather than leaving it playing behind the launcher.
         if (isFinishing) {
             runCatching {
                 val future = androidx.media3.session.MediaController.Builder(

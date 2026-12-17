@@ -31,10 +31,6 @@ import app.ciel.haze.ui.tv.theme.TvGlass
 import app.ciel.haze.ui.tv.theme.TvType
 import kotlinx.coroutines.launch
 
-/**
- * The Ciel account on the TV. A remote is no place to type a password, so the
- * TV shows a code and a QR; the phone opens it and signs in there.
- */
 @Composable
 fun TvCielAccountDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -46,7 +42,6 @@ fun TvCielAccountDialog(onDismiss: () -> Unit) {
     var available by remember { mutableStateOf<Boolean?>(null) }
 
     LaunchedEffect(Unit) {
-        // The TV may not have read the stored session yet (the phone app reads it at start).
         if (session == null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CielAccounts.load(context) }
         CielAccounts.refresh(context)
         available = CielAccounts.providers().isNotEmpty()

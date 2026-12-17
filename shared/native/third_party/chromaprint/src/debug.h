@@ -22,6 +22,6 @@ namespace chromaprint {
 #define DEBUG(x) std::cerr << x << std::endl
 #endif
 
-}; // namespace chromaprint
+};
 
 #endif

@@ -34,7 +34,6 @@ std::string typeName<const std::complex<double>>() {
 }
 static size_t _basicFillWarningCounter = 1;
 static void basicFillWarningReset() {
-	// All warnings will print again
 	++_basicFillWarningCounter;
 }
 template<class Expr>
@@ -58,4 +57,4 @@ template<class Expr>
 static void basicFillWarning() {}
 #endif
 
-}}; // namespace
+}};

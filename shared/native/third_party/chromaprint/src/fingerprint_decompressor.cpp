@@ -66,8 +66,6 @@ bool FingerprintDecompressor::Decompress(const std::string &input)
 	}
 
 	if (m_size == 0) {
-		// An empty fingerprint has no body, so anything after the header is
-		// trailing data, ignored like trailing data after any fingerprint.
 		m_output.clear();
 		return true;
 	}
@@ -117,4 +115,4 @@ bool FingerprintDecompressor::Decompress(const std::string &input)
 	return UnpackBits();
 }
 
-}; // namespace chromaprint
+};

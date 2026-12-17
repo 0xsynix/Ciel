@@ -40,7 +40,6 @@ import app.ciel.haze.ui.player.ThinSlider
 private val appleBlue: Color
     @Composable get() = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFF007AFF) else Color(0xFF0A84FF)
 
-/** A translucent navigation bar. The title appears when the large title scrolls away. */
 @Composable
 fun AppleNavBar(title: String, collapsed: Boolean, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().sheetGlass(androidx.compose.foundation.shape.RoundedCornerShape(0.dp))) {
@@ -51,7 +50,6 @@ fun AppleNavBar(title: String, collapsed: Boolean, modifier: Modifier = Modifier
     }
 }
 
-/** A capsule button with a spring press and optional prominent fill. */
 @Composable
 fun AppleButton(
     label: String,
@@ -94,7 +92,6 @@ fun AppleIconButton(icon: ImageVector, description: String, onClick: () -> Unit,
     }
 }
 
-/** A themed Apple Music-style slider with a larger touch target than its track. */
 @Composable
 fun AppleSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier) {
     ThinSlider(
@@ -111,7 +108,6 @@ fun AppleSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier
 
 data class AppleSheetAction(val label: String, val destructive: Boolean = false, val onClick: () -> Unit)
 
-/** An action sheet with a separate Cancel button. */
 @Composable
 fun AppleActionSheet(actions: List<AppleSheetAction>, cancelLabel: String, onDismiss: () -> Unit) {
     GlassSheet(onDismissRequest = onDismiss) { dismiss ->

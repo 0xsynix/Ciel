@@ -20,12 +20,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * The phone's Ciel account: sign-in in the browser (the server's OAuth flow
- * with PKCE, returning to `ciel://auth/callback`), the session in the
- * encrypted store with no plaintext fallback, and sign-out. It syncs account
- * data such as customization; music writes stay with YouTube Music.
- */
 object CielAccounts {
     private const val PREFS = "ciel_account"
     private const val KEY_SESSION = "session"
@@ -40,7 +34,6 @@ object CielAccounts {
     private val accountChanges = Mutex()
     private var loaded = false
 
-    /** A string resource, so each screen shows it in the device language. */
     private val _error = MutableStateFlow<Int?>(null)
     val error: StateFlow<Int?> = _error.asStateFlow()
 
@@ -48,7 +41,6 @@ object CielAccounts {
 
     private fun prefs(context: Context) = EncryptedPrefs.openSecure(context, PREFS)
 
-    /** Restores a live session using device-bound encrypted storage. */
     @Synchronized
     fun load(context: Context) {
         if (loaded) return
@@ -70,7 +62,6 @@ object CielAccounts {
 
     suspend fun providers(): List<String> = withContext(Dispatchers.IO) { client().providers() }
 
-    /** Opens the browser at the server's sign-in; [complete] picks it up when it returns. */
     fun signIn(context: Context, provider: String) {
         val store = prefs(context)
         if (store == null) {
@@ -110,7 +101,6 @@ object CielAccounts {
             accountChanges.withLock {
                 save(context, it)
                 if (it.user.appLockEnabled == true) AppLock.onLaunch(context)
-                // The name and photo chosen at welcome, before there was an account to give them to.
                 val name = app.ciel.haze.data.listentogether.ListenTogether.nickname().trim()
                     .takeIf { chosen -> chosen.isNotEmpty() && chosen != it.user.name }
                 val photo = _localAvatar.value?.takeIf { _ -> !it.user.customAvatar }
@@ -123,10 +113,6 @@ object CielAccounts {
         }
     }
 
-    /**
-     * TV sign-in (RFC 8628 shape): shows [onCode] a code and URL to open on a
-     * phone, then polls until the phone finishes or the code expires.
-     */
     suspend fun signInWithDevice(context: Context, onCode: (CielAccountClient.DeviceStart) -> Unit): Boolean {
         if (prefs(context) == null) {
             _error.value = R.string.ciel_account_no_secure_storage
@@ -158,11 +144,6 @@ object CielAccounts {
         }
     }
 
-    /**
-     * An account with its lock on works like one with a password: a device with
-     * no screen lock to ask for can't sign in to it. The new session is ended
-     * on the server rather than kept unused.
-     */
     private suspend fun lockedOut(context: Context, session: CielSession): Boolean {
         if (session.user.appLockEnabled != true || AppLock.available(context)) return false
         runCatching { withContext(Dispatchers.IO) { client().logout(session, false) } }
@@ -177,7 +158,6 @@ object CielAccounts {
         if (current != null) withContext(Dispatchers.IO) { client().logout(current, everywhere) }
     }
 
-    /** Re-checks the session with the server; one revoked elsewhere is dropped here. */
     suspend fun refresh(context: Context) = accountChanges.withLock {
         val current = _session.value ?: return@withLock
         try {
@@ -191,7 +171,6 @@ object CielAccounts {
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            // Offline or the server is down: keep the session until it says otherwise.
         }
     }
 
@@ -209,7 +188,6 @@ object CielAccounts {
         }
     }
 
-    /** Puts the name chosen in the app on the account, when there is one; nothing to do otherwise. */
     suspend fun setName(context: Context, name: String): Result<Unit> = accountChanges.withLock {
         val current = _session.value ?: return@withLock Result.success(Unit)
         if (current.user.name == name) Result.success(Unit) else updateIdentity(context, current, name = name)

@@ -15,12 +15,6 @@ import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.model.UserPlaylist
 import app.ciel.haze.ui.MainViewModel
 
-/**
- * One picker transaction over a frozen queue selection. Submission removes the
- * sheet, not this host: only an acknowledged result calls [onComplete]. The
- * base sheet's asynchronous hide callback must never turn submission into a
- * cancellation while account writes are still in flight.
- */
 @Composable
 fun QueuePlaylistPicker(
     songs: List<Song>,
@@ -60,7 +54,6 @@ fun QueuePlaylistPicker(
     LaunchedEffect(Unit) {
         if (selected.isEmpty()) cancel() else if (!device) viewModel.loadPlaylists()
     }
-    // Keep the transaction composed even though the picker is no longer drawn.
     if (submitted || finished || selected.isEmpty()) return
 
     val choices = if (device) {
@@ -108,7 +101,6 @@ fun QueuePlaylistPicker(
                 when {
                     compatible.isEmpty() -> complete(0, 0, 0)
                     device -> {
-                        // A new playlist holds each file once; a repeated queue row is already there.
                         val created = runCatching { OfflinePlaylists.create(title, compatible) }.isSuccess
                         val distinct = compatible.distinctBy { it.localUri }.size
                         if (created) complete(distinct, compatible.size - distinct, 0)
@@ -121,15 +113,9 @@ fun QueuePlaylistPicker(
     )
 }
 
-/** Match MainActivity's existing single-song dispatcher, not generic locality. */
 private fun usesDevicePlaylist(song: Song): Boolean = song.localUri != null &&
     (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))
 
-/**
- * Adds [songs] to the device playlists picked, counting songs rather than
- * playlists: one every picked playlist already held is already there, and a
- * repeated queue row counts once.
- */
 private fun addToDevicePlaylists(
     picked: List<UserPlaylist>,
     songs: List<Song>,

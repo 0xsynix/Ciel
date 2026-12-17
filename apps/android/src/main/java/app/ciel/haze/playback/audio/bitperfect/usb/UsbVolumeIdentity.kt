@@ -9,10 +9,6 @@
  */
 package app.ciel.haze.playback.audio.bitperfect.usb
 
-/**
- * A DAC's stable persisted-volume identity. Only a non-blank serial number is
- * accepted: model/vendor fallbacks could apply one DAC's level to another.
- */
 internal object UsbVolumeIdentity {
     fun stableKey(serialNumber: String?): String? =
         serialNumber?.trim()?.takeIf { it.isNotEmpty() }?.let { "serial:$it" }

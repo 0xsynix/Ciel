@@ -32,11 +32,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * NetEase Cloud Music sign-in: a QR code scanned with the NetEase app, the
- * only sign-in that needs no NetEase SDK. Signed in, it shows the account and
- * a Disconnect button that ends the session and wipes it from this device.
- */
 @Composable
 fun NeteaseAccountDialog(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -51,7 +46,6 @@ fun NeteaseAccountDialog(onDismiss: () -> Unit) {
 
     LaunchedEffect(session.signedIn) { if (session.signedIn) NeteaseAccount.refreshProfile() }
 
-    // One poll loop per sign-in attempt; leaving the dialog cancels it.
     LaunchedEffect(session.signedIn, attempt) {
         if (session.signedIn) return@LaunchedEffect
         if (!NeteaseAccount.canStore) {
@@ -72,7 +66,6 @@ fun NeteaseAccountDialog(onDismiss: () -> Unit) {
                     QrLoginMachine.Step.ShowScanned -> scanned = true
                     QrLoginMachine.Step.NewCode -> { qrKey = withContext(Dispatchers.IO) { client.qrKey() }; scanned = false }
                     QrLoginMachine.Step.Done -> {
-                        // Signing in is the intent to stream; TV has no sources screen to switch it on from.
                         SourceRegistry.configs.value.firstOrNull { it.kind == SourceKind.NETEASE && !it.enabled }
                             ?.let { SourceRegistry.setEnabled(it.id, true) }
                         NeteaseAccount.refreshProfile()

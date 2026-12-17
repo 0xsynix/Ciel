@@ -13,6 +13,6 @@ uint32_t SimHash(const uint32_t *data, size_t size);
 
 uint32_t SimHash(const std::vector<uint32_t> &data);
 
-}; // namespace chromaprint
+};
 
 #endif

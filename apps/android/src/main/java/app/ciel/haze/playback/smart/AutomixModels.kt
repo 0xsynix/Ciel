@@ -20,7 +20,6 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.MessageDigest
 
-/** Installs verified bundled models on demand. An optional model host supplies missing assets. */
 object AutomixModels {
 
     class Model(val fileName: String, val bytes: Long, val sha256: String)
@@ -37,12 +36,6 @@ object AutomixModels {
         9_054_206,
         "a2be987b55a29bc149d3a6ae99b08175d81f85ee292a8ea21f96c3a473bc94cb",
     )
-    /**
-     * SCNet, as exported by demixr/scnet-executorch v0.1.2 (`scnet_cpu.onnx`), constant-folded
-     * and with its LSTM weights in int8: half its time was the LSTMs, and in int8 a segment
-     * runs ~30% faster on a phone with stems within ~25 dB of the float model's.
-     * Rebuilt by work/scripts/shrink_scnet.py (ORT 1.32 basic folding + LSTM-only dynamic int8).
-     */
     val STEMS = Model(
         "stems_scnet_q8.onnx",
         26_844_529,
@@ -52,24 +45,19 @@ object AutomixModels {
     private val KARAOKE = listOf(STEMS)
     private val EVERY = AUTOMIX + KARAOKE
 
-    /** The models this phone has a use for: Karaoke's only once it is on in Settings, and only where it may run. */
     private fun wanted(): List<Model> =
         if (app.ciel.haze.data.settings.AppSettings.karaokeFeature.value &&
             app.ciel.haze.playback.karaoke.KaraokeDevice.mayRun
         ) EVERY else AUTOMIX
 
-    /** The wanted models together, for the settings line that says what is being fetched. */
     val totalBytes: Long get() = wanted().sumOf { it.bytes }
 
-    /** What a Download in settings would fetch now. */
     val missingBytes: Long get() = wanted().filterNot(::isPresent).sumOf { it.bytes }
 
-    /** What the models on disk take up. */
     val presentBytes: Long get() = EVERY.filter(::isPresent).sumOf { it.bytes }
 
     sealed interface State {
         data object Ready : State
-        /** Not on disk, and nothing fetching them: Automix is off, or has not asked yet. */
         data object Missing : State
         data class Downloading(val fraction: Float) : State
         data object Failed : State
@@ -80,7 +68,6 @@ object AutomixModels {
 
     private const val TAG = "AutomixModels"
 
-    /** After a failed fetch, how long an analysis pass waits before trying again on its own. */
     private const val RETRY_AFTER_MS = 2 * 60_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -89,10 +76,6 @@ object AutomixModels {
     private var job: Job? = null
     private var failedAt = 0L
 
-    /**
-     * Called once at launch. Settles whether the models are already here and,
-     * whenever Automix is (or becomes) on without them, starts fetching them.
-     */
     fun install(context: Context) {
         synchronized(lock) {
             if (filesDir != null) return
@@ -102,20 +85,11 @@ object AutomixModels {
         if (wanted().all(::isPresent)) _state.value = State.Ready
         scope.launch {
             AppSettings.smartFadeEnabled.collect { on ->
-                // Switching Automix on is the user asking for it now, so a
-                // recent failure does not hold this attempt back.
                 if (on) request(AUTOMIX, force = true)
             }
         }
     }
 
-    /**
-     * The path of [model] on disk, for a tracker about to open it.
-     *
-     * Throws [FileNotFoundException] while it is not there — the trackers treat
-     * that like any unreadable model and produce nothing — and makes sure a
-     * fetch is under way so a later pass finds it.
-     */
     fun path(model: Model): String {
         val file = fileFor(model) ?: throw FileNotFoundException("AutomixModels.install was never called")
         if (isPresent(model)) return file.absolutePath
@@ -123,17 +97,10 @@ object AutomixModels {
         throw FileNotFoundException("${model.fileName} has not been downloaded yet")
     }
 
-    /** Settings' Download / Retry: fetch whatever is missing now, whether or not Automix is on. */
     fun download() = request(wanted(), force = true)
 
-    /** Karaoke switched on: its model now, whatever a recent failure says. */
     fun downloadKaraoke() = request(KARAOKE, force = true)
 
-    /**
-     * Settings' Delete: removes every model (and any half-finished download)
-     * to free the space. Refused while a download is running. The caller turns
-     * Automix and Karaoke off first, or they would fetch theirs straight back.
-     */
     fun delete(): Boolean {
         synchronized(lock) {
             if (job?.isActive == true) return false
@@ -154,20 +121,12 @@ object AutomixModels {
         }
     }
 
-    /** The state for what is on disk now, with nothing fetching. */
     private fun settle() {
         _state.value = if (wanted().all(::isPresent)) State.Ready else State.Missing
     }
 
     private fun fileFor(model: Model): File? = filesDir?.let { File(it, model.fileName) }
 
-    /**
-     * A file of exactly the published size is taken as the model. Every copy
-     * this class writes is checked against its SHA-256 before it is renamed
-     * into place, and the copies older versions unpacked from the APK are the
-     * same bytes; a copy cut short by a crash mid-unpack is the wrong size and
-     * gets fetched again.
-     */
     private fun isPresent(model: Model): Boolean = fileFor(model)?.length() == model.bytes
 
     private fun request(models: List<Model>, force: Boolean) {

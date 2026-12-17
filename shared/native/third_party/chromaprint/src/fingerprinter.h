@@ -25,26 +25,14 @@ public:
 	Fingerprinter(FingerprinterConfiguration *config = 0);
 	~Fingerprinter();
 
-	/**
-	 * Initialize the fingerprinting process.
-	 */
 	bool Start(int sample_rate, int num_channels);
 
-	/**
-	 * Process a block of raw audio data. Call this method as many times
-	 * as you need. 
-	 */
 	void Consume(const int16_t *input, int length);
 
-	/**
-	 * Calculate the fingerprint based on the provided audio data.
-	 */
 	void Finish();
 
-	//! Get the fingerprint generate from data up to this point.
 	const std::vector<uint32_t> &GetFingerprint() const;
 
-	//! Clear the generated fingerprint, but allow more audio to be processed.
 	void ClearFingerprint();
 
 	bool SetOption(const char *name, int value);
@@ -62,6 +50,6 @@ private:
 	SilenceRemover *m_silence_remover;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

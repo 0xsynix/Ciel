@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Picker artwork for the 4×2 widget, on hosts older than API 31. See
-  widget_preview_square for why the band is part of the background gradient.
-  The two bars on the left stand in for the title and artist lines.
--->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="250dp"
@@ -26,11 +21,9 @@
         </aapt:attr>
     </path>
 
-    <!-- Title and artist. -->
     <path android:pathData="M18,73L104,73" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="7" />
     <path android:pathData="M18,89L74,89" android:strokeColor="#8CFFFFFF" android:strokeLineCap="round" android:strokeWidth="6" />
 
-    <!-- Transport, right-aligned in the band: previous, play, next. -->
     <group android:translateX="160" android:translateY="68" android:scaleX="1" android:scaleY="1">
         <path android:pathData="M7,7.4L7,16.6" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="2.4" />
         <path android:fillColor="#FFFFFFFF" android:pathData="M16.6,7.7L16.6,16.3L10.7,12Z" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2.4" />

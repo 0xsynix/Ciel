@@ -48,7 +48,6 @@ import kotlin.math.roundToInt
 
 private const val FIRST_YEAR = 1950
 
-/** Year by Year, inside Playlist Studio: the list of challenges, or the open one. */
 @Composable
 fun YearByYearScreen(
     vm: YearByYearViewModel,

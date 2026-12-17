@@ -41,14 +41,11 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
 
     private val runtimeShaderCache = RuntimeShaderCacheImpl()
 
-    @SuppressLint("NewApi") // The effect implementations call this only after isRuntimeShaderSupported().
+    @SuppressLint("NewApi")
     override fun obtainRuntimeShader(key: String, string: String): RuntimeShader {
         return runtimeShaderCache.obtainRuntimeShader(key, string)
     }
 
-    // Vendored change: [contentScale] reports the size the effects actually operate
-    // on when the backdrop layer is recorded at a reduced resolution, so shader
-    // geometry (e.g. the lens size uniform) matches the layer's pixel grid.
     fun update(scope: DrawScope, contentScale: Float = 1f): Boolean {
         val newDensity = scope.density
         val newFontScale = scope.fontScale

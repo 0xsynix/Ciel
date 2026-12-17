@@ -4,14 +4,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 
-/**
- * The home-screen icon choices: the waves on light, and white on black. Each is
- * an `<activity-alias>` in the manifest carrying the launcher intent filter;
- * exactly one is enabled at a time.
- */
 enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val previewRes: Int? = null) {
     Default("LauncherDefault", R.mipmap.ic_launcher, R.string.app_icon_default),
-    // Kept on the old alias name so a Monochrome pick from before still has an icon.
     WhiteOnBlack("LauncherMonochrome", R.mipmap.ic_monochrome, R.string.app_icon_monochrome);
 
     private fun component(context: Context) =
@@ -26,10 +20,6 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
             } ?: Default
         }
 
-        /**
-         * Icons removed in an update take their launcher entry with them; if the
-         * one picked is gone, fall back to the default so the app keeps an icon.
-         */
         fun ensureOne(context: Context) {
             val pm = context.packageManager
             if (entries.none { pm.getComponentEnabledSetting(it.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED } &&
@@ -37,7 +27,6 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
             ) apply(context, Default)
         }
 
-        /** Enables [icon] before disabling the rest so there is never a moment with no launcher entry. */
         fun apply(context: Context, icon: AppIcon) {
             val pm = context.packageManager
             pm.setComponentEnabledSetting(

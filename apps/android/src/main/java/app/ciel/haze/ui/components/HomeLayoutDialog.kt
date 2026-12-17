@@ -58,20 +58,6 @@ import app.ciel.haze.ui.player.edgeScrollSpeed
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
 
-/**
- * The listener's Home order and visibility, in one card: tick a row to keep it
- * on Home, drag it by its handle to move it, and Reset puts the feed's own
- * order back with every row on.
- *
- * [sections] is the feed as it currently stands, in the feed's own order, so
- * the card can show rows the listener has never arranged and keep saved rows
- * that have disappeared for now (a shelf YouTube stopped serving) available to
- * switch back on.
- *
- * The row list is a plain [Column] inside a scroll cap rather than a lazy list:
- * the drag measures itself against a fixed row pitch, and a lazy list would
- * recycle the row being dragged out from under the finger.
- */
 @Composable
 fun HomeLayoutDialog(
     sections: List<HomeSectionPref>,
@@ -111,7 +97,6 @@ fun HomeLayoutDialog(
                         )
                     },
                 )
-                // Swallows the tap before it reaches the scrim behind.
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
@@ -149,8 +134,6 @@ fun HomeLayoutDialog(
                 order = editable,
                 onReorder = { AppSettings.setHomeLayout(HomeLayout(it)) },
                 onToggle = { section ->
-                    // Read the whole list afresh: a reorder may have saved one
-                    // since this row's callback was made.
                     val current = AppSettings.homeLayout.value.editableSections(sections)
                     AppSettings.setHomeLayout(
                         HomeLayout(
@@ -184,15 +167,10 @@ private fun ReorderableHomeSectionList(
     var liveOrder by remember(order) { mutableStateOf(order) }
     var draggedKey by remember { mutableStateOf<String?>(null) }
 
-    /** Distance the finger has covered since this gesture began, in pixels. */
     var totalDrag by remember { mutableStateOf(0f) }
 
-    /** Which slot of [liveOrder] it began on. */
     var startIndex by remember { mutableStateOf(0) }
 
-    // The row-to-row pitch, measured off the wrapper that holds the row and
-    // its hairline, then frozen for the gesture so a relayout can't move the
-    // boundaries the drag is measured against.
     var pitchPx by remember { mutableStateOf(0f) }
     var lockedPitchPx by remember { mutableStateOf(0f) }
 
@@ -272,8 +250,6 @@ private fun ReorderableHomeSectionList(
             .verticalScroll(scrollState),
     ) {
         liveOrder.forEach { section ->
-            // Keyed by the section, not the slot: a swap must carry the row's
-            // gesture coroutine with it rather than rebuild it in place.
             key(section.key) {
                 val dragging = section.key == draggedKey
                 Column(
@@ -309,9 +285,6 @@ private fun ReorderableHomeSectionList(
                             modifier = Modifier
                                 .padding(horizontal = 6.dp)
                                 .size(18.dp)
-                                // A constant key on purpose — see the note on
-                                // the row's [key] above: only the handle's own
-                                // identity should ever restart this gesture.
                                 .pointerInput(Unit) {
                                     detectDragGestures(
                                         onDragStart = {
@@ -365,21 +338,13 @@ private fun ReorderableHomeSectionList(
     }
 }
 
-/** How far past a neighbour a row must be carried before the two trade places. */
 private const val HOME_SWAP_THRESHOLD = 0.6f
 
-/** How tall the row list may get before it scrolls inside the card. */
 private val HOME_SECTIONS_MAX_HEIGHT = 340.dp
 
-/** Held within this of either edge, the list scrolls itself while dragging. */
 private val HOME_EDGE_SCROLL_ZONE = 28.dp
 private val HOME_EDGE_SCROLL_SPEED = 220.dp
 
-/**
- * Which way the card is auto-scrolling while a row is held near an edge, and
- * how fast. [dir] is state because it starts and stops the scroll loop; the
- * speed changes every frame and only that loop reads it.
- */
 private class HomeDragAutoScroll {
     var dir by mutableIntStateOf(0)
         private set

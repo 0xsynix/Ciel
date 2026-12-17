@@ -65,7 +65,6 @@ object LinkHub {
         prefs = context.applicationContext.getSharedPreferences("ciel_link", Context.MODE_PRIVATE)
         me = prefs.getString("me", null) ?: UUID.randomUUID().toString().also { prefs.edit().putString("me", it).apply() }
         _devices.value = runCatching { parseDevices(prefs.getString("devices", "[]")!!) }.getOrDefault(emptyList())
-        // The remote-control port is open only once something is paired to call it.
         if (_devices.value.isNotEmpty()) LinkRemote.start()
     }
 

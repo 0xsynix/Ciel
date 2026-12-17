@@ -630,7 +630,6 @@
     <string name="this_year">今年</string>
     <string name="all_time">全部时间</string>
 
-    <!-- Listen together -->
     <string name="listen_together">一起听</string>
     <string name="listen_together_subtitle">分享一个代码，同步播放同一首音乐</string>
     <string name="listen_together_in_party">派对中 · %1$s</string>
@@ -1321,7 +1320,6 @@
     <string name="queue_selected_count">已选择 %1$d 项</string>
     <string name="queue_playlist_added">已添加 %1$d/%2$d 首歌曲</string>
     <string name="queue_playlist_partial">%1$s（%2$d 首不兼容，%3$d 首已存在，%4$d 首失败）</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Google 云端硬盘备份</string>
     <string name="drive_backup_unavailable">Google 云端硬盘备份需要 Google Play 服务，但此设备没有。</string>
     <string name="drive_backup_never">从未</string>
@@ -1341,7 +1339,6 @@
     <string name="drive_frequency_daily">每天</string>
     <string name="drive_frequency_weekly">每周</string>
     <string name="drive_frequency_monthly">每月</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">自动同步</string>
     <string name="drive_auto_sync_footer">在电量不低时，此手机会在后台上传自己的收听记录，并下载你其他设备的记录。手动同步也会计入计划。</string>
     <string name="drive_choose_device">选择此手机的设备</string>

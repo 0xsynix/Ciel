@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 
-/** Lyrics exposed by YouTube Music's Lyrics tab for the exact playing video. */
 object YouTubeMusicLyrics {
     suspend fun lyrics(videoId: String): List<LyricLine>? = withContext(Dispatchers.IO) {
         if (!YOUTUBE_ID.matches(videoId)) return@withContext null
@@ -25,10 +24,6 @@ object YouTubeMusicLyrics {
         val browseId = (endpoint["browseId"] as? JsonPrimitive)?.contentOrNull
             ?: return@withContext null
         val params = (endpoint["params"] as? JsonPrimitive)?.contentOrNull
-        // The web client is answered with the plain description shelf even
-        // when the track has timed lyrics; only the mobile client gets the
-        // timedLyricsModel. Ask as the phone first, then fall back to the
-        // shelf it returns (if any) or the web client's, which always has it.
         val mobile = runCatching { Innertube.browseMobile(browseId, params) }.getOrNull()
         mobile?.let(::timedLyrics)?.let { return@withContext it }
         mobile?.let(::plainLyrics)?.let { return@withContext it }
@@ -37,7 +32,6 @@ object YouTubeMusicLyrics {
     }
 }
 
-/** YouTube Music's timed lyrics, where the track has them. */
 internal fun timedLyrics(page: JsonObject): List<LyricLine>? {
     val data = findArray(page, "timedLyricsData") ?: return null
     return data.mapNotNull { element ->
@@ -53,7 +47,6 @@ internal fun timedLyrics(page: JsonObject): List<LyricLine>? {
     }.sortedBy { it.timeMs }.takeIf { it.isNotEmpty() }
 }
 
-/** The untimed description shelf the web client gets; the old behaviour. */
 internal fun plainLyrics(page: JsonObject): List<LyricLine>? {
     val shelf = page.objectsNamed("musicDescriptionShelfRenderer").firstOrNull()
         ?: return null
@@ -62,7 +55,6 @@ internal fun plainLyrics(page: JsonObject): List<LyricLine>? {
         .map { LyricLine(0L, it) }.toList().takeIf { it.isNotEmpty() }
 }
 
-/** First array named [name] anywhere in [element], depth-first. */
 private fun findArray(element: JsonElement, name: String): JsonArray? = when (element) {
     is JsonObject -> (element[name] as? JsonArray)
         ?: element.values.firstNotNullOfOrNull { findArray(it, name) }
@@ -70,7 +62,6 @@ private fun findArray(element: JsonElement, name: String): JsonArray? = when (el
     else -> null
 }
 
-/** Timed YouTube transcript/captions for the exact playing video. */
 object YouTubeTranscriptLyrics {
     suspend fun lyrics(videoId: String): List<LyricLine>? = withContext(Dispatchers.IO) {
         if (!YOUTUBE_ID.matches(videoId)) return@withContext null

@@ -37,7 +37,6 @@ class StableSessionControllerTest {
     private lateinit var first: FakeDelegate
     private lateinit var second: FakeDelegate
 
-    /** What PlaybackService passes as `reportOwnJumps`: off while a car is connected. */
     @Volatile private var inCar = false
 
     @Before
@@ -140,8 +139,6 @@ class StableSessionControllerTest {
         idle()
         assertTrue(first.playing)
 
-        // The switch and the next command are serialized on the application
-        // looper; the command must resolve the active delegate, not the first one.
         onMain {
             facade.switchTo(second)
             controller.pause()
@@ -178,8 +175,6 @@ class StableSessionControllerTest {
 
     @Test
     fun aJumpTheDelegateMakesItselfReachesControllers() {
-        // A loop-mix wrap, a party catch-up or a receiver's seek moves the delegate within
-        // the same item; without it relayed, the car's and lock screen's progress drift.
         val jumps = mutableListOf<Long>()
         onMain {
             controller.addListener(object : Player.Listener {
@@ -196,7 +191,6 @@ class StableSessionControllerTest {
         assertTrue("controller never heard the delegate's own jump: $jumps", jumps.any { it in 29_000L..31_000L })
     }
 
-    /** The jumps a controller hears after the delegate jumps within its item. */
     private fun jumpsHeardAfter(toMs: Long, reason: Int): List<Long> {
         val jumps = mutableListOf<Long>()
         onMain {
@@ -215,7 +209,6 @@ class StableSessionControllerTest {
 
     @Test
     fun inACarALoopMixWrapIsNotAnnounced() {
-        // Android Auto redraws its queue from the top on every playback state.
         inCar = true
         val jumps = jumpsHeardAfter(30_000L, Player.DISCONTINUITY_REASON_INTERNAL)
         assertTrue("a loop-mix wrap reached controllers in a car: $jumps", jumps.none { it in 29_000L..31_000L })
@@ -223,7 +216,6 @@ class StableSessionControllerTest {
 
     @Test
     fun inACarThePhonesOwnUiStillReadsTheTruePosition() {
-        // Controllers are shown a steadied position in a car; the phone's scrubber and lyrics read this.
         inCar = true
         jumpsHeardAfter(30_000L, Player.DISCONTINUITY_REASON_INTERNAL)
         assertTrue("the controller should not have been told of the wrap", onMain { controller.currentPosition } < 29_000L)
@@ -232,7 +224,6 @@ class StableSessionControllerTest {
 
     @Test
     fun inACarARepeatOneLapStillReachesControllers() {
-        // Without it, the car's bar and the lock screen run on past the end of the song.
         inCar = true
         val jumps = jumpsHeardAfter(0L, Player.DISCONTINUITY_REASON_AUTO_TRANSITION)
         assertTrue("a Repeat One lap never reached controllers in a car: $jumps", jumps.any { it < 1_000L })
@@ -243,7 +234,6 @@ class StableSessionControllerTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { controller.release() }
         idle()
         InstrumentationRegistry.getInstrumentation().runOnMainSync { session.release() }
-        // No exception means the session/facade teardown sequence is safe.
     }
 
     private class FakeDelegate(
@@ -265,7 +255,6 @@ class StableSessionControllerTest {
         private var positionMs = 0L
         private var pendingJump: Pair<Int, Long>? = null
 
-        /** Moves within the current item on its own: a loop-mix wrap (INTERNAL) or a Repeat One lap (AUTO_TRANSITION). */
         fun jumpWithin(toMs: Long, reason: Int = Player.DISCONTINUITY_REASON_INTERNAL) {
             positionMs = toMs
             pendingJump = reason to toMs

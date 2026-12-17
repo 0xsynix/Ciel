@@ -1,4 +1,3 @@
-"""Name the signed Android artifacts consistently for the in-app updater."""
 import json
 import shutil
 import sys

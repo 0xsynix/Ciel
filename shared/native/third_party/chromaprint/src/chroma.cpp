@@ -75,4 +75,4 @@ void Chroma::Consume(const FFTFrame &frame)
 	m_consumer->Consume(m_features);
 }
 
-}; // namespace chromaprint
+};

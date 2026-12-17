@@ -41,8 +41,6 @@ class GuardrailsTest {
         assertFalse(Guardrails.effective(setting = false, system = false))
     }
 
-    // Recorded for the open contrast decision: a 4.5:1 floor for white text on
-    // the dark glass tint over a white cover sits above the 0.4 default.
     @Test
     fun contrastFloorExceedsDefault() {
         fun whiteOnTint(a: Float): Float {

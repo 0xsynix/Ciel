@@ -20,10 +20,6 @@ inline double SubtractLog(double a, double b) {
 	return r;
 }
 
-// oooooooooooooooo
-// oooooooooooooooo
-// oooooooooooooooo
-// oooooooooooooooo
 template <typename IntegralImage, typename Comparator>
 double Filter0(const IntegralImage &image, size_t x, size_t y, size_t w, size_t h, Comparator cmp) {
 	assert(w >= 1);
@@ -35,10 +31,6 @@ double Filter0(const IntegralImage &image, size_t x, size_t y, size_t w, size_t 
 	return cmp(a, b);
 }
 
-// ................
-// ................
-// oooooooooooooooo
-// oooooooooooooooo
 template <typename IntegralImage, typename Comparator>
 double Filter1(const IntegralImage &image, size_t x, size_t y, size_t w, size_t h, Comparator cmp) {
 	assert(w >= 1);
@@ -52,10 +44,6 @@ double Filter1(const IntegralImage &image, size_t x, size_t y, size_t w, size_t 
 	return cmp(a, b);
 }
 
-// .......ooooooooo
-// .......ooooooooo
-// .......ooooooooo
-// .......ooooooooo
 template <typename IntegralImage, typename Comparator>
 double Filter2(const IntegralImage &image, size_t x, size_t y, size_t w, size_t h, Comparator cmp) {
 	assert(w >= 1);
@@ -69,10 +57,6 @@ double Filter2(const IntegralImage &image, size_t x, size_t y, size_t w, size_t 
 	return cmp(a, b);
 }
 
-// .......ooooooooo
-// .......ooooooooo
-// ooooooo.........
-// ooooooo.........
 template <typename IntegralImage, typename Comparator>
 double Filter3(const IntegralImage &image, size_t x, size_t y, size_t w, size_t h, Comparator cmp) {
 	assert(x >= 0);
@@ -91,9 +75,6 @@ double Filter3(const IntegralImage &image, size_t x, size_t y, size_t w, size_t 
 	return cmp(a, b);
 }
 
-// ................
-// oooooooooooooooo
-// ................
 template <typename IntegralImage, typename Comparator>
 double Filter4(const IntegralImage &image, size_t x, size_t y, size_t w, size_t h, Comparator cmp) {
 	assert(w >= 1);
@@ -108,10 +89,6 @@ double Filter4(const IntegralImage &image, size_t x, size_t y, size_t w, size_t 
 	return cmp(a, b);
 }
 
-// .....oooooo.....
-// .....oooooo.....
-// .....oooooo.....
-// .....oooooo.....
 template <typename IntegralImage, typename Comparator>
 double Filter5(const IntegralImage &image, size_t x, size_t y, size_t w, size_t h, Comparator cmp) {
 	assert(w >= 1);
@@ -126,6 +103,6 @@ double Filter5(const IntegralImage &image, size_t x, size_t y, size_t w, size_t 
 	return cmp(a, b);
 }
 
-}; // namespace chromaprint
+};
 
 #endif

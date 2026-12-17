@@ -13,7 +13,6 @@ import app.ciel.haze.ui.tv.components.TvLockup
 import app.ciel.haze.ui.tv.components.TvShelf
 import kotlinx.coroutines.launch
 
-/** NetEase daily picks and charts on TV Home; nothing unless "Show NetEase features" and the NetEase source are on. */
 @Composable
 fun TvNeteaseRows(mediaController: MediaController?) {
     val home = rememberNeteaseHome()

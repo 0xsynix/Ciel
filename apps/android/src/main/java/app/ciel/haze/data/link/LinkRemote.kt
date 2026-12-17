@@ -41,7 +41,6 @@ object LinkRemote {
     }
 
     private fun serve(client: Socket) {
-        // A whole library can be sent in one call, hence the larger limit.
         val request = readLinkRequest(client, 4_000_000) ?: return
         val (code, text) = handle(request.method, request.target, request.headers[LinkAuth.HEADER], request.body)
         writeLinkResponse(client, code, text)

@@ -65,7 +65,6 @@ class GlassTuningTest {
 
     @Test
     fun contentInkMeetsWcagAaOverAnyArtwork() {
-        // Sweep greys and saturated artwork colours under a light and a dark tint.
         val behinds = (0..255 step 15).map { it * 0x010101 } +
             listOf(0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0x00FFFF, 0xFF00FF, 0xFF8800)
         for (behind in behinds) for (tint in listOf(0xFAFAFA, 0x121212)) {
@@ -74,7 +73,6 @@ class GlassTuningTest {
             fun mix(s: Int) = ch(behind, s) * (1 - a) + ch(tint, s) * a
             val l = relativeLuminance(mix(16), mix(8), mix(0))
             val ink = if (glassWantsWhiteContent(behind, tint, a)) 1f else 0f
-            // Black or white over any colour reaches at least 4.58:1, above AA for large text and icons.
             assertTrue(contrastRatio(ink, l) >= 4.5f, "behind=${behind.toString(16)} tint=${tint.toString(16)}")
         }
     }

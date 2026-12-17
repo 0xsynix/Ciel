@@ -4,29 +4,21 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Where a setting is edited; each has its own reset. */
 enum class Section { Appearance, Layout, IconsMotion, Audio, Lyrics, Signatures, Sources, Advanced }
 
-/**
- * Where a setting exists. A profile carries every key; each app applies its own.
- */
 enum class Platform { Phone, Tv, Web }
 
-/** What a value may be. Bounds are the clamps the apps apply (see docs/CUSTOMIZATION.md). */
 sealed interface Kind {
     data object Bool : Kind
     data class IntIn(val min: Int, val max: Int) : Kind
     data class FloatIn(val min: Float, val max: Float) : Kind
-    /** Bytes, at least [min]; 0 means unlimited when [zeroAllowed]. */
     data class LongMin(val min: Long, val zeroAllowed: Boolean) : Kind
     data class Choice(val options: List<String>) : Kind
     data class Text(val maxLength: Int, val httpsOnly: Boolean = false) : Kind
     data class FloatList(val size: Int, val min: Float, val max: Float) : Kind
-    /** Options in an order the listener chose; [set] means order carries no meaning. */
     data class ChoiceList(val options: List<String>, val set: Boolean) : Kind
 }
 
-/** One customizable setting. [key] is the SharedPreferences key the Android apps already use. */
 data class Field(
     val key: String,
     val section: Section,
@@ -35,12 +27,6 @@ data class Field(
     val platforms: Set<Platform>,
 )
 
-/**
- * Every setting a customization profile carries: the `profile` rows of
- * docs/CUSTOMIZATION.md (InventoryCoverageTest keeps the two equal), plus the
- * built-in sources. Secrets, account details and internal state are absent on
- * purpose, so no profile can carry them.
- */
 object CustomizationSchema {
     const val VERSION = 1
 
@@ -52,13 +38,8 @@ object CustomizationSchema {
     private val AUDIO_QUALITY = listOf("LOW", "MEDIUM", "HIGH", "LOSSLESS")
     private val LOCAL_SORT = listOf("TITLE_ASC", "TITLE_DESC", "DATE_ADDED", "DATE_MODIFIED")
     private val VIEW = listOf("LIST", "GRID")
-    /**
-     * Built-in sources that can be switched off. YouTube is always on, the order is
-     * fixed by kind, and addons and modules are excluded (their URLs can embed keys).
-     */
     val SOURCE_KINDS = listOf("JIOSAAVN", "NETEASE")
     val LYRICS_SOURCES = listOf(
-        // LyricsSource.offered: the hidden SIMP_MUSIC and MEGALOBIZ are never offered.
         "LRC_RED", "BINI_LYRICS", "BETTER_LYRICS", "BETTER_LYRICS_PORTATO", "LYRICS_PLUS", "UNISON",
         "YOUTUBE_TRANSCRIPT", "YOUTUBE_MUSIC", "KUGOU", "NETEASE", "LRCLIB", "GENIUS",
     )
@@ -74,7 +55,6 @@ object CustomizationSchema {
         val ap = Section.Appearance; val la = Section.Layout; val mo = Section.IconsMotion; val au = Section.Audio
         val ly = Section.Lyrics; val si = Section.Signatures; val so = Section.Sources; val ad = Section.Advanced
 
-        // Appearance
         choice("theme_mode", ap, "DARK", listOf("SYSTEM", "LIGHT", "DARK"), PHONE_WEB)
         choice("app_font", ap, "DEFAULT", listOf("DEFAULT", "LEGACY"))
         choice("player_theme", ap, "DEFAULT", listOf("DEFAULT", "LEGACY", "SIMPLE"))
@@ -97,7 +77,6 @@ object CustomizationSchema {
         float("tv_blur_intensity", ap, 0.85f, 0f, 1f, TV)
         choice("tv_player_style", ap, "DEFAULT", listOf("DEFAULT", "AMOLED"), TV)
 
-        // Layout
         listOf("show_nerd_stats", "show_listen_together_button", "show_queue_history", "swipe_to_play_next", "hide_recents",
             "hide_home_videos", "hide_top_picks", "home_speed_dial", "netease_features", "karaoke_feature", "hide_home_chips",
             "hide_home_moods", "show_cache_folder",
@@ -108,14 +87,12 @@ object CustomizationSchema {
         choice("library_sort", la, "DEFAULT", listOf("DEFAULT", "TITLE_ASC", "TITLE_DESC"))
         choice("local_music_view_type", la, "LIST", VIEW); choice("downloaded_music_view_type", la, "LIST", VIEW)
 
-        // Icons and motion
         bool("reduce_animation", mo, false, PHONE_TV)
         bool("haptic_feedback_enabled", mo, true); bool("keep_screen_on", mo, false); bool("high_performance_mode", mo, false)
         bool("automix_art_transition", mo, false); bool("automix_mini_art_transition", mo, false)
         int("performance_refresh_rate", mo, 120, 50, 240)
         choice("tv_refresh_rate", mo, "SYSTEM_AUTO", listOf("SYSTEM_AUTO", "SMOOTH_60", "ULTRA_120"), TV)
 
-        // Audio and playback
         choice("audio_quality_wifi", au, "LOSSLESS", AUDIO_QUALITY); choice("audio_quality_cellular", au, "LOSSLESS", AUDIO_QUALITY)
         choice("audio_quality_download", au, "LOSSLESS", listOf("STANDARD", "HIGH", "LOSSLESS"))
         int("upgrade_length_slack_seconds", au, 2, 0, 10)
@@ -150,7 +127,6 @@ object CustomizationSchema {
         float("karaoke_bass_level", au, 1f, 0f, 1f); float("karaoke_other_level", au, 1f, 0f, 1f)
         bool("tv_sound_check", au, true, TV); bool("tv_video_auto_1080p", au, true, TV)
 
-        // Lyrics
         bool("synced_lyrics", ly, true); bool("lyrics_blur", ly, true); bool("lyrics_card_logo", ly, true)
         bool("hide_lyrics_preview", ly, false); bool("prioritize_syllable_sync", ly, false, PHONE_WEB)
         int("lyrics_offset_ms", ly, 0, -5_000, 5_000)
@@ -159,14 +135,11 @@ object CustomizationSchema {
         list += Field("lyrics_source_order", ly, Kind.ChoiceList(LYRICS_SOURCES, set = false), JsonArray(LYRICS_SOURCES.map(::JsonPrimitive)), PHONE_WEB)
         bool("tv_lyrics_canvas", ly, true, TV)
 
-        // Signatures
         bool("signature_api_enabled", si, false, PHONE_WEB)
         text("signature_api_url", si, "", 500, PHONE_WEB, https = true)
 
-        // Sources (SourceRegistry's own store): switches only, both off until chosen
         SOURCE_KINDS.forEach { bool("source_enabled.$it", so, false) }
 
-        // Advanced: downloads, cache, scrobbling, Discord, library
         bool("wifi_only_downloads", ad, true); bool("export_downloads", ad, false); bool("sync_downloaded_playlists", ad, false)
         bool("download_liked_songs", ad, false); bool("replay_genres", ad, true)
         list += Field("audio_cache_limit_bytes", ad, Kind.LongMin(512L * 1024 * 1024, zeroAllowed = true), JsonPrimitive(512L * 1024 * 1024), PHONE)
@@ -184,10 +157,6 @@ object CustomizationSchema {
         bool("tv_add_playlist_songs_to_library", ad, true, TV); bool("tv_add_favorite_songs_to_library", ad, true, TV)
     }
 
-    /**
-     * Shared settings the TV app can also change (its screens call their setters;
-     * CustomizationUiCoverageTest checks that). The rest of the phone's stay off TV.
-     */
     private val ALSO_ON_TV = setOf(
         "animated_canvas", "show_nerd_stats", "netease_features", "crossfade_seconds", "smart_fade_enabled", "skip_silence",
         "prefer_usb_dac", "spatial_audio", "equalizer_enabled", "equalizer_bands", "loudness_normalization", "autoplay",

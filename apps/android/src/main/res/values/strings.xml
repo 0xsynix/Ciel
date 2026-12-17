@@ -151,7 +151,6 @@
     <string name="now_playing">Now playing</string>
     <string name="selected">Selected</string>
     <string name="select_all">Select all</string>
-    <!-- Add to playlist: the search box over the list of playlists, and what it says when nothing matches. -->
     <string name="find_a_playlist">Search playlists</string>
     <string name="no_playlists_match">No playlist matches “%1$s”</string>
     <string name="password">Password</string>
@@ -227,7 +226,6 @@
     <string name="language">Language</string>
     <string name="app_language">App language</string>
     <string name="app_language_description">Pick the language Ciel speaks.</string>
-    <!-- Hidden tester-code field: tap the App language title 10 times. Not translated: testers only. -->
     <string name="tester_code_title" translatable="false">Tester code</string>
     <string name="tester_code_message" translatable="false">For Ciel testers. Lets addon verification work on this phone with an unlocked bootloader.</string>
     <string name="tester_code_message_saved" translatable="false">A tester code is saved on this phone. Enter a new one to replace it, or remove it.</string>
@@ -962,7 +960,6 @@
     <string name="switch_profile_hint">Change profile with the picture, then tap Use this profile.</string>
     <string name="profile_unavailable">No profile is signed in on this page yet.</string>
 
-    <!-- Listen together -->
     <string name="listen_together">Listen together</string>
     <string name="listen_together_subtitle">Share a code and hear the same thing at the same moment</string>
     <string name="listen_together_in_party">Party · %1$s</string>
@@ -1209,7 +1206,6 @@
     <string name="spotify_import_done">\'%1$s\' is in</string>
     <string name="spotify_import_unmatched">YouTube Music didn\'t have %1$d songs</string>
     <string name="local_playlist_subtitle">%1$d songs · On this phone</string>
-    <!-- Local Music's own playlists and folders: the offline player. -->
     <string name="folders">Folders</string>
     <string name="folder">Folder</string>
     <string name="no_local_folders">No folders have music in them</string>
@@ -1268,7 +1264,6 @@
     <string name="queue_selected_count">%1$d selected</string>
     <string name="queue_playlist_added">%1$d of %2$d songs added</string>
     <string name="queue_playlist_partial">%1$s (%2$d unsupported, %3$d already there, %4$d didn\'t work)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Google Drive backup</string>
     <string name="drive_backup_unavailable">Drive backup needs Google Play services, and this phone doesn\'t have them.</string>
     <string name="drive_backup_never">Never</string>
@@ -1288,7 +1283,6 @@
     <string name="drive_frequency_daily">Daily</string>
     <string name="drive_frequency_weekly">Weekly</string>
     <string name="drive_frequency_monthly">Monthly</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">Automatic sync</string>
     <string name="drive_auto_sync_footer">In the background, while battery is fine, this phone sends its listening up and pulls in your other devices\'. Syncing by hand resets the schedule.</string>
     <string name="drive_choose_device">Which device is this?</string>
@@ -1333,7 +1327,6 @@
     <string name="drive_over_cellular">Sync on mobile data</string>
     <string name="drive_over_cellular_subtitle">When off, automatic sync holds off until Wi-Fi</string>
 
-    <!-- Replay year story -->
     <string name="replay_year_open">See your Replay %1$s</string>
     <string name="replay_year_building">Putting your year together…</string>
     <string name="replay_year_opener_start">Your</string>

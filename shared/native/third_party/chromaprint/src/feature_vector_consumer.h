@@ -14,6 +14,6 @@ public:
 	virtual void Consume(std::vector<double> &features) = 0;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

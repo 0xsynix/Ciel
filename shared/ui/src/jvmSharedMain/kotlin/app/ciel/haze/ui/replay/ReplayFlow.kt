@@ -18,13 +18,6 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-/**
- * Apple Music Replay's look: pink, magenta, violet and blue flowing into each
- * other, live, for as long as it is on screen. Soft radial light over a
- * diagonal wash, so there is no blur to redraw; a few gradients a frame is
- * cheap enough for a badge, a card or a whole page. The system's
- * "remove animations" holds it still.
- */
 @Composable
 fun Modifier.replayFlow(): Modifier {
     val t by rememberInfiniteTransition(label = "replayFlow").animateFloat(
@@ -38,7 +31,6 @@ fun Modifier.replayFlow(): Modifier {
         val w = size.width
         val h = size.height
         val r = max(w, h)
-        // The wash turns slowly, so the light never pools in one corner.
         drawRect(
             Brush.linearGradient(
                 listOf(ReplayPink, ReplayMagenta, ReplayViolet, ReplayBlue),
@@ -46,7 +38,6 @@ fun Modifier.replayFlow(): Modifier {
                 end = Offset(w * (0.5f - 0.5f * cos(a)), h * (0.5f - 0.5f * sin(a))),
             ),
         )
-        // Three lights on their own orbits; the different speeds keep them from lining up.
         for ((i, color) in Lights.withIndex()) {
             val phase = a * (i + 1) + i * 2.1f
             val center = Offset(

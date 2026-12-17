@@ -19,12 +19,6 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-/**
- * @file
- * audio resampling
- * @author Michael Niedermayer <michaelni@gmx.at>
- */
-
 #include "avcodec.h"
 #include "dsputil.h"
 
@@ -71,9 +65,6 @@ typedef struct AVResampleContext{
     int linear;
 }AVResampleContext;
 
-/**
- * 0th order modified bessel function of the first kind.
- */
 static double bessel(double x){
     double v=1;
     double lastv=0;
@@ -89,13 +80,6 @@ static double bessel(double x){
     return v;
 }
 
-/**
- * builds a polyphase filterbank.
- * @param factor resampling factor
- * @param scale wanted sum of coefficients for each filter
- * @param type 0->cubic, 1->blackman nuttall windowed sinc, 2..16->kaiser windowed sinc beta=2..16
- * @return 0 on success, negative on error
- */
 static int build_filter(FELEM *filter, double factor, int tap_count, int phase_count, int scale, int type){
     int ph, i;
     double x, y, w;
@@ -105,7 +89,6 @@ static int build_filter(FELEM *filter, double factor, int tap_count, int phase_c
     if (!tab)
         return AVERROR(ENOMEM);
 
-    /* if upsampling, only need to interpolate, no filter */
     if (factor > 1.0)
         factor = 1.0;
 
@@ -117,7 +100,7 @@ static int build_filter(FELEM *filter, double factor, int tap_count, int phase_c
             else        y = sin(x) / x;
             switch(type){
             case 0:{
-                const float d= -0.5; //first order derivative = -0.5
+                const float d= -0.5;
                 x = fabs(((double)(i - center) - (double)ph / phase_count) * factor);
                 if(x<1.0) y= 1 - 3*x*x + 2*x*x*x + d*(            -x*x + x*x*x);
                 else      y=                       d*(-4 + 8*x - 5*x*x + x*x*x);
@@ -136,7 +119,6 @@ static int build_filter(FELEM *filter, double factor, int tap_count, int phase_c
             norm += y;
         }
 
-        /* normalize so that an uniform color remains the same */
         for(i=0;i<tap_count;i++) {
 #ifdef CONFIG_RESAMPLE_AUDIOPHILE_KIDDY_MODE
             filter[ph * tap_count + i] = tab[i] / norm;
@@ -224,7 +206,6 @@ void av_resample_close(AVResampleContext *c){
 }
 
 void av_resample_compensate(AVResampleContext *c, int sample_delta, int compensation_distance){
-//    sample_delta += (c->ideal_dst_incr - c->dst_incr)*(int64_t)c->compensation_distance / c->ideal_dst_incr;
     c->compensation_distance= compensation_distance;
     c->dst_incr = c->ideal_dst_incr - c->ideal_dst_incr * (int64_t)sample_delta / compensation_distance;
 }

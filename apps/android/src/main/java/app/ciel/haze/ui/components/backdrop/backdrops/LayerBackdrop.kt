@@ -71,8 +71,6 @@ class LayerBackdrop internal constructor(
         val layerCoordinates = layerCoordinates ?: return
         if (!coordinates.isAttached || !layerCoordinates.isAttached) return
         val offset = if (screenAligned) {
-            // The dialog has a different ViewRoot. Observe source frames and
-            // use physical screen coordinates across the two windows.
             if (publishedFrame == 0) return
             coordinates.localToScreen(Offset.Zero) - layerCoordinates.localToScreen(Offset.Zero)
         } else {

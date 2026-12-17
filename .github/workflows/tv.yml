@@ -1,8 +1,5 @@
 name: TV
 
-# The Android TV app builds from the phone app's sources (see apps/tv/README.md), so
-# a change under app/, shared/, shared/ui/ or shared/native/ can break it as easily as
-# one under tv/.
 on:
   push:
     branches: [main, 'integration/**']
@@ -51,8 +48,6 @@ jobs:
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
 
-      # The local debug key, so this APK installs over a local dev build and
-      # back. Fork PRs get no secrets; AGP then makes a throwaway key itself.
       - name: Write the debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}

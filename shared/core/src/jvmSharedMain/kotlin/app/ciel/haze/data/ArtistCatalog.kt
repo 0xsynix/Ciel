@@ -4,7 +4,6 @@ import app.ciel.haze.data.model.Song
 
 data class ArtistRelease(val id: String, val title: String, val thumbnailUrl: String?, val songs: List<Song>)
 
-/** Follow every continuation, refusing cycles instead of returning a partial catalog. */
 internal suspend fun <T> collectCatalogPages(
     first: List<T>,
     continuation: String?,

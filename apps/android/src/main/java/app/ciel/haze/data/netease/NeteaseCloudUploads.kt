@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Device files going up to the signed-in NetEase cloud drive, by song id. Outlives the menu that started them. */
 object NeteaseCloudUploads {
     sealed interface State {
         data object Running : State

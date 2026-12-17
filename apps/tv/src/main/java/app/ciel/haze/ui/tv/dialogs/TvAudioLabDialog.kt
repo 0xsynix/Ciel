@@ -31,7 +31,6 @@ import app.ciel.haze.ui.tv.theme.TvGlass
 import app.ciel.haze.ui.tv.theme.TvType
 import java.util.Locale
 
-/** Remote controls for the same DSP settings used by the phone and playback service. */
 @Composable
 fun TvAudioLabDialog(onDismiss: () -> Unit, onEqualizer: () -> Unit) {
     val spatialOn by AppSettings.spatialAudio.collectAsState()

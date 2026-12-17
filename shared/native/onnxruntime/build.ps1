@@ -69,7 +69,6 @@ if (Test-Path -LiteralPath $aarDir) {
     Remove-Item -LiteralPath $resolvedAarDir -Recurse -Force
 }
 New-Item -ItemType Directory -Path $aarDir | Out-Null
-# Windows PowerShell 5.1's Expand-Archive refuses the .aar extension.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::ExtractToDirectory($officialAar, $aarDir)
 

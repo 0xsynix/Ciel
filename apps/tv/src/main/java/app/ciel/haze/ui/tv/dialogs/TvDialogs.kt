@@ -115,13 +115,11 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 
 private enum class AccountDialogMode { Profiles, SignInChoose, SignInPhone, SignInTv }
 
-/** Account: profile switcher, who is signed in, or ways to sign in from a TV. */
 @Composable
 fun TvAccountDialog(
     viewModel: MainViewModel,
     onDismiss: () -> Unit,
     onSignOut: () -> Unit = {},
-    /** Offer signing in with a phone (QR). Off goes straight to signing in on the TV. */
     allowPhoneSignIn: Boolean = false,
 ) {
     val googleAccounts by viewModel.googleAccounts.collectAsState()
@@ -205,7 +203,6 @@ fun TvAccountDialog(
     }
 }
 
-/** Full-screen Apple-style profile switcher for Android TV. */
 @Composable
 private fun TvProfileSwitcher(
     googleAccounts: List<GoogleAccountSession>,
@@ -1019,7 +1016,6 @@ internal fun TvPinDialog(
 
 
 
-/** A code for the phone to open; the TV serves a page there that takes the session. */
 @Composable
 private fun TvPhoneSignIn(viewModel: MainViewModel, onBack: () -> Unit) {
     var url by remember { mutableStateOf<String?>(null) }
@@ -1075,13 +1071,9 @@ private fun TvStep(number: Int, text: String) {
     }
 }
 
-/** Google's own sign-in page, full screen, with the finish and cancel controls above it. */
 @Composable
 private fun TvGoogleSignIn(viewModel: MainViewModel, onBack: () -> Unit, onSignedIn: () -> Unit) {
     var capture by remember { mutableIntStateOf(0) }
-    // Google's page owns the D-pad while one of its fields has focus, so Up can't
-    // be counted on to reach the buttons above it. Back does: the first press
-    // comes up to Done / Cancel, a second leaves sign-in.
     val doneFocus = remember { FocusRequester() }
     var headerHasFocus by remember { mutableStateOf(false) }
     Dialog(
@@ -1276,11 +1268,6 @@ fun TvThemeDialog(onDismiss: () -> Unit) {
     }
 }
 
-/**
- * Which lyric databases the player may ask, and in what order. Select turns a
- * source on or off; Left and Right move the focused one up or down the list,
- * since a remote has no way to drag. The last source left on can't be turned off.
- */
 @Composable
 fun TvLyricsSourcesDialog(onDismiss: () -> Unit) {
     val selected by AppSettings.lyricsSources.collectAsState()
@@ -1343,13 +1330,11 @@ fun TvLyricsSourcesDialog(onDismiss: () -> Unit) {
     }
 }
 
-/** Puts one section of this TV's customization, or all of it, back to the defaults; asks first. */
 @Composable
 fun TvCustomizationResetDialog(onDismiss: () -> Unit) {
     val sections = app.ciel.haze.data.customization.Section.entries.filter { s ->
         app.ciel.haze.data.customization.CustomizationSchema.section(s).any { app.ciel.haze.data.customization.Platform.Tv in it.platforms }
     }
-    // null inside the pair means "everything"; the outer null means nothing picked yet.
     var picked by remember { mutableStateOf<Pair<app.ciel.haze.data.customization.Section?, String>?>(null) }
     val choice = picked
     if (choice == null) {

@@ -10,14 +10,12 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Persistable controls for the slow stereo orbit effect. */
 data class EightDSettings(
     val enabled: Boolean = false,
     val rotationSpeedHz: Float = 0.15f,
     val depth: Float = 0.85f,
 )
 
-/** Float32 adaptation of the supplied 8D effect, owned by one player/sink. */
 class EightDAudioProcessor : FloatAudioProcessor {
     @Volatile var settings = EightDSettings()
 

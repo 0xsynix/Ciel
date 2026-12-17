@@ -6,11 +6,6 @@ import app.ciel.haze.data.netease.NeteaseClient
 import app.ciel.haze.data.netease.NeteaseError
 import app.ciel.haze.data.netease.NeteaseTrack
 
-/**
- * NetEase Cloud Music as a catalogue: search and streams for the signed-in
- * account. What the account isn't entitled to comes back as a preview clip,
- * which is a miss here, never played as the song.
- */
 class NeteaseSource(
     override val config: SourceConfig,
     private val client: () -> NeteaseClient = NeteaseAccount::client,
@@ -50,7 +45,6 @@ class NeteaseSource(
         val id = trackId.toLongOrNull() ?: return null
         val url = client().songUrl(id, levelFor(request)) ?: return null
         if (url.trial) return null
-        // Lossless asked for: a lossy substitute is a miss, so the resolver can look elsewhere.
         if (request == StreamRequest.Lossless && url.level !in LOSSLESS_LEVELS) return null
         val codec = url.url.substringBefore('?').substringAfterLast('.', "").lowercase().takeIf { it.isNotEmpty() }
         return SourceStream(
@@ -60,7 +54,6 @@ class NeteaseSource(
     }
 
     companion object {
-        /** A NetEase track as a queueable [Song] that plays back through the source [configId]. */
         fun song(configId: String, t: NeteaseTrack): Song {
             val seconds = (t.durationMs / 1000).toInt()
             return Song(

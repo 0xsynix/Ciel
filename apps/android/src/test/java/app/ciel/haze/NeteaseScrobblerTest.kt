@@ -36,7 +36,6 @@ class NeteaseScrobblerTest {
         assertEquals(emptyList<Pair<Long, Int>>(), sent)
         scope.advanceTimeBy(2_000); scope.runCurrent()
         assertEquals(listOf(42L to 200), sent)
-        // Pausing and resuming the same track does not send it again.
         s.onPlayerStateChanged(false, song("42"), 200_000)
         s.onPlayerStateChanged(true, song("42"), 200_000)
         scope.advanceTimeBy(300_000); scope.runCurrent()

@@ -14,9 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
-/** What the NetEase rows on Home (phone and TV) show; null config means draw nothing. */
 class NeteaseHomeState(val configId: String?, val charts: List<NeteaseChart>, val daily: List<Song>) {
-    /** A chart's songs as a queue, or empty when NetEase won't give them. */
     suspend fun chartSongs(chart: NeteaseChart): List<Song> {
         val id = configId ?: return emptyList()
         return withContext(Dispatchers.IO) {
@@ -25,17 +23,11 @@ class NeteaseHomeState(val configId: String?, val charts: List<NeteaseChart>, va
     }
 }
 
-/** One load per (source, signed-in) pair for the whole process: Home's rows leave composition on scroll, and NetEase throttles repeat calls. */
 private object NeteaseHomeCache {
     val state = MutableStateFlow(NeteaseHomeState(null, emptyList(), emptyList()))
     var loadedFor: Pair<String, Boolean>? = null
 }
 
-/**
- * Charts and, signed in, daily picks while "Show NetEase features" is on and
- * the NetEase source is enabled. A row that fails to load comes back empty;
- * when both do, the next visit to Home tries again.
- */
 @Composable
 fun rememberNeteaseHome(): NeteaseHomeState {
     val on by AppSettings.neteaseFeatures.collectAsStateWithLifecycle()
@@ -47,7 +39,7 @@ fun rememberNeteaseHome(): NeteaseHomeState {
         configId ?: return@LaunchedEffect
         val key = configId to session.signedIn
         if (NeteaseHomeCache.loadedFor == key) return@LaunchedEffect
-        NeteaseHomeCache.loadedFor = key // the phone and TV rows may both ask; one load
+        NeteaseHomeCache.loadedFor = key
         var loaded = false
         try {
             val client = NeteaseAccount.client()
@@ -60,7 +52,6 @@ fun rememberNeteaseHome(): NeteaseHomeState {
             NeteaseHomeCache.state.value = NeteaseHomeState(configId, charts, daily)
             loaded = charts.isNotEmpty() || daily.isNotEmpty()
         } finally {
-            // Cancelled (scrolled away) or nothing came back: let the next showing load again.
             if (!loaded && NeteaseHomeCache.loadedFor == key) NeteaseHomeCache.loadedFor = null
         }
     }

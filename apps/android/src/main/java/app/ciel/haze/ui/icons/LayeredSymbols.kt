@@ -19,13 +19,7 @@ import com.composables.sfsymbols.SfSymbolIcon
 import com.composables.sfsymbols.SfWeight
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Apple's own symbol behind each drawn icon, so it can bounce by Apple's real
- * layers ([SymbolMotion.layered]). Android 12+ only; below that, and for any icon
- * with no symbol here, the drawn bounce stays.
- */
 internal object LayeredSymbols {
-    /** Glyphs drawn by hand rather than taken from the library: the tabs and the player's. */
     private val drawn: Map<ImageVector, String> by lazy {
         mapOf(
             CielIcons.Home to "music.note.house.fill",
@@ -47,7 +41,6 @@ internal object LayeredSymbols {
         )
     }
 
-    /** "gearshape.2.fill" → "gearshape2fill": what the library's vector names reduce to as well. */
     private val byKey: Map<String, SfSymbol> by lazy { SfSymbol.all.associateBy { key(it.name) } }
     private val found = ConcurrentHashMap<ImageVector, Any>()
     private val NONE = Any()
@@ -64,13 +57,10 @@ internal object LayeredSymbols {
 
     fun install() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        // Built off the main thread: indexing ~9,000 names should not hold up a first frame.
         Thread({ runCatching { byKey } }, "sf-symbol-index").start()
         SymbolMotion.layered = layered@{ icon, description, modifier, tint, bounces ->
             val symbol = remember(icon) { runCatching { symbolFor(icon) }.getOrNull() } ?: return@layered false
             val color = tint.takeOrElse { LocalContentColor.current }
-            // The icon's own size, as the drawn icon takes it, with the symbol drawn
-            // smaller inside so a bounce has room to grow without being cut off.
             BoxWithConstraints(modifier.size(icon.defaultWidth, icon.defaultHeight), contentAlignment = Alignment.Center) {
                 SfSymbolIcon(
                     symbol = symbol,
@@ -86,7 +76,6 @@ internal object LayeredSymbols {
         }
     }
 
-    /** The symbol's share of its box; the rest is headroom for the bounce. */
     private const val BOUNCE_ROOM = 0.8f
     private const val LIBRARY_PREFIX = "Monochrome.SF"
 }

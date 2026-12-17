@@ -66,20 +66,9 @@ import app.ciel.haze.ui.theme.rememberArtworkPalette
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * YouTube Music's "Mixed for you" cards, laid out the way Apple Music lays out
- * its stations rather than as the web player's one undivided grid.
- *
- * The page is a single flat list of mixes, and it sorts itself into three kinds
- * by name (see [groupMixes]): the handful of named mixes everyone gets, the
- * My Mixes made from this listener's taste, and the mood mixes. Each kind gets
- * the shape that suits how many there are and how personal they are — tiles,
- * a feature carousel, and a shelf per mood.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MixesScreen(
-    /** The large heading, drawn where Explore and Library draw theirs; null for none. */
     title: String?,
     state: UiState<List<KeyedMix>>,
     signedIn: Boolean,
@@ -92,9 +81,7 @@ fun MixesScreen(
     pullState: PullToRefreshState,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    /** Holding a card: the playlist menu, as on Home. */
     onItemLongPress: ((ShelfItem) -> Unit)? = null,
-    /** One station per artist from recent listening, each a song to start a radio from. */
     recentStations: List<ShelfItem> = emptyList(),
 ) {
     val sections = remember(state) { (state as? UiState.Success)?.data?.let(::groupMixes) }
@@ -115,8 +102,6 @@ fun MixesScreen(
                         text = title,
                         style = MaterialTheme.typography.displayLarge,
                         color = MaterialTheme.colorScheme.onBackground,
-                        // Explore's exact spacing, so the heading stays put when
-                        // switching between the tabs that carry one.
                         modifier = Modifier.padding(
                             start = PAGE_GUTTER,
                             end = PAGE_GUTTER,
@@ -164,8 +149,6 @@ fun MixesScreen(
                                 )
                             }
                         }
-                        // A shelf per mood, its Supermix first — Home's own shelf,
-                        // so these rows read exactly like the feed's.
                         sections.moods.forEach { mood ->
                             item(key = "mood:${mood.key}") {
                                 Shelf(
@@ -182,7 +165,6 @@ fun MixesScreen(
     }
 }
 
-/** A station started from a recent song: its cover under a dark fade, the radio mark, and "<artist> Radio". */
 @Composable
 private fun RecentStationCard(item: ShelfItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
@@ -231,10 +213,6 @@ private fun RecentStationCard(item: ShelfItem, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/**
- * The named mixes as square tiles, three across (six on a wide screen), the
- * way Apple Music opens with its stations.
- */
 @Composable
 private fun StationGrid(
     items: List<ShelfItem>,
@@ -259,7 +237,6 @@ private fun StationGrid(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    // Keeps a short last row's tiles the same size as the rest.
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -267,16 +244,6 @@ private fun StationGrid(
     }
 }
 
-/**
- * One named mix, as a station: its artwork blurred down to colour alone, the
- * Ciel mark in the middle, and its name along the foot.
- *
- * The blur is had twice over. The artwork is loaded tiny, so stretching it to
- * the tile already loses every edge — which is the whole effect on Android
- * below 12, where [blur] draws nothing. On 12 and up the blur on top smooths
- * the stretched pixels into a wash. It is scaled past the tile so the blur's
- * soft rim falls outside the clip.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StationTile(
@@ -307,14 +274,11 @@ private fun StationTile(
                 }
                 .blur(TILE_BLUR_RADIUS),
         )
-        // A light veil, so a pale wash still carries the white mark and name.
         Box(
             Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = TILE_VEIL_ALPHA)),
         )
-        // The mark is centred in the room the name leaves above it, not in the
-        // whole tile, so it sits in the middle of what is actually empty.
         Column(Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
@@ -348,11 +312,6 @@ private fun StationTile(
     }
 }
 
-/**
- * Cards a size up from Home's, each with its caption on a band tinted from its
- * own artwork — Apple Music's On Air Now, at a fixed width so a tablet shows
- * more of them rather than the same few blown up.
- */
 @Composable
 private fun FeatureCarousel(
     title: String,
@@ -417,8 +376,6 @@ private fun FeatureCard(
                 text = localizeCardSubtitle(item.subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.onBackgroundVariant,
-                // Two lines held even when the credit is short, so every card
-                // in the row stands the same height.
                 minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -427,15 +384,8 @@ private fun FeatureCard(
     }
 }
 
-/**
- * One mood's mixes: its Supermix first, then the numbered ones in order.
- *
- * @property key the mood's English name, lower-case — stable across languages.
- * @property name the heading, in the language the mixes are shown in.
- */
 internal data class MoodMixes(val key: String, val name: String, val items: List<ShelfItem>)
 
-/** The mixes sorted into the page's three kinds; see [groupMixes]. */
 internal class MixSections(
     val stations: List<ShelfItem>,
     val yours: List<ShelfItem>,
@@ -444,28 +394,10 @@ internal class MixSections(
     val isEmpty: Boolean get() = stations.isEmpty() && yours.isEmpty() && moods.isEmpty()
 }
 
-/**
- * Sorts the "Mixed for you" cards by name, since the page itself lists them in
- * one undivided run.
- *
- * Sorted by each card's English title, which says what kind of mix it is in
- * every language the app is shown in; the cards keep their own titles to show.
- *
- * - The named mixes ([SIGNATURE_MIXES]) become the tiles, in a fixed order.
- * - A mood's mixes — "Feel Good Supermix", "Feel Good Mix 1", "Feel Good Mix
- *   2" — are gathered under the name in front of them, in the order the page
- *   first names each mood; the heading is worked out from the shown titles
- *   (see [moodHeading]).
- * - Everything else is the listener's own: the My Mixes, which YouTube titles
- *   by what they sound like ("Modern Punjabi Beats") rather than by number.
- */
 internal fun groupMixes(mixes: List<KeyedMix>): MixSections {
     val unique = mixes.distinctBy { it.item.browseId ?: it.item.title }
     val stations = mutableListOf<Pair<Int, ShelfItem>>()
     val yours = mutableListOf<ShelfItem>()
-    // Keyed by the lower-cased English name; the value keeps the English
-    // name as the page first spelled it. A Supermix sorts ahead of the
-    // numbered mixes, as number zero.
     val moods = LinkedHashMap<String, Pair<String, MutableList<Pair<Int, ShelfItem>>>>()
     fun addMood(name: String, order: Int, item: ShelfItem) {
         moods.getOrPut(name.lowercase()) { name to mutableListOf() }.second += order to item
@@ -499,18 +431,6 @@ internal fun groupMixes(mixes: List<KeyedMix>): MixSections {
     )
 }
 
-/**
- * A mood row's heading, in the language its mixes are shown in.
- *
- * Shown in English, it is the mood's own name ("Feel Good"). In any other
- * language there is no word list to look the mood up in, so it is read off
- * the mixes themselves: what their shown titles have in common up to the
- * number — "Chill-Mix 1" and "Chill-Mix 2" give "Chill-Mix", "Mix Détente 1"
- * and "Mix Détente 2" give "Mix Détente". Wherever the language puts the
- * mood's name, the numbered mixes all carry it and differ only in the number.
- * With one numbered mix, its title loses the number; with none, the
- * Supermix's title is the heading as it stands.
- */
 private fun moodHeading(
     englishName: String,
     members: List<Pair<Int, ShelfItem>>,
@@ -524,42 +444,32 @@ private fun moodHeading(
         numbered.size == 1 -> numbered.single()
         else -> members.firstOrNull()?.second?.title?.trim().orEmpty()
     }.trimEnd { !it.isLetter() }
-    // Too little left to name anything — titles that differ before the
-    // number does. The first mix's own title still says which mood it is.
     return heading.takeIf { it.length >= 2 }
         ?: members.firstOrNull()?.second?.title?.trim()
         ?: englishName
 }
 
-/** The named mixes' English titles, lower-case, in the order the tiles show them. */
 private val SIGNATURE_MIXES = listOf(
     "my supermix", "discover mix", "new release mix", "replay mix", "archive mix", "liked music",
 )
 
-/** "Feel Good Supermix" → "Feel Good". "My Supermix" is a tile, matched before this. */
 private val MOOD_SUPERMIX = Regex("""^(.+?)\s+supermix$""", RegexOption.IGNORE_CASE)
 
-/** "Feel Good Mix 2" → "Feel Good", 2. */
 private val NUMBERED_MIX = Regex("""^(.+?)\s+mix\s*(\d+)$""", RegexOption.IGNORE_CASE)
 
 private val TILE_SPACING = 12.dp
 private val TILE_CORNER = 12.dp
 private val WIDE_GRID_WIDTH = 600.dp
 
-/** Small enough that stretching it to a tile leaves only colour. */
 private const val TILE_BLUR_ART_PX = 48
 private val TILE_BLUR_RADIUS = 24.dp
 
-/** How far past the tile the blurred art is drawn, so its soft rim is clipped off. */
 private const val TILE_BLUR_OVERSCAN = 1.5f
 private const val TILE_VEIL_ALPHA = 0.18f
 
-/** The mark's width against the tile's. */
 private const val TILE_LOGO_FRACTION = 0.42f
 
-/** ic_logo's viewport, 730 x 484 — see HomeTitle. */
 private const val LOGO_ASPECT = 1f
 
-/** One fixed width on every screen; about one and a half Home cards. */
 private val FEATURE_CARD_WIDTH = 240.dp
 private val FEATURE_CORNER = 14.dp

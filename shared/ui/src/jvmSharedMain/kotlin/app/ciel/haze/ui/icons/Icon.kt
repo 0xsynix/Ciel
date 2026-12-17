@@ -39,23 +39,11 @@ import kotlin.math.exp
 import kotlin.math.sin
 import androidx.compose.material3.Icon as MaterialIcon
 
-/**
- * Where SF Symbols are installed (Android and TV), an icon bounces layer by
- * layer, as Apple's `.bounce.byLayer` does, each time it comes on screen, is tapped, its
- * symbol changes or its bounceKey does. Desktop keeps Material icons and draws
- * them still.
- */
 object SymbolMotion {
     @Volatile var enabled: Boolean = false
 
-    /** Transport controls, chevrons and ellipses are tapped too often to animate. */
     @Volatile var still: Set<ImageVector> = emptySet()
 
-    /**
-     * Draws an icon from Apple's own symbol layers and bounces them each time
-     * `bounces` grows; false when it has no symbol for the icon, which then keeps
-     * the drawn bounce below. Installed on Android 12+ only.
-     */
     @Volatile var layered: (@Composable (icon: ImageVector, description: String?, modifier: Modifier, tint: Color, bounces: Int) -> Boolean)? = null
 }
 
@@ -65,24 +53,19 @@ fun Icon(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current,
-    /** Bounces again whenever this changes, as a tab does when it is picked. */
     bounceKey: Any? = null,
 ) {
     if (!SymbolMotion.enabled || imageVector in SymbolMotion.still) {
         MaterialIcon(imageVector, contentDescription, modifier, tint)
         return
     }
-    // Like the mood cards: only the system's "remove animations" stops it, not the app's Reduce animation.
     val systemScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor
     val reduceMotion by rememberUpdatedState(systemScale == 0f)
     val bounces = remember { mutableIntStateOf(0) }
-    // Coming on screen is handled below; this is a change of symbol or bounceKey while shown.
     val first = remember { booleanArrayOf(true) }
     LaunchedEffect(imageVector, bounceKey) {
         if (first[0]) first[0] = false else if (!reduceMotion) bounces.intValue++
     }
-    // Every time it comes into view, scrolling included: lists build rows before
-    // they are on screen, so a bounce on first composition would play unseen.
     val tapping = modifier.onVisibilityChanged(minFractionVisible = 0.5f) { visible ->
         if (visible && !reduceMotion) bounces.intValue++
     }.pointerInput(Unit) {
@@ -116,12 +99,6 @@ fun Icon(
     MaterialIcon(painter, contentDescription, tapping, tint)
 }
 
-/**
- * Gives what follows [room] more space on every side without moving anything
- * else: a blend or offscreen layer applied after it is that much larger, so a
- * bouncing icon inside isn't cut off at its own edges. Follow the layer with
- * `.padding(room)` so the icon keeps its size.
- */
 fun Modifier.bounceRoom(room: Dp = BOUNCE_ROOM): Modifier = layout { measurable, constraints ->
     val r = room.roundToPx()
     val placeable = measurable.measure(constraints.offset(2 * r, 2 * r))
@@ -145,17 +122,12 @@ private const val LAYER_STAGGER = 90
 
 internal fun bounceMillis(layers: Int) = LAYER_MILLIS + LAYER_STAGGER * (layers - 1).coerceAtLeast(0)
 
-/** The layers are the children of the first group that has more than one. */
 internal fun layerCount(group: VectorGroup): Int {
     var g = group
     while (g.size == 1 && g[0] is VectorGroup) g = g[0] as VectorGroup
     return g.size.coerceAtLeast(1)
 }
 
-/**
- * Layer [index]'s scale at [progress] through the whole effect: a quick swell
- * that settles back, each layer starting [LAYER_STAGGER] ms after the one before.
- */
 internal fun layerScale(index: Int, layers: Int, progress: Float): Float {
     if (progress <= 0f || progress >= 1f) return 1f
     val total = bounceMillis(layers).toFloat()
@@ -164,10 +136,6 @@ internal fun layerScale(index: Int, layers: Int, progress: Float): Float {
     return 1f + 0.2f * sin(PI * 1.5 * t).toFloat() * exp(-2.5f * t)
 }
 
-/**
- * Draws [group] as it is, wrapping each layer in a scale about the symbol's
- * foot, the way a bounce pushes up from its baseline.
- */
 @Composable
 @VectorComposable
 private fun Bouncing(group: VectorGroup, progress: Float, pivotX: Float, pivotY: Float, layerParent: Boolean) {
@@ -201,7 +169,6 @@ private fun Node(node: VectorNode, progress: Float, pivotX: Float, pivotY: Float
             translationY = node.translationY,
             clipPathData = node.clipPathData,
         ) {
-            // The pivot is in the viewport's space; undo this group's own move and scale.
             val px = (pivotX - node.translationX - node.pivotX) / node.scaleX + node.pivotX
             val py = (pivotY - node.translationY - node.pivotY) / node.scaleY + node.pivotY
             Bouncing(node, progress, px, py, layerParent)

@@ -9,11 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Albums and playlists saved, and artists followed, while signed out: kept on
- * this device as the cards Library draws, since there is no account to hold them.
- * Newest first.
- */
 object GuestLibrary {
     private const val KEY_SAVED = "saved"
     private const val KEY_FOLLOWED = "followed"
@@ -33,13 +28,10 @@ object GuestLibrary {
     fun isSaved(browseId: String): Boolean = _saved.value.any { it.browseId == browseId }
     fun isFollowed(browseId: String): Boolean = _followed.value.any { it.browseId == browseId }
 
-    /** Returns whether [item] is saved now. */
     fun toggleSaved(item: ShelfItem): Boolean = toggle(_saved, KEY_SAVED, item)
 
-    /** Returns whether [item] is followed now. */
     fun toggleFollowed(item: ShelfItem): Boolean = toggle(_followed, KEY_FOLLOWED, item)
 
-    /** Adds the cards not already here; returns how many were added. */
     @Synchronized
     fun merge(saved: List<ShelfItem>, followed: List<ShelfItem>): Int =
         add(_saved, KEY_SAVED, saved) + add(_followed, KEY_FOLLOWED, followed)

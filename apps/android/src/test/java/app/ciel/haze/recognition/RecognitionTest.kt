@@ -15,7 +15,6 @@ class RecognitionTest {
 
     @Test fun noisyClipStillScoresWellAboveUnrelatedAudio() {
         val rnd = Random(3)
-        // Flip about a fifth of the bits, roughly what a phone mic in a room does.
         val clip = IntArray(160) { i -> var v = song[500 + i]; repeat(6) { v = v xor (1 shl rnd.nextInt(32)) }; v }
         val unrelated = IntArray(160) { rnd.nextInt() }
         val hit = FingerprintMatch.similarity(clip, song)

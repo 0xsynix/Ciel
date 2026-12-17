@@ -17,7 +17,6 @@
 namespace signalsmith { namespace linear {
 
 namespace _impl {
-	// Helpers for complex arithmetic, ignoring the NaN/Inf edge-cases you get without `-ffast-math`
 	template<class V>
 	void complexMul(std::complex<V> *a, const std::complex<V> *b, const std::complex<V> *c, size_t size) {
 		for (size_t i = 0; i < size; ++i) {
@@ -51,7 +50,6 @@ namespace _impl {
 		}
 	}
 
-	// Input: aStride elements next to each other -> output with bStride
 	template<size_t aStride, class V>
 	void interleaveCopy(const V *a, V *b, size_t bStride) {
 		for (size_t bi = 0; bi < bStride; ++bi) {
@@ -100,7 +98,6 @@ namespace _impl {
 	}
 }
 
-/// Fairly simple and very portable power-of-2 FFT
 template<typename Sample>
 struct SimpleFFT {
 	using Complex = std::complex<Sample>;
@@ -171,17 +168,14 @@ private:
 		};
 	}
 
-	// Calculate a [size]-point FFT, where each element is a block of [stride] values
 	template<bool inverse>
 	void fftPass(size_t size, size_t stride, const Complex *input, Complex *output, Complex *working) {
 		if (size/4 > 1) {
-			// Calculate four quarter-size FFTs
 			fftPass<inverse>(size/4, stride*4, input, working, output);
 			combine4<inverse>(size, stride, working, output);
 		} else if (size == 4) {
 			combine4<inverse>(4, stride, input, output);
 		} else {
-			// 2-point FFT
 			for (size_t s = 0; s < stride; ++s) {
 				Complex a = input[s];
 				Complex b = input[s + stride];
@@ -191,7 +185,6 @@ private:
 		}
 	}
 
-	// Combine interleaved results into a single spectrum
 	template<bool inverse>
 	void combine4(size_t size, size_t stride, const Complex *input, Complex *output) const {
 		auto twiddleStep = working.size()/size;
@@ -224,17 +217,14 @@ private:
 		}
 	}
 
-	// The same thing, but translated for split-complex input/output
 	template<bool inverse>
 	void fftPass(size_t size, size_t stride, const Sample *inputR, const Sample *inputI, Sample *outputR, Sample *outputI, Sample *workingR, Sample *workingI) const {
 		if (size/4 > 1) {
-			// Calculate four quarter-size FFTs
 			fftPass<inverse>(size/4, stride*4, inputR, inputI, workingR, workingI, outputR, outputI);
 			combine4<inverse>(size, stride, workingR, workingI, outputR, outputI);
 		} else if (size == 4) {
 			combine4<inverse>(4, stride, inputR, inputI, outputR, outputI);
 		} else {
-			// 2-point FFT
 			for (size_t s = 0; s < stride; ++s) {
 				Sample ar = inputR[s], ai = inputI[s];
 				Sample br = inputR[s + stride], bi = inputI[s + stride];
@@ -246,7 +236,6 @@ private:
 		}
 	}
 
-	// Combine interleaved results into a single spectrum
 	template<bool inverse>
 	void combine4(size_t size, size_t stride, const Sample *inputR, const Sample *inputI, Sample *outputR, Sample *outputI) const {
 		auto twiddleStep = working.size()/size;
@@ -284,16 +273,14 @@ private:
 	}
 };
 
-/// A power-of-2 only FFT, specialised with platform-specific fast implementations where available
 template<typename Sample>
 struct Pow2FFT {
-	static constexpr bool prefersSplit = true; // whether this FFT implementation is faster when given split-complex inputs
+	static constexpr bool prefersSplit = true;
 	using Complex = std::complex<Sample>;
 	
 	Pow2FFT(size_t size=0) {
 		resize(size);
 	}
-	// Allow move, but not copy
 	Pow2FFT(const Pow2FFT &other) = delete;
 	Pow2FFT(Pow2FFT &&other) : tmp(std::move(other.tmp)), simpleFFT(std::move(other.simpleFFT)) {}
 	
@@ -321,7 +308,6 @@ private:
 	SimpleFFT<Sample> simpleFFT;
 };
 
-/// An FFT which can handle multiples of 3 and 5, and can be computed in chunks
 template<typename Sample, bool splitComputation=false>
 struct SplitFFT {
 	using Complex = std::complex<Sample>;
@@ -334,7 +320,7 @@ struct SplitFFT {
 		size_t pow2 = 1;
 		while (pow2 < 16 && pow2 < size) pow2 *= 2;
 		while (pow2*8 < size) pow2 *= 2;
-		size_t multiple = (size + pow2 - 1)/pow2; // will be 1-8
+		size_t multiple = (size + pow2 - 1)/pow2;
 		if (multiple == 7) ++multiple;
 		return multiple*pow2;
 	}
@@ -352,7 +338,6 @@ struct SplitFFT {
 		plan.resize(0);
 		if (!size) return;
 		
-		// Inner size = largest power of 2 such that either the inner size >= minInnerSize, or we have the target number of splits
 		while (!(outerSize&1) && (outerSize > maxSplit || innerSize < minInnerSize)) {
 			innerSize *= 2;
 			outerSize /= 2;
@@ -748,7 +733,7 @@ private:
 		for (size_t i = 0; i < innerSize; ++i) {
 			Complex a = f0[i], b = f1[i], c = f2[i], d = f3[i], e = f4[i];
 
-			Complex be0 = b + e, be1 = {e.imag() - b.imag(), b.real() - e.real()}; // (b - e)*i
+			Complex be0 = b + e, be1 = {e.imag() - b.imag(), b.real() - e.real()};
 			Complex cd0 = c + d, cd1 = {d.imag() - c.imag(), c.real() - d.real()};
 			
 			Complex bcde01 = be0*tw1r + cd0*tw2r;
@@ -865,7 +850,6 @@ private:
 template<typename Sample, bool splitComputation=false>
 using FFT = SplitFFT<Sample, splitComputation>;
 
-// Wraps a complex FFT into a real one
 template<typename Sample, class ComplexFFT=Pow2FFT<Sample>>
 struct SimpleRealFFT {
 	using Complex = std::complex<Sample>;
@@ -940,20 +924,16 @@ private:
 	std::vector<Complex> tmpTime, tmpFreq;
 };
 
-/// A default power-of-2 FFT, specialised with platform-specific fast implementations where available
 template<typename Sample>
 struct Pow2RealFFT : public SimpleRealFFT<Sample> {
 	static constexpr bool prefersSplit = SimpleRealFFT<Sample>::prefersSplit;
 	
 	using SimpleRealFFT<Sample>::SimpleRealFFT;
 
-	// Prevent copying, since it might be a problem for specialisations
 	Pow2RealFFT(const Pow2RealFFT &other) = delete;
-	// Pass move-constructor through, just to be explicit about it
 	Pow2RealFFT(Pow2RealFFT &&other) : SimpleRealFFT<Sample>(std::move(other)) {}
 };
 
-/// A Real FFT which can handle multiples of 3 and 5, and can be computed in chunks
 template<typename Sample, bool splitComputation=false, bool halfBinShift=false>
 struct RealFFT {
 	using Complex = std::complex<Sample>;
@@ -977,7 +957,7 @@ struct RealFFT {
 		
 		if (!halfBinShift) {
 			for (size_t i = 0; i < twiddles.size(); ++i) {
-				Sample rotPhase = i*(-2*M_PI/size) - M_PI/2; // bake rotation by (-i) into twiddles
+				Sample rotPhase = i*(-2*M_PI/size) - M_PI/2;
 				twiddles[i] = std::polar(Sample(1), rotPhase);
 			}
 		} else {
@@ -1036,7 +1016,7 @@ struct RealFFT {
 
 				size_t startI = halfBinShift ? 0 : 1;
 				size_t endI = hSize/2 + 1;
-				if (splitComputation) { // Do this last twiddle in two halves
+				if (splitComputation) {
 					if (step == complexFft.steps()) {
 						endI = (startI + endI)/2;
 					} else {
@@ -1079,7 +1059,7 @@ struct RealFFT {
 			} else {
 				if (!halfBinShift) {
 					Complex bin0 = tmpFreq[0];
-					freq[0] = { // pack DC & Nyquist together
+					freq[0] = {
 						bin0.real() + bin0.imag(),
 						bin0.real() - bin0.imag()
 					};
@@ -1088,7 +1068,7 @@ struct RealFFT {
 				size_t hSize = complexFft.size();
 				size_t startI = halfBinShift ? 0 : 1;
 				size_t endI = hSize/2 + 1;
-				if (splitComputation) { // Do this last twiddle in two halves
+				if (splitComputation) {
 					if (step == complexFft.steps()) {
 						endI = (startI + endI)/2;
 					} else {
@@ -1101,7 +1081,7 @@ struct RealFFT {
 
 					Complex odd = (tmpFreq[i] + std::conj(tmpFreq[conjI]))*Sample(0.5);
 					Complex evenI = (tmpFreq[i] - std::conj(tmpFreq[conjI]))*Sample(0.5);
-					Complex evenRotMinusI = { // twiddle includes a factor of -i
+					Complex evenRotMinusI = {
 						evenI.real()*twiddle.real() - evenI.imag()*twiddle.imag(),
 						evenI.imag()*twiddle.real() + evenI.real()*twiddle.imag()
 					};
@@ -1147,7 +1127,7 @@ struct RealFFT {
 
 			size_t startI = halfBinShift ? 0 : 1;
 			size_t endI = hSize/2 + 1;
-			if (splitComputation) { // Do this last twiddle in two halves
+			if (splitComputation) {
 				if (step == complexFft.steps()) {
 					endI = (startI + endI)/2;
 				} else {
@@ -1193,7 +1173,7 @@ struct RealFFT {
 				}
 				size_t startI = halfBinShift ? 0 : 1;
 				size_t endI = hSize/2 + 1;
-				if (splitComputation) { // Do this first twiddle in two halves
+				if (splitComputation) {
 					if (splitFirst) {
 						endI = (startI + endI)/2;
 					} else {
@@ -1206,7 +1186,7 @@ struct RealFFT {
 
 					Complex odd = freq[i] + std::conj(freq[conjI]);
 					Complex evenRotMinusI = freq[i] - std::conj(freq[conjI]);
-					Complex evenI = { // Conjugate twiddle
+					Complex evenI = {
 						evenRotMinusI.real()*twiddle.real() + evenRotMinusI.imag()*twiddle.imag(),
 						evenRotMinusI.imag()*twiddle.real() - evenRotMinusI.real()*twiddle.imag()
 					};
@@ -1248,7 +1228,7 @@ struct RealFFT {
 				size_t hSize = complexFft.size();
 				size_t startI = halfBinShift ? 0 : 1;
 				size_t endI = hSize/2 + 1;
-				if (splitComputation) { // Do this first twiddle in two halves
+				if (splitComputation) {
 					if (splitFirst) {
 						endI = (startI + endI)/2;
 					} else {
@@ -1261,7 +1241,7 @@ struct RealFFT {
 
 					Complex odd = freq[i] + std::conj(freq[conjI]);
 					Complex evenRotMinusI = freq[i] - std::conj(freq[conjI]);
-					Complex evenI = { // Conjugate twiddle
+					Complex evenI = {
 						evenRotMinusI.real()*twiddle.real() + evenRotMinusI.imag()*twiddle.imag(),
 						evenRotMinusI.imag()*twiddle.real() - evenRotMinusI.real()*twiddle.imag()
 					};
@@ -1270,7 +1250,6 @@ struct RealFFT {
 					tmpFreq[conjI] = {odd.real() - evenI.real(), evenI.imag() - odd.imag()};
 				}
 			} else if (step < complexFft.steps()) {
-				// Can't just use time as (Complex *), since it might not be aligned properly
 				complexFft.ifft(step, tmpFreq.data(), canUseTime ? (Complex *)time : tmpTime.data());
 			} else {
 				size_t hSize = complexFft.size();
@@ -1306,7 +1285,7 @@ struct RealFFT {
 			}
 			size_t startI = halfBinShift ? 0 : 1;
 			size_t endI = hSize/2 + 1;
-			if (splitComputation) { // Do this first twiddle in two halves
+			if (splitComputation) {
 				if (splitFirst) {
 					endI = (startI + endI)/2;
 				} else {
@@ -1321,7 +1300,7 @@ struct RealFFT {
 
 				Complex odd = {fir + fcir, fii - fcii};
 				Complex evenRotMinusI = {fir - fcir, fii + fcii};
-				Complex evenI = { // Conjugate twiddle
+				Complex evenI = {
 					evenRotMinusI.real()*twiddle.real() + evenRotMinusI.imag()*twiddle.imag(),
 					evenRotMinusI.imag()*twiddle.real() - evenRotMinusI.real()*twiddle.imag()
 				};
@@ -1332,7 +1311,6 @@ struct RealFFT {
 				tmpFreqI[conjI] = evenI.imag() - odd.imag();
 			}
 		} else if (step < complexFft.steps()) {
-			// Can't just use time as (Complex *), since it might not be aligned properly
 			complexFft.ifft(step, tmpFreqR, tmpFreqI, tmpTimeR, tmpTimeI);
 		} else {
 			if (halfBinShift) {
@@ -1362,9 +1340,8 @@ private:
 template<typename Sample, bool splitComputation=false>
 using ModifiedRealFFT = RealFFT<Sample, splitComputation, true>;
 
-}} // namespace
+}}
 
-// Override `Pow2FFT` / `Pow2RealFFT` templates with faster implementations
 #if defined(SIGNALSMITH_USE_PFFFT) || defined(SIGNALSMITH_USE_PFFFT_DOUBLE)
 #	if defined(SIGNALSMITH_USE_PFFFT)
 #		include "./platform/fft-pffft.h"
@@ -1379,8 +1356,7 @@ using ModifiedRealFFT = RealFFT<Sample, splitComputation, true>;
 #elif defined(SIGNALSMITH_USE_CMSISDSP)
 #	include "./platform/fft-cmsisdsp.h"
 #elif defined(SIGNALSMITH_USE_XSIMD)
-//	This is the same as the basic one
 #	include "./platform/fft-linear.h"
 #endif
 
-#endif // include guard
+#endif

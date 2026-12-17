@@ -52,6 +52,6 @@ inline bool DecompressFingerprintHeader(const std::string &input, size_t &size, 
 	return ok;
 }
 
-}; // namespace chromaprint
+};
 
 #endif

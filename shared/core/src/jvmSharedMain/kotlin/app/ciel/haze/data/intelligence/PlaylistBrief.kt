@@ -2,7 +2,6 @@ package app.ciel.haze.data.intelligence
 
 import kotlinx.serialization.Serializable
 
-/** How a playlist's energy should move from first song to last. */
 @Serializable
 enum class EnergyCurve { STEADY, BUILD, PEAK, WIND_DOWN }
 
@@ -12,13 +11,6 @@ enum class ExplicitPreference { ANY, CLEAN }
 @Serializable
 enum class VocalPreference { ANY, VOCAL, INSTRUMENTAL }
 
-/**
- * What the listener asked for, in a shape Ciel can act on and the listener can
- * edit before anything is searched. Versioned because drafts are saved.
- *
- * [discovery] runs from 0 (songs you know) to 1 (all new to you);
- * [underground] from 0 (the hits) to 1 (deep cuts).
- */
 @Serializable
 data class PlaylistBrief(
     val version: Int = VERSION,
@@ -39,10 +31,8 @@ data class PlaylistBrief(
     val vocals: VocalPreference = VocalPreference.ANY,
     val allowVariants: Boolean = false,
     val maxPerArtist: Int = 3,
-    /** Things the parser was unsure of or found contradictory, worded for the listener. */
     val notes: List<String> = emptyList(),
 ) {
-    /** The same brief with every value pulled into range and contradictions noted. */
     fun validated(): PlaylistBrief {
         val notes = notes.toMutableList()
         val clash = genres.filter { g -> avoid.any { it.equals(g, ignoreCase = true) } }

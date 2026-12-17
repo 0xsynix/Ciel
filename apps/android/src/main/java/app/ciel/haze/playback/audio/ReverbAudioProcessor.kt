@@ -8,7 +8,6 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.roundToInt
 
-/** Persistable controls for the room/reverb effect. */
 data class ReverbSettings(
     val enabled: Boolean = false,
     val mix: Float = 0.5f,
@@ -21,7 +20,6 @@ data class ReverbSettings(
     val lowCutHz: Float = 180f,
 )
 
-/** Freeverb-style Float32 processor. Delay memory is allocated only on configure. */
 class ReverbAudioProcessor : FloatAudioProcessor {
     @Volatile var settings = ReverbSettings()
 

@@ -18,19 +18,15 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 enum class SpatialMode {
-    /** Mid/side widening plus a short dulled cross-feed. Ciel's original effect. */
     Widen,
 
-    /** Headphone crossfeed: lows bleed to the far ear, as they would from speakers. */
     Crossfeed,
 
-    /** Two virtual speakers through a spherical-head model (not a measured HRTF). */
     Speakers,
 }
 
 data class SpatialTuning(
     val mode: SpatialMode = SpatialMode.Widen,
-    /** Wet/dry blend, 0 = untouched, 1 = full effect. */
     val amount: Float = 1f,
     val crossfeedCutoffHz: Float = 700f,
     val crossfeedFeedDb: Float = 4.5f,
@@ -44,23 +40,8 @@ data class SpatialTuning(
     )
 }
 
-/**
- * Stereo spatial stage of [app.ciel.haze.playback.audio.DspChain], Float32 and in place.
- *
- * Runs inside the app's own pipeline because the platform
- * [android.media.audiofx.Virtualizer] produced no audible difference on the
- * reference device, likely swallowed by the OEM's own effect chain.
- *
- * Mono and multichannel blocks pass through untouched: the chain is in place,
- * so there is no way to fold 5.1 down to two ears here.
- *
- * Toggling or changing the amount glides over [GlideSeconds] so it never clicks;
- * once the glide has reached zero the stage returns before reading a sample,
- * which keeps the idle chain bit-exact.
- */
 class SpatialAudioProcessor : FloatAudioProcessor {
 
-    /** The effective switch: the user's toggle, forced off for Dolby Atmos by the service. */
     @Volatile
     var enabled: Boolean = false
 
@@ -68,21 +49,18 @@ class SpatialAudioProcessor : FloatAudioProcessor {
     var tuning: SpatialTuning = SpatialTuning()
         set(value) { field = value.normalized() }
 
-    /** True while the effect is on or still gliding out; the chain keeps its limiter engaged meanwhile. */
     val isActive: Boolean get() = enabled || mix > 0f
 
     private var sampleRate = 0
     private var channelCount = 0
     private var mix = 0f
 
-    // Widen
     private var delayLeft = FloatArray(0)
     private var delayRight = FloatArray(0)
     private var delayIndex = 0
     private var lowpassLeft = 0f
     private var lowpassRight = 0f
 
-    // Crossfeed and Speakers, rebuilt off the sample loop only when their parameters change.
     private var crossfeed: Crossfeed? = null
     private var head: HeadRenderer? = null
 
@@ -171,7 +149,6 @@ class SpatialAudioProcessor : FloatAudioProcessor {
         configure(0, 0)
     }
 
-    /** Bauer-style crossfeed. Takes over [previous] state so a slider drag does not click. */
     private class Crossfeed(sampleRate: Int, val cutoff: Float, val feed: Float, previous: Crossfeed?) {
         private val a0Lo: Float
         private val b1Lo: Float
@@ -223,17 +200,10 @@ class SpatialAudioProcessor : FloatAudioProcessor {
         }
     }
 
-    /**
-     * Two speakers at +/- [angle] degrees heard through a rigid sphere
-     * (Brown-Duda head shadow filter plus interaural delay). An analytic model:
-     * no measured HRTF data set is shipped.
-     */
     private class HeadRenderer(sampleRate: Int, val angle: Float, previous: HeadRenderer?) {
-        // Same sample rate is guaranteed: configure() drops the renderer before a rate change.
         private val lineL: FloatArray = previous?.lineL?.copyOf() ?: FloatArray(DelaySize)
         private val lineR: FloatArray = previous?.lineR?.copyOf() ?: FloatArray(DelaySize)
         private var write: Int = previous?.write ?: 0
-        // Index = source * 2 + ear; source 0 = left speaker, ear 0 = left ear.
         private val delay = FloatArray(4)
         private val b0 = FloatArray(4)
         private val b1 = FloatArray(4)
@@ -304,7 +274,6 @@ class SpatialAudioProcessor : FloatAudioProcessor {
         }
 
         private companion object {
-            // Covers the ~0.75 ms widest interaural delay up to 384 kHz.
             const val DelaySize = 512
             const val HeadRadius = 0.0875
             const val SpeedOfSound = 343.0

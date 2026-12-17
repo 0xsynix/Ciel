@@ -13,21 +13,14 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 
-/** A listener's customization: one JSON value per [CustomizationSchema] key. Never holds secrets. */
 @Serializable
 data class CustomizationProfile(val version: Int, val values: Map<String, JsonElement>)
 
-/** Why a value was changed or left out; an empty [key] is about the whole file. */
 data class Issue(val key: String, val reason: String)
 
-/** A profile after checking: what survived, clamped to the schema, and what didn't. */
 data class Checked(val profile: CustomizationProfile, val issues: List<Issue>)
 
 object Customization {
-    /**
-     * Settings the apps store that a profile must never carry: secrets, account
-     * and connection details, and internal state (docs/CUSTOMIZATION.md).
-     */
     val EXCLUDED: Set<String> = setOf(
         "audio_quality", "equalizer_focused", "onboarding_complete", "last_player_screen", "lyrics_sources_seen", "detail_song_sorts",
         "local_music_folder_uri", "webdav_url", "webdav_username", "smb_host", "smb_share", "smb_base_path", "smb_username",
@@ -44,7 +37,6 @@ object Customization {
 
     fun encode(p: CustomizationProfile): String = json.encodeToString(CustomizationProfile.serializer(), p)
 
-    /** Reads any JSON a person or another device hands over; never throws. */
     fun parse(text: String): Checked {
         val root = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull()
             ?: return Checked(CustomizationProfile(CustomizationSchema.VERSION, emptyMap()), listOf(Issue("", "not a profile")))
@@ -53,23 +45,16 @@ object Customization {
         return check(CustomizationProfile(CustomizationSchema.VERSION, values))
     }
 
-    /**
-     * Brings an older file to the current shape. Version 0 is a bare map of
-     * settings (no `version`), as an early export or a hand-written file has.
-     */
     fun migrate(raw: JsonObject): JsonObject {
         val version = (raw["version"] as? JsonPrimitive)?.intOrNull ?: 0
         val values = (if (version == 0) raw else raw["values"] as? JsonObject).orEmpty().toMutableMap()
-        // legacy_mesh_gradient: before player_theme existed, the only alternative look.
         values.remove("legacy_mesh_gradient")?.let { legacy ->
             if ((legacy as? JsonPrimitive)?.booleanOrNull == true && "player_theme" !in values) values["player_theme"] = JsonPrimitive("LEGACY")
         }
-        // tv_refresh_rate stored "AUTO" before the three named choices.
         if ((values["tv_refresh_rate"] as? JsonPrimitive)?.content == "AUTO") values["tv_refresh_rate"] = JsonPrimitive("SYSTEM_AUTO")
         return JsonObject(mapOf("version" to JsonPrimitive(CustomizationSchema.VERSION), "values" to JsonObject(values)))
     }
 
-    /** Keeps what fits the schema, clamped into range; reports everything it changed or dropped. */
     fun check(p: CustomizationProfile): Checked {
         val issues = mutableListOf<Issue>()
         val kept = LinkedHashMap<String, JsonElement>()
@@ -126,7 +111,6 @@ object Customization {
                 val items = (value as? JsonArray)?.map { (it as? JsonPrimitive)?.takeUnless { p -> p.isString }?.doubleOrNull?.toFloat() }
                 if (items == null || items.any { it == null || !it.isFinite() }) Fit.Rejected("wrong type")
                 else {
-                    // A list from a build with another band count keeps the bands it has, like AppSettings does.
                     val fitted = List(kind.size) { (items.getOrNull(it) ?: 0f)!!.coerceIn(kind.min, kind.max) }
                     val out = JsonArray(fitted.map(::JsonPrimitive))
                     if (items.size == kind.size && fitted == items) Fit.Ok(out) else Fit.Clamped(out)

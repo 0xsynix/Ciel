@@ -88,7 +88,6 @@ internal class SheetBackdropHost(val layer: LayerBackdrop) {
 
 internal val LocalSheetBackdrop = staticCompositionLocalOf<SheetBackdropHost?> { null }
 
-/** Surface tint for detached TV dialogs, which have no Activity backdrop host. */
 @Composable
 fun glassPopupColor(): Color {
     val spec = rememberGlassSpec(GlassMaterial.Modal)
@@ -99,7 +98,6 @@ fun glassPopupColor(): Color {
     return if (enabled && !spec.opaque && crossWindowBlur) base.copy(alpha = spec.surfaceOpacity) else base
 }
 
-/** Uses Android window blur for detached TV dialogs. */
 @Composable
 fun GlassWindowBlur() {
     val view = LocalView.current
@@ -120,7 +118,6 @@ fun GlassWindowBlur() {
     }
 }
 
-/** The sheet samples the live scene from the Activity, including its player and controls. */
 @Composable
 internal fun Modifier.sheetGlass(shape: Shape): Modifier {
     val host = LocalSheetBackdrop.current
@@ -141,13 +138,6 @@ private fun View.dialogWindow(): android.view.Window? {
     return null
 }
 
-/**
- * Every popup's presentation: it rises from the bottom on a spring and floats
- * on the popup glass, clear of the screen edges. Tapping outside, Back or a
- * downward swipe sends it back down before [onDismissRequest]. [fullHeight]
- * makes it a page-sized sheet, for something to work in rather than answer.
- * [content] gets a dismiss that plays the same exit.
- */
 @Composable
 fun GlassSheet(
     onDismissRequest: () -> Unit,
@@ -165,7 +155,7 @@ fun GlassSheet(
         onDispose { host?.detach() }
     }
     val scope = rememberCoroutineScope()
-    val offset = remember { Animatable(1f) } // 1 = fully below the screen, 0 = in place
+    val offset = remember { Animatable(1f) }
     var heightPx by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { offset.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 380f)) }
     val dismiss: () -> Unit = {
@@ -207,9 +197,8 @@ fun GlassSheet(
                     .onSizeChanged { heightPx = it.height.toFloat() }
                     .graphicsLayer { translationY = offset.value * (heightPx + 80f * density) }
                     .sheetGlass(shape)
-                    .pointerInput(Unit) { detectTapGestures { } }, // taps on the sheet stay on it
+                    .pointerInput(Unit) { detectTapGestures { } },
             ) {
-                // The grabber row is the drag handle, so lists inside keep their own scrolling.
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -241,7 +230,6 @@ fun GlassSheet(
     }
 }
 
-/** A centered alert with separate, hairline-divided actions. */
 @Composable
 fun GlassAlertDialog(
     onDismissRequest: () -> Unit,

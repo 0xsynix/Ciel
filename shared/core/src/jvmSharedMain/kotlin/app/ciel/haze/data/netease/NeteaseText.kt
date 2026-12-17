@@ -1,33 +1,22 @@
 package app.ciel.haze.data.netease
 
-/**
- * NetEase sends chart names and update times in Chinese only, and its chart
- * covers carry the Chinese name as part of the picture. Outside a Chinese UI
- * the names and times are translated from the table below, the cover is
- * dropped (the app draws a plain tile with the translated name instead), and
- * any chart the table can't translate is left out rather than shown in Chinese.
- */
 object NeteaseText {
 
-    /** [chart] as a non-Chinese UI should show it, or null to leave it out. */
     fun localize(chart: NeteaseChart, chineseUi: Boolean): NeteaseChart? {
         if (chineseUi) return chart
         val name = chartName(chart.name) ?: return null
         return chart.copy(name = name, coverUrl = null, updateFrequency = chart.updateFrequency?.let(::frequency))
     }
 
-    /** An English name for a NetEase chart, or null when it can't be translated. */
     fun chartName(name: String): String? {
         val trimmed = name.trim()
         if (!hasCjk(trimmed)) return trimmed
         CHARTS[trimmed]?.let { return it }
-        // "云音乐…榜" is NetEase's own prefix for its genre charts.
         val core = trimmed.removePrefix("云音乐").removeSuffix("排行榜").removeSuffix("榜").trim()
         WORDS[core]?.let { return "$it chart" }
         return null
     }
 
-    /** An English update time: "Updated every Thursday", "Just updated", and so on. */
     fun frequency(text: String): String? {
         val t = text.trim()
         if (!hasCjk(t)) return t
@@ -51,7 +40,6 @@ object NeteaseText {
         "五" to "Friday", "六" to "Saturday", "日" to "Sunday", "天" to "Sunday",
     )
 
-    /** NetEase's official charts, by their exact Chinese names. */
     private val CHARTS = mapOf(
         "飙升榜" to "Rising",
         "新歌榜" to "New songs",
@@ -73,7 +61,6 @@ object NeteaseText {
         "蛋仔派对听歌榜" to "Eggy Party chart",
     )
 
-    /** What's left of a "云音乐…榜" name once its prefix and suffix are off. */
     private val WORDS = mapOf(
         "说唱" to "Rap",
         "古典" to "Classical",

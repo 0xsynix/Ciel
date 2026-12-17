@@ -1,8 +1,6 @@
 // Copyright (C) 2016  Lukas Lalinsky
 // Distributed under the MIT license, see the LICENSE file for details.
 
-// This file was automatically generate using gen_bit_reader.py, do not edit.
-
 #ifndef CHROMAPRINT_UTILS_UNPACK_INT5_ARRAY_H_
 #define CHROMAPRINT_UTILS_UNPACK_INT5_ARRAY_H_
 
@@ -66,6 +64,6 @@ inline OutputIt UnpackInt5Array(const InputIt first, const InputIt last, OutputI
 	return dest;
 }
 
-}; // namespace chromaprint
+};
 
 #endif

@@ -13,7 +13,6 @@
 
 namespace chromaprint {
 
-/* fingerprint matcher settings */
 #define ACOUSTID_MAX_BIT_ERROR 2
 #define ACOUSTID_MAX_ALIGN_OFFSET 120
 #define ACOUSTID_QUERY_START 80
@@ -80,8 +79,6 @@ bool FingerprintMatcher::Match(const uint32_t fp1_data[], size_t fp1_size, const
 		const uint32_t offset1 = (*it) & offset_mask;
 		const uint32_t source1 = (*it) & source_mask;
 		if (source1 != 0) {
-			// if we got hash from fp2, it means there is no hash from fp1,
-			// because if there was, it would be first
 			continue;
 		}
 		auto it2 = it;
@@ -172,12 +169,10 @@ bool FingerprintMatcher::Match(const uint32_t fp1_data[], size_t fp1_size, const
 			begin = end;
 		}
 
-		// TODO try to merge segments from multiple offsets
-
 		break;
 	}
 	
 	return true;
 }
 
-}; // namespace chromaprint
+};

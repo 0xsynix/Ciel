@@ -4,22 +4,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
-/**
- * Every phone setting a profile carries can also be changed on the phone:
- * the AppSettings function that writes its key is called somewhere in the app.
- */
 class CustomizationUiCoverageTest {
     private val main = generateSequence(File("").absoluteFile) { it.parentFile }
         .map { File(it, "apps/android/src/main/java/app/ciel/haze") }.first { it.isDirectory }
     private val settings = File(main, "data/settings/AppSettings.kt").readText()
-    // Callers anywhere in the app: shuffle and repeat go through the player, sorts through MainActivity.
     private val callers = main.walk().filter { it.extension == "kt" && it.name != "AppSettings.kt" }.joinToString("\n") { it.readText() }
 
-    /** Public functions of AppSettings whose body writes [constant]. */
     private fun writersOf(constant: String, source: String = settings): List<String> =
         Regex("""\n    fun (\w+)\(""").findAll(source).mapNotNull { m ->
             val body = source.substring(m.range.last, source.indexOf("\n    }", m.range.last).takeIf { it > 0 } ?: source.length)
-            // Naming the key is enough: setKaraokeLevel picks its key in a `when`.
             m.groupValues[1].takeIf { Regex("""\b$constant\b""").containsMatchIn(body) }
         }.toList()
 

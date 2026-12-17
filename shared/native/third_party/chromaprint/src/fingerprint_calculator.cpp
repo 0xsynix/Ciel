@@ -48,4 +48,4 @@ void FingerprintCalculator::ClearFingerprint() {
 	m_fingerprint.clear();
 }
 
-}; // namespace chromaprint
+};

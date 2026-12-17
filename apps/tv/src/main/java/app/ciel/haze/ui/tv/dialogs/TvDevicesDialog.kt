@@ -31,7 +31,6 @@ import app.ciel.haze.ui.tv.components.TvDialog
 import app.ciel.haze.ui.tv.components.TvDialogButton
 import app.ciel.haze.ui.tv.components.TvListRow
 
-/** The TV shows its code and QR; the phone pairs to it and can then control it. */
 @Composable
 fun TvDevicesDialog(onDismiss: () -> Unit) {
     val pairing by LinkHub.pairing.collectAsState()

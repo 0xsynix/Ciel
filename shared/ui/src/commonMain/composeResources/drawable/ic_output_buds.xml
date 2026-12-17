@@ -3,7 +3,6 @@
     android:height="24dp"
     android:viewportWidth="42.89"
     android:viewportHeight="42.89">
-    <!-- Bluetooth earphones: SF Symbols' airpodspro, via Jetpack_SF_Symbols. -->
     <group
         android:translateX="3.22"
         android:translateY="9.29">

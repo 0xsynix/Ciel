@@ -34,4 +34,4 @@ std::string Base64Decode(const std::string &src)
 	return dest;
 }
 
-}; // namespace chromaprint
+};

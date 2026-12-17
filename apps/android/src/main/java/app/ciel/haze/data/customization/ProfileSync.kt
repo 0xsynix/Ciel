@@ -18,12 +18,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * Keeps this device's customization in step with the Ciel account: a sync
- * when an account signs in (and at start), and a push 10 s after the last
- * local change. The rules are [ProfileSyncRule]'s. Drive backup needs nothing
- * here: it already carries the whole settings file.
- */
 object ProfileSync {
     private const val TAG = "ProfileSync"
     private const val PREFS = "ciel_profile_sync"
@@ -36,11 +30,9 @@ object ProfileSync {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mutex = Mutex()
     private lateinit var state: SharedPreferences
-    /** Set while a pulled profile is written, so the write is not taken for a local edit. */
     private var applying = false
     private var pushJob: Job? = null
 
-    // Held here: SharedPreferences keeps its listeners only weakly.
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (applying || key == null || CustomizationSchema.field(key) == null) return@OnSharedPreferenceChangeListener
         state.edit().putLong(KEY_EDITED_AT, System.currentTimeMillis()).apply()
@@ -63,7 +55,6 @@ object ProfileSync {
     suspend fun sync() = mutex.withLock {
         val session = CielAccounts.session.value ?: return@withLock
         if (state.getString(KEY_USER, null) != session.user.id) {
-            // First sync with this account: what the account already holds wins over this device.
             state.edit().putString(KEY_USER, session.user.id).putLong(KEY_SYNCED_AT, 0)
                 .putLong(KEY_PUSHED_EDIT, state.getLong(KEY_EDITED_AT, 0)).apply()
         }

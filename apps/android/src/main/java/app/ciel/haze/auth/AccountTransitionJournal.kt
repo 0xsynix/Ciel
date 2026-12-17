@@ -9,11 +9,6 @@
  */
 package app.ciel.haze.auth
 
-/**
- * Persisted journal for an in-flight account transition. Kept separate from
- * [AuthStore] so restart/recovery behavior can be exercised without opening
- * Android encrypted preferences.
- */
 internal class AccountTransitionJournal(
     private val fromKey: String,
     private val toKey: String,
@@ -25,7 +20,6 @@ internal class AccountTransitionJournal(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     fun begin(from: String?, to: String) {
-        // A blank target cannot be recovered or rolled back meaningfully.
         if (to.isBlank()) return
         writeString(fromKey, from)
         writeString(toKey, to)

@@ -1,4 +1,3 @@
-"""Delete only this workflow's older nightly releases and their tags."""
 import json
 import os
 import subprocess

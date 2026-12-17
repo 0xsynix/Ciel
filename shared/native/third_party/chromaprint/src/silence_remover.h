@@ -48,6 +48,6 @@ private:
 	AudioConsumer *m_consumer;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

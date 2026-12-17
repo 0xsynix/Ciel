@@ -36,4 +36,4 @@ void FFTLib::Compute(FFTFrame &frame) {
 	}
 }
 
-}; // namespace chromaprint
+};

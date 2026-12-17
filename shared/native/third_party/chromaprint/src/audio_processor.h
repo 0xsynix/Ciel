@@ -39,13 +39,10 @@ namespace chromaprint
 			m_consumer = consumer;
 		}
 
-		//! Prepare for a new audio stream
 		bool Reset(int sample_rate, int num_channels);
 
-		//! Process a chunk of data from the audio stream
 		void Consume(const int16_t *input, int length);
 
-		//! Process any buffered input that was not processed before and clear buffers
 		void Flush();
 
 	private:
@@ -63,8 +60,6 @@ namespace chromaprint
 		std::vector<int16_t> m_resample_buffer;
 		int m_target_sample_rate;
 		int m_num_channels;
-        // Trailing partial frame carried over between Consume() calls when a
-        // caller splits its audio on non-frame boundaries.
         std::vector<int16_t> m_leftover;
 		AudioConsumer *m_consumer;
 		struct AVResampleContext *m_resample_ctx;

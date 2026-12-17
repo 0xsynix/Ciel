@@ -8,10 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** Suggestions for a playlist YouTube offered none for. */
 class PlaylistSuggestionsTest {
 
-    /** An 11-character id, like YouTube's, from a short name. */
     private fun id(name: String) = name.padEnd(11, '_')
 
     private fun song(name: String, title: String = name, artist: String = "Artist $name", video: Boolean = false) =

@@ -52,6 +52,6 @@ inline std::ostream &operator<<(std::ostream &stream, const Quantizer &q)
 	return stream;
 }
 
-}; // namespace chromaprint
+};
 
 #endif

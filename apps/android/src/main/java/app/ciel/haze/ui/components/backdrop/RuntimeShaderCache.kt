@@ -24,7 +24,7 @@ internal class RuntimeShaderCacheImpl : RuntimeShaderCache {
     private val runtimeShaders = mutableMapOf<String, RuntimeShader>()
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    @SuppressLint("NewApi") // Callers use isRuntimeShaderSupported; keep the guard here as a second line of defence.
+    @SuppressLint("NewApi")
     override fun obtainRuntimeShader(key: String, string: String): RuntimeShader {
         check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             "Runtime shaders require Android 13 or newer"

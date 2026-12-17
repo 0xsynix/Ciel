@@ -1,10 +1,3 @@
-/**
- * The customization profile, mirrored from the Kotlin schema in
- * shared/src/commonMain/.../customization/. The field list between the markers
- * is rendered from Kotlin and checked by TsMirrorTest; edit the Kotlin schema,
- * not this list. checkProfile follows Customization.check rule for rule.
- */
-
 export const CUSTOMIZATION_VERSION = 1;
 
 export type Section = 'Appearance' | 'Layout' | 'IconsMotion' | 'Audio' | 'Lyrics' | 'Signatures' | 'Sources' | 'Advanced';
@@ -211,7 +204,6 @@ export const CUSTOMIZATION_FIELDS: readonly FieldSpec[] = [
   // </generated>
 ];
 
-/** Settings the apps store that a profile never carries: secrets, account details, internal state. */
 export const EXCLUDED = new Set([
   'audio_quality', 'detail_song_sorts', 'discord_avatar', 'discord_info_dismissed', 'discord_name', 'discord_username', 'equalizer_focused', 'last_player_screen', 'last_version_code', 'lastfm_api_key', 'lastfm_endpoint', 'lastfm_secret', 'lastfm_session_key', 'lastfm_username', 'legacy_mesh_gradient', 'listenbrainz_token', 'local_music_folder_uri', 'lyrics_sources_seen', 'onboarding_complete', 'pinned_playlists', 'playback_speed', 'proxy_enabled', 'proxy_host', 'proxy_password', 'proxy_port', 'proxy_protocol', 'proxy_username', 'resonance_api_key', 'resonance_server', 'resonance_username', 'smb_base_path', 'smb_host', 'smb_share', 'smb_username', 'spotify_spdc_token', 'tv_font_family', 'tv_nav_layout', 'tv_nickname', 'tv_profile_pin', 'tv_setup_version', 'webdav_url', 'webdav_username',
 ]);
@@ -269,7 +261,6 @@ function fit(kind: Kind, v: unknown): Fit {
   }
 }
 
-/** Keeps what fits the schema, clamped into range, and reports what it changed or dropped. Never throws. */
 export function checkProfile(raw: unknown): { profile: CustomizationProfile; issues: Issue[] } {
   const issues: Issue[] = [];
   const values: Record<string, unknown> = {};
@@ -291,7 +282,6 @@ export function checkProfile(raw: unknown): { profile: CustomizationProfile; iss
   return { profile: { version: CUSTOMIZATION_VERSION, values }, issues };
 }
 
-/** The same upgrades as Customization.migrate: a bare v0 map, legacy_mesh_gradient, tv_refresh_rate "AUTO". */
 function migrate(raw: unknown): Record<string, unknown> | null {
   let root = raw;
   if (typeof root === 'string') {
@@ -316,13 +306,11 @@ function migrate(raw: unknown): Record<string, unknown> | null {
 
 export const encodeProfile = (p: CustomizationProfile): string => JSON.stringify(p, null, 2);
 
-/** ProfileSyncRule.decide: push when nothing is stored or this device edited since its last push; pull when the stored copy is newer. */
 export function syncAction(dirty: boolean, lastSyncedAt: number, remoteUpdatedAt: number | null): 'pull' | 'push' | 'nothing' {
   if (remoteUpdatedAt === null || dirty) return 'push';
   return remoteUpdatedAt > lastSyncedAt ? 'pull' : 'nothing';
 }
 
-/** ProfileSyncRule.forPush: a device exports only its own keys, so the stored copy's other keys are kept. */
 export function profileForPush(remote: CustomizationProfile | null, local: CustomizationProfile): CustomizationProfile {
   return remote ? { ...local, values: { ...remote.values, ...local.values } } : local;
 }

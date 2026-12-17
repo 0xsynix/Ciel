@@ -20,7 +20,6 @@ import okhttp3.Request
 
 class NeteaseResponse(val body: String, val setCookies: List<String>)
 
-/** One POST; swapped for a fake in tests. Runs on the caller's thread (callers are on IO). */
 fun interface NeteaseTransport {
     fun post(url: String, form: Map<String, String>, cookie: String): NeteaseResponse
 }
@@ -66,7 +65,6 @@ class NeteaseClient(
         }
     }
 
-    /** Null when the stored cookie no longer signs anyone in. */
     fun account(): NeteaseProfile? {
         val profile = weapi("/w/nuser/account/get", obj()).obj("profile") ?: return null
         return NeteaseProfile(
@@ -114,11 +112,9 @@ class NeteaseClient(
         return weapi("/v3/song/detail", obj("c" to c)).arr("songs")?.mapNotNull(::track).orEmpty()
     }
 
-    /** Signed in only: NetEase answers 301 otherwise. */
     fun dailySongs(): List<NeteaseTrack> =
         weapi("/v3/discovery/recommend/songs", obj()).obj("data")?.arr("dailySongs")?.mapNotNull(::track).orEmpty()
 
-    /** Reports one play to the signed-in account's listening history. */
     fun scrobble(id: Long, sourceId: String, seconds: Int) {
         val log = JsonArray(listOf(obj("action" to "play", "json" to obj(
             "download" to 0, "end" to "playend", "id" to id, "sourceId" to sourceId, "time" to seconds, "type" to "song", "wifi" to 0, "source" to "list",
@@ -128,11 +124,6 @@ class NeteaseClient(
 
     fun logout() { weapi("/logout", obj()) }
 
-    /**
-     * Puts one audio file in the signed-in account's NetEase cloud drive and
-     * returns its cloud song id. A file NetEase already has (same MD5) is only
-     * linked, not sent again. [open] is read twice: once for the MD5, once to send.
-     */
     fun cloudUpload(
         name: String,
         size: Long,
@@ -157,7 +148,6 @@ class NeteaseClient(
         val resourceId = alloc("").str("resourceId") ?: throw NeteaseError.Unexpected(-1)
         if ((check["needUpload"] as? JsonPrimitive)?.contentOrNull == "true") {
             val token = alloc(NOS_BUCKET)
-            // The token goes only to NetEase's own object store, never a host a response names elsewhere.
             val host = nos.uploadHosts(NOS_BUCKET).firstOrNull { h ->
                 runCatching { java.net.URI(h).host }.getOrNull()?.endsWith(".127.net") == true
             } ?: throw NeteaseError.Unexpected(-2)
@@ -174,8 +164,6 @@ class NeteaseClient(
         weapi("/cloud/pub/v2", obj("songid" to cloudId))
         return cloudId.toLongOrNull() ?: 0
     }
-
-    // --- plumbing ---
 
     private fun weapi(path: String, data: JsonObject): JsonObject = call(weapiUrl(path), weapiForm(data))
 
@@ -229,7 +217,6 @@ class NeteaseClient(
     }
 
     internal companion object {
-        /** The __csrf value in a Cookie header, or "" signed out. */
         fun csrfOf(cookieHeader: String): String =
             cookieHeader.split(';').map(String::trim).firstOrNull { it.startsWith("__csrf=") }?.substringAfter('=').orEmpty()
 
@@ -257,7 +244,6 @@ class NeteaseClient(
     }
 }
 
-/** The binary half of a cloud upload: NetEase's object store (NOS), outside music.163.com. */
 interface NeteaseNos {
     fun uploadHosts(bucket: String): List<String>
     fun put(url: String, token: String, md5: String, size: Long, open: () -> java.io.InputStream)
@@ -274,7 +260,6 @@ object OkHttpNeteaseNos : NeteaseNos {
 
     override fun put(url: String, token: String, md5: String, size: Long, open: () -> java.io.InputStream) {
         val body = object : okhttp3.RequestBody() {
-            // shortcut: generic type for every format; send the real MIME if NOS ever rejects or mislabels a FLAC.
             override fun contentType() = "application/octet-stream".toMediaType()
             override fun contentLength() = size
             override fun isOneShot() = true

@@ -10,36 +10,11 @@ import app.ciel.haze.playback.LoudnessProcessor
 import app.ciel.haze.playback.SpatialAudioProcessor
 import app.ciel.haze.playback.TransitionFilterProcessor
 
-/**
- * Composite DSP chain executing Ciel's custom audio processors in their canonical sequence:
- *
- * AudioBlock(Float32) -> KaraokeProcessor -> EightD -> SpatialAudioProcessor -> Reverb -> EqualizerProcessor
- *   -> TransitionFilterProcessor -> LoudnessProcessor -> AudioBlock(Float32)
- *
- * Operates purely on in-place Float32 audio blocks without intermediate fixed-point quantization,
- * preserving full dynamic range and headroom.
- *
- * Loudness normalization is the last stage, and per sink on purpose: each
- * player levels the track *it* is playing, so the two sides of a crossfade are
- * each levelled for their own song — see [LoudnessProcessor]. Last because its
- * limiter has to see the signal every other stage has finished shaping.
- * That limiter is also the equaliser's: [EqualizerProcessor] only takes back
- * half of a boost, and while it is shaping the signal the limiter stays on.
- *
- * ## Staying out of the way
- *
- * Every stage here self-bypasses when its own setting is off, returning before
- * it reads a single sample rather than multiplying through by unity. With every
- * effect idle the block leaves this class byte-identical to how it arrived,
- * which is what lets [PcmBoundary]'s power-of-two scaling round-trip 16- and
- * 24-bit integers unchanged — see `PrecisionAudioSink.publishOutputExactness`.
- */
 class DspChain(
     val spatial: SpatialAudioProcessor = SpatialAudioProcessor(),
     val equalizer: EqualizerProcessor = EqualizerProcessor(),
     val transition: TransitionFilterProcessor = TransitionFilterProcessor(),
     val loudness: LoudnessProcessor = LoudnessProcessor(),
-    /** First: the vocal mask was computed from the track as decoded, before any shaping. */
     val karaoke: KaraokeProcessor = KaraokeProcessor(),
     val eightD: EightDAudioProcessor = EightDAudioProcessor(),
     val reverb: ReverbAudioProcessor = ReverbAudioProcessor(),
@@ -59,7 +34,6 @@ class DspChain(
         loudness.configure(sampleRate, channelCount)
     }
 
-    /** A new track has begun gaplessly on this sink; see [LoudnessProcessor.onStreamBoundary]. */
     fun onStreamBoundary() {
         karaoke.onStreamBoundary()
         eightD.flush()
@@ -96,10 +70,6 @@ class DspChain(
         reverb.process(block)
         equalizer.process(block)
         transition.process(block)
-        // The equaliser leaves its overs in place for the stages after it to
-        // see; the loudness stage's limiter is what catches whatever survives.
-        // Reverb, spatial width, transition filtering and echo can all push the
-        // mix past full scale; keep the end-of-chain limiter engaged for them.
         loudness.holdLimiter = dspNeedsLimiter(
             equalizerShaping = equalizer.isShaping,
             spatialEnabled = spatial.isActive,
@@ -139,7 +109,6 @@ class DspChain(
     }
 }
 
-/** Whether any stage can lift the mix past full scale and needs the limiter. */
 internal fun dspNeedsLimiter(
     equalizerShaping: Boolean,
     spatialEnabled: Boolean,

@@ -35,7 +35,6 @@ import androidx.media3.decoder.SimpleDecoderOutputBuffer;
 import java.nio.ByteBuffer;
 import java.util.List;
 
-/** FFmpeg audio decoder. */
 @UnstableApi
 public final class FfmpegAudioDecoder
     extends SimpleDecoder<DecoderInputBuffer, SimpleDecoderOutputBuffer, FfmpegDecoderException> {
@@ -46,7 +45,6 @@ public final class FfmpegAudioDecoder
   private static final int AUDIO_DECODER_ERROR_INVALID_DATA = -1;
   private static final int AUDIO_DECODER_ERROR_OTHER = -2;
 
-  // FLAC parsing constants
   private static final byte[] flacStreamMarker = {'f', 'L', 'a', 'C'};
   private static final int FLAC_METADATA_TYPE_STREAM_INFO = 0;
   private static final int FLAC_METADATA_BLOCK_HEADER_SIZE = 4;
@@ -57,7 +55,7 @@ public final class FfmpegAudioDecoder
   private final @C.PcmEncoding int encoding;
   private int outputBufferSize;
 
-  private long nativeContext; // May be reassigned on resetting the codec.
+  private long nativeContext;
   private boolean hasOutputFormat;
   private volatile int channelCount;
   private volatile int sampleRate;
@@ -128,13 +126,9 @@ public final class FfmpegAudioDecoder
     if (result == AUDIO_DECODER_ERROR_OTHER) {
       return new FfmpegDecoderException("Error decoding (see logcat).");
     } else if (result == AUDIO_DECODER_ERROR_INVALID_DATA) {
-      // Treat invalid data errors as non-fatal to match the behavior of MediaCodec. No output will
-      // be produced for this buffer, so mark it as skipped to ensure that the audio sink's
-      // position is reset when more audio is produced.
       outputBuffer.shouldBeSkipped = true;
       return null;
     } else if (result == 0) {
-      // There's no need to output empty buffers.
       outputBuffer.shouldBeSkipped = true;
       return null;
     }
@@ -143,26 +137,20 @@ public final class FfmpegAudioDecoder
       sampleRate = ffmpegGetSampleRate(nativeContext);
       if (sampleRate == 0 && "alac".equals(codecName)) {
         checkNotNull(extraData);
-        // ALAC decoder did not set the sample rate in earlier versions of FFmpeg. See
-        // https://trac.ffmpeg.org/ticket/6096.
         ParsableByteArray parsableExtraData = new ParsableByteArray(extraData);
         parsableExtraData.setPosition(extraData.length - 4);
         sampleRate = parsableExtraData.readUnsignedIntToInt();
       }
       hasOutputFormat = true;
     }
-    // Get a new reference to the output ByteBuffer in case the native decode method reallocated the
-    // buffer to grow its size.
     outputData = checkNotNull(outputBuffer.data);
     outputData.position(0);
     outputData.limit(result);
     return null;
   }
 
-  // Called from native code
   @SuppressWarnings("unused")
   private ByteBuffer growOutputBuffer(SimpleDecoderOutputBuffer outputBuffer, int requiredSize) {
-    // Use it for new buffer so that hopefully we won't need to reallocate again
     outputBufferSize = requiredSize;
     return outputBuffer.grow(requiredSize);
   }
@@ -174,25 +162,18 @@ public final class FfmpegAudioDecoder
     nativeContext = 0;
   }
 
-  /** Returns the channel count of output audio. */
   public int getChannelCount() {
     return channelCount;
   }
 
-  /** Returns the sample rate of output audio. */
   public int getSampleRate() {
     return sampleRate;
   }
 
-  /** Returns the encoding of output audio. */
   public @C.PcmEncoding int getEncoding() {
     return encoding;
   }
 
-  /**
-   * Returns FFmpeg-compatible codec-specific initialization data ("extra data"), or {@code null} if
-   * not required.
-   */
   @Nullable
   private static byte[] getExtraData(String mimeType, List<byte[]> initializationData) {
     switch (mimeType) {
@@ -206,24 +187,18 @@ public final class FfmpegAudioDecoder
       case MimeTypes.AUDIO_FLAC:
         return getFlacExtraData(initializationData);
       default:
-        // Other codecs do not require extra data.
         return null;
     }
   }
 
   private static byte[] getAlacExtraData(List<byte[]> initializationData) {
-    // FFmpeg's ALAC decoder expects an ALAC atom, which contains the ALAC "magic cookie", as extra
-    // data. initializationData[0] contains only the magic cookie, and so we need to package it into
-    // an ALAC atom. See:
-    // https://ffmpeg.org/doxygen/0.6/alac_8c.html
-    // https://github.com/macosforge/alac/blob/master/ALACMagicCookieDescription.txt
     byte[] magicCookie = initializationData.get(0);
     int alacAtomLength = 12 + magicCookie.length;
     ByteBuffer alacAtom = ByteBuffer.allocate(alacAtomLength);
     alacAtom.putInt(alacAtomLength);
-    alacAtom.putInt(0x616c6163); // type=alac
-    alacAtom.putInt(0); // version=0, flags=0
-    alacAtom.put(magicCookie, /* offset= */ 0, magicCookie.length);
+    alacAtom.putInt(0x616c6163);
+    alacAtom.putInt(0);
+    alacAtom.put(magicCookie, 0, magicCookie.length);
     return alacAtom.array();
   }
 

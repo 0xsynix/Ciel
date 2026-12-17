@@ -42,4 +42,4 @@ void ChromaResampler::Consume(std::vector<double> &features)
 	}
 }
 
-}; // namespace chromaprint
+};

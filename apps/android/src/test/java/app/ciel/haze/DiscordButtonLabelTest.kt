@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Button labels Discord will accept, whatever the variables expand to (#1258). */
 class DiscordButtonLabelTest {
 
     private val song = Song(

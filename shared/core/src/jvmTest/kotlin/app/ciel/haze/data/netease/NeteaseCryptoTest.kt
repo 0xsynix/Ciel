@@ -9,7 +9,6 @@ import kotlin.test.assertEquals
 
 class NeteaseCryptoTest {
 
-    // Vectors computed outside Kotlin: openssl for EAPI, Python pow() for the RSA step.
     @Test
     fun eapiMatchesUpstreamVector() {
         val params = NeteaseCrypto.eapi("/api/test", """{"a":1}""")["params"]

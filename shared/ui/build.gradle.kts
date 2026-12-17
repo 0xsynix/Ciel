@@ -1,11 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-/*
- * The Compose UI both applications draw from — the player first.
- *
- * Compile Android and desktop UI against the same Compose Multiplatform
- * release, so both targets use the same Compose and Skia APIs.
- */
 val cmp = "1.13.0"
 
 plugins {
@@ -46,8 +40,6 @@ kotlin {
     }
 
     sourceSets {
-        // Both targets are JVMs, so the UI is written once against the JDK here
-        // rather than in commonMain.
         val jvmSharedMain = create("jvmSharedMain") {
             dependsOn(commonMain.get())
         }
@@ -71,7 +63,6 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
         }
-        // The same Compose release is used on Android and desktop.
         jvmMain.dependencies {
             api("org.jetbrains.compose.ui:ui-desktop:$cmp")
         }
@@ -80,7 +71,6 @@ kotlin {
             implementation("junit:junit:4.13.2")
         }
         androidMain.dependencies {
-            // The phone's own versions, so nothing here moves them.
             implementation("androidx.activity:activity-compose:1.13.0")
             implementation("androidx.core:core-ktx:1.19.1")
             implementation("androidx.appcompat:appcompat:1.8.0")

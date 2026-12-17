@@ -12,7 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/** A pairing QR or link: `https://ciel.party/pair?h=…&p=…&c=…&n=…`, opened by the app on the other device. */
 object LinkInvite {
     private const val EXTRA_CONSUMED = "ciel.linkInviteConsumed"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)

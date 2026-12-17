@@ -144,36 +144,30 @@ private:
 	int m_frame_overlap;
 };
 
-// Used for http://oxygene.sk/lukas/2010/07/introducing-chromaprint/
-// Trained on a randomly selected test data
 class FingerprinterConfigurationTest1 : public FingerprinterConfiguration
 {
 public:
 	FingerprinterConfigurationTest1();
 };
 
-// Trained on 60k pairs based on eMusic samples (mp3)
 class FingerprinterConfigurationTest2 : public FingerprinterConfiguration
 {
 public:
 	FingerprinterConfigurationTest2();
 };
 
-// Trained on 60k pairs based on eMusic samples with interpolation enabled (mp3)
 class FingerprinterConfigurationTest3 : public FingerprinterConfiguration
 {
 public:
 	FingerprinterConfigurationTest3();
 };
 
-// Same as v2, but trims leading silence
 class FingerprinterConfigurationTest4 : public FingerprinterConfigurationTest2
 {
 public:
 	FingerprinterConfigurationTest4();
 };
 
-// Same as v2, but with 2x more precise sampling
 class FingerprinterConfigurationTest5 : public FingerprinterConfigurationTest2
 {
 public:
@@ -197,6 +191,6 @@ inline FingerprinterConfiguration *CreateFingerprinterConfiguration(int algorith
 	return 0;
 }
 
-}; // namespace chromaprint
+};
 
 #endif

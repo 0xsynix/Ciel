@@ -8,7 +8,7 @@
 
 namespace chromaprint {
 
-const short kSilenceWindow = 55; // 5 ms as 11025 Hz
+const short kSilenceWindow = 55;
 
 SilenceRemover::SilenceRemover(AudioConsumer *consumer, int threshold)
     : m_start(true),
@@ -50,4 +50,4 @@ void SilenceRemover::Flush()
 {
 }
 
-}; // namespace chromaprint
+};

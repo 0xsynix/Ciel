@@ -1,8 +1,6 @@
 // Copyright (C) 2016  Lukas Lalinsky
 // Distributed under the MIT license, see the LICENSE file for details.
 
-// This file was automatically generate using gen_bit_writer.py, do not edit.
-
 #ifndef CHROMAPRINT_UTILS_PACK_INT3_ARRAY_H_
 #define CHROMAPRINT_UTILS_PACK_INT3_ARRAY_H_
 
@@ -85,6 +83,6 @@ inline OutputIt PackInt3Array(const InputIt first, const InputIt last, OutputIt 
 	 return dest;
 }
 
-}; // namespace chromaprint
+};
 
 #endif

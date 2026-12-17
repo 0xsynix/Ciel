@@ -667,7 +667,6 @@
     <string name="switch_profile_hint">สลับโดยใช้รูปโปรไฟล์ แล้วใช้โปรไฟล์นี้</string>
     <string name="profile_unavailable">ยังไม่มีโปรไฟล์ที่ลงชื่อเข้าใช้ในหน้านี้</string>
 
-    <!-- Listen together -->
     <string name="listen_together">ฟังด้วยกัน</string>
     <string name="listen_together_subtitle">แชร์รหัสแล้วเล่นเพลงเดียวกันพร้อมกัน</string>
     <string name="listen_together_in_party">อยู่ในปาร์ตี้ · %1$s</string>
@@ -1327,7 +1326,6 @@
     <string name="queue_selected_count">เลือก %1$d รายการ</string>
     <string name="queue_playlist_added">เพิ่มแล้ว %1$d จาก %2$d เพลง</string>
     <string name="queue_playlist_partial">%1$s (ใช้ไม่ได้ %2$d, มีอยู่แล้ว %3$d, ล้มเหลว %4$d)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">สำรองข้อมูลไปยัง Google ไดรฟ์</string>
     <string name="drive_backup_unavailable">การสำรองข้อมูลไปยัง Google ไดรฟ์ต้องใช้บริการ Google Play ซึ่งอุปกรณ์นี้ไม่มี</string>
     <string name="drive_backup_never">ไม่เคย</string>
@@ -1347,7 +1345,6 @@
     <string name="drive_frequency_daily">ทุกวัน</string>
     <string name="drive_frequency_weekly">ทุกสัปดาห์</string>
     <string name="drive_frequency_monthly">ทุกเดือน</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">ซิงค์อัตโนมัติ</string>
     <string name="drive_auto_sync_footer">โทรศัพท์นี้จะอัปโหลดประวัติการฟังของตัวเองและดาวน์โหลดของอุปกรณ์อื่นในเบื้องหลังเมื่อแบตเตอรี่ไม่ต่ำ การซิงค์ด้วยตนเองจะนับรวมในกำหนดการด้วย</string>
     <string name="drive_choose_device">เลือกอุปกรณ์ของโทรศัพท์นี้</string>

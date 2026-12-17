@@ -23,7 +23,6 @@ static const int kMinSampleRate = 1000;
 static const int kMaxBufferSize = 1024 * 32;
 
 #if USE_INTERNAL_AVRESAMPLE
-// Resampler configuration
 static const int kResampleFilterLength = 16;
 static const int kResamplePhaseShift = 8;
 static const int kResampleLinear = 0;
@@ -213,4 +212,4 @@ void AudioProcessor::Flush()
 	}
 }
 
-}; // namespace chromaprint
+};

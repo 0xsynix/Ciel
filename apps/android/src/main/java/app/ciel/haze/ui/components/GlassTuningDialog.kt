@@ -24,7 +24,6 @@ import app.ciel.haze.data.settings.GlassPreset
 import app.ciel.haze.data.settings.GlassTuning
 import java.util.Locale
 
-/** Presets and sliders for [AppSettings.glassTuning]; changes show live on the bars behind the dialog. */
 @Composable
 fun GlassTuningDialog(onDismiss: () -> Unit) {
     val t by AppSettings.glassTuning.collectAsStateWithLifecycle()

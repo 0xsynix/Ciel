@@ -7,11 +7,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 
-/**
- * Explicit taste signals, kept apart from Replay so recommendations can learn
- * without changing anyone's listening totals. Lives in one small file on the
- * phone; the listener can clear it from Settings.
- */
 object TasteFeedback {
 
     @Serializable
@@ -35,7 +30,6 @@ object TasteFeedback {
 
     fun record(kind: Kind, song: Song) = record(kind, song.videoId, PlaylistRanker.artistKey(song))
 
-    /** For a rating made where only the id is at hand; the artist is then unknown. */
     @Synchronized
     fun record(kind: Kind, videoId: String, artist: String = "") {
         events = (events + Event(kind, videoId, artist, System.currentTimeMillis()))
@@ -48,10 +42,8 @@ object TasteFeedback {
 
     fun count(): Int = events.size
 
-    /** Songs disliked and not liked again since. */
     fun dislikedTracks(): Set<String> = latestByTrack().filterValues { it == Kind.DISLIKE || it == Kind.LESS_LIKE_THIS }.keys
 
-    /** Artists with more pushes away than towards: one removal isn't a verdict, repeated ones are. */
     fun dislikedArtists(): Set<String> {
         val score = HashMap<String, Int>()
         events.filter { it.artist.isNotEmpty() }.forEach { e ->
@@ -65,7 +57,6 @@ object TasteFeedback {
         return score.filterValues { it <= -3 }.keys
     }
 
-    /** Artists pushed towards, 0..1, to add to listening affinity. */
     fun likedArtists(): Map<String, Float> = events
         .filter { it.artist.isNotEmpty() && (it.kind == Kind.LIKE || it.kind == Kind.MORE_LIKE_THIS) }
         .groupingBy { it.artist }.eachCount()

@@ -3,7 +3,6 @@ package app.ciel.haze
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** What a release page's own menu hands Download and the queue rows (#1178). */
 class LoadedWholeTest {
 
     @Test

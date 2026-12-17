@@ -27,7 +27,6 @@ class SpatialModesTest {
             b.reset(frames)
         }
 
-    /** Mean |right| over the second half of a long left-only sine, after the toggle glide has settled. */
     private fun rightLeak(p: SpatialAudioProcessor, hz: Double): Double {
         val frames = rate / 2
         p.process(leftOnlySine(hz, frames))
@@ -47,14 +46,13 @@ class SpatialModesTest {
     @Test
     fun `speakers mode reaches the far ear later than the near ear`() {
         val p = processor(SpatialMode.Speakers)
-        p.process(AudioBlock(2, rate).also { it.reset(rate) }) // let the toggle glide settle on silence
+        p.process(AudioBlock(2, rate).also { it.reset(rate) })
         val frames = 256
         val b = AudioBlock(2, frames).also { it.samples[0] = 1f; it.reset(frames) }
         p.process(b)
         fun firstOver(ch: Int) = (0 until frames).first { abs(b.samples[it * 2 + ch]) > 1e-3f }
         val near = firstOver(0)
         val far = firstOver(1)
-        // Spherical-head ITD at 30 degrees is roughly 0.25 ms = ~12 samples at 48 kHz.
         assertTrue("near=$near far=$far", far - near in 5..30)
     }
 
@@ -90,7 +88,6 @@ class SpatialModesTest {
         val b = leftOnlySine(440.0, 64, 480)
         val before = b.samples.copyOf()
         p.process(b)
-        // First frame after the toggle may move only by a tiny fraction of the full effect.
         assertTrue(abs(b.samples[0] - before[0]) < 0.01f)
         assertTrue(abs(b.samples[1] - before[1]) < 0.01f)
     }

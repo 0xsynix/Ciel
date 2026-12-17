@@ -13,24 +13,13 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Library sync between paired devices: likes, playlists, saved albums, followed
- * artists and which songs are downloaded. Each side adds what it lacks, so
- * nothing is ever deleted by a sync; missing downloads are fetched by this
- * device's own downloader rather than copied over the network.
- *
- * shortcut: a removal on one device is not carried to the other; add removal
- * marks with timestamps if users ask for it.
- */
 object LibrarySync {
     private const val SHARING = "library_sharing"
 
-    /** Whether paired devices may read and add to this library. Off until the user turns it on. */
     var sharing: Boolean
         get() = LinkHub.prefs.getBoolean(SHARING, false)
         set(value) { LinkHub.prefs.edit().putBoolean(SHARING, value).apply() }
 
-    /** This device's shareable library, as sent to a paired device. */
     fun export(): JSONObject {
         val lists = JSONArray()
         OfflinePlaylists.playlists.value.forEach { p ->
@@ -39,7 +28,6 @@ object LibrarySync {
                 lists.put(JSONObject().put("id", p.id).put("title", p.title).put("songs", songs.toJsonArray()))
             }
         }
-        // Device files have nothing to fetch on the other side; only their video id travels.
         val downloads = runBlocking { Downloads.getDownloadedSongs(LinkHub.appContext) }
             .filter { it.videoId.isNotBlank() && !it.videoId.contains("://") }
             .map { it.copy(localUri = null, localPath = null) }
@@ -50,7 +38,6 @@ object LibrarySync {
             .put("downloads", downloads.toJsonArray())
     }
 
-    /** Adds what [json] has and this device lacks; returns a short summary of what was added. */
     fun merge(json: JSONObject): Summary {
         var songs = 0
         json.optJSONArray("playlists")?.forEachObject { o ->
@@ -69,7 +56,6 @@ object LibrarySync {
 
     data class Summary(val songs: Int, val cards: Int, val downloads: Int)
 
-    /** Pulls [device]'s library into this one, then sends this one to it. */
     suspend fun sync(device: LinkDevice): Result<Summary> = withContext(Dispatchers.IO) {
         runCatching {
             val pulled = merge(JSONObject(LinkRemote.call(device, "GET", "/library.json").getOrThrow()))

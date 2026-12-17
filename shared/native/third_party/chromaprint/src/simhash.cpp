@@ -39,4 +39,4 @@ uint32_t SimHash(const std::vector<uint32_t> &data)
 	}
 }
 
-}; // namespace chromaprint
+};

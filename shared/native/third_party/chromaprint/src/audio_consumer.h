@@ -12,6 +12,6 @@ public:
 	virtual void Consume(const int16_t *input, int length) = 0;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

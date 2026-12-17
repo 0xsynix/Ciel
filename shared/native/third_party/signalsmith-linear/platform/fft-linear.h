@@ -7,7 +7,6 @@ namespace signalsmith { namespace linear {
 
 namespace _impl_linear_fft {
 
-/// SimpleFFT, but rewritten to use some Linear functions
 template<typename Sample>
 struct LinearFFT {
 	static constexpr bool prefersSplit = true;
@@ -80,17 +79,14 @@ private:
 		};
 	}
 
-	// Calculate a [size]-point FFT, where each element is a block of [stride] values
 	template<bool inverse>
 	void fftPass(size_t size, size_t stride, const Complex *input, Complex *output, Complex *working) {
 		if (size/4 > 1) {
-			// Calculate four quarter-size FFTs
 			fftPass<inverse>(size/4, stride*4, input, working, output);
 			combine4<inverse>(size, stride, working, output);
 		} else if (size == 4) {
 			combine4<inverse>(4, stride, input, output);
 		} else {
-			// 2-point FFT
 			for (size_t s = 0; s < stride; ++s) {
 				Complex a = input[s];
 				Complex b = input[s + stride];
@@ -100,7 +96,6 @@ private:
 		}
 	}
 
-	// Combine interleaved results into a single spectrum
 	template<bool inverse>
 	void combine4(size_t size, size_t stride, const Complex *input, Complex *output) const {
 		auto twiddleStep = working.size()/size;
@@ -133,17 +128,14 @@ private:
 		}
 	}
 
-	// The same thing, but translated for split-complex input/output
 	template<bool inverse>
 	void fftPass(size_t size, size_t stride, const Sample *inputR, const Sample *inputI, Sample *outputR, Sample *outputI, Sample *workingR, Sample *workingI) const {
 		if (size/4 > 1) {
-			// Calculate four quarter-size FFTs
 			fftPass<inverse>(size/4, stride*4, inputR, inputI, workingR, workingI, outputR, outputI);
 			combine4<inverse>(size, stride, workingR, workingI, outputR, outputI);
 		} else if (size == 4) {
 			combine4<inverse>(4, stride, inputR, inputI, outputR, outputI);
 		} else {
-			// 2-point FFT
 			for (size_t s = 0; s < stride; ++s) {
 				Sample ar = inputR[s], ai = inputI[s];
 				Sample br = inputR[s + stride], bi = inputI[s + stride];
@@ -155,7 +147,6 @@ private:
 		}
 	}
 
-	// Combine interleaved results into a single spectrum
 	template<bool inverse>
 	void combine4(size_t size, size_t stride, const Sample *inputR, const Sample *inputI, Sample *outputR, Sample *outputI) const {
 		auto twiddleStep = working.size()/size;
@@ -193,7 +184,7 @@ private:
 	}
 };
 
-} // namespace
+}
 
 template<>
 struct Pow2FFT<float> : public _impl_linear_fft::LinearFFT<float> {
@@ -204,10 +195,9 @@ public:
 
 	Pow2FFT(size_t size=0) : Super(size) {}
 
-	// Allow move, but not copy
 	Pow2FFT(const Pow2FFT &other) = delete;
 	Pow2FFT(Pow2FFT &&other) : Super(std::move(other)) {}
 };
 
-}} // namespace
-#endif // include guard
+}}
+#endif

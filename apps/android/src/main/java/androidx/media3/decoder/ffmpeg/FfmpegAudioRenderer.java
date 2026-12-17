@@ -42,47 +42,26 @@ import androidx.media3.exoplayer.audio.AudioSink.SinkFormatSupport;
 import androidx.media3.exoplayer.audio.DecoderAudioRenderer;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
 
-/** Decodes and renders audio using FFmpeg. */
 @UnstableApi
 public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioDecoder> {
 
   private static final String TAG = "FfmpegAudioRenderer";
 
-  /** The number of input and output buffers. */
   private static final int NUM_BUFFERS = 16;
 
-  /** The default input buffer size. */
   private static final int DEFAULT_INPUT_BUFFER_SIZE = 960 * 6;
 
-  /**
-   * @deprecated Use {@link #FfmpegAudioRenderer(Context)} instead.
-   */
-  @SuppressWarnings("deprecation") // Calling deprecated constructor.
+  @SuppressWarnings("deprecation")
   @Deprecated
   public FfmpegAudioRenderer() {
-    this(/* eventHandler= */ null, /* eventListener= */ null);
+    this(null, null);
   }
 
-  /**
-   * Creates a new instance.
-   *
-   * @param context A context.
-   */
   public FfmpegAudioRenderer(Context context) {
-    this(context, /* eventHandler= */ null, /* eventListener= */ null);
+    this(context, null, null);
   }
 
-  /**
-   * Creates a new instance.
-   *
-   * @param eventHandler A handler to use when delivering events to {@code eventListener}. May be
-   *     null if delivery of events is not required.
-   * @param eventListener A listener of events. May be null if delivery of events is not required.
-   * @param audioProcessors Optional {@link AudioProcessor}s that will process audio before output.
-   * @deprecated Use {@link #FfmpegAudioRenderer(Context, Handler, AudioRendererEventListener,
-   *     AudioProcessor...)} instead.
-   */
-  @SuppressWarnings("deprecation") // Calling deprecated constructor.
+  @SuppressWarnings("deprecation")
   @Deprecated
   public FfmpegAudioRenderer(
       @Nullable Handler eventHandler,
@@ -94,15 +73,6 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
         new DefaultAudioSink.Builder().setAudioProcessors(audioProcessors).build());
   }
 
-  /**
-   * Creates a new instance.
-   *
-   * @param context A context.
-   * @param eventHandler A handler to use when delivering events to {@code eventListener}. May be
-   *     null if delivery of events is not required.
-   * @param eventListener A listener of events. May be null if delivery of events is not required.
-   * @param audioProcessors Optional {@link AudioProcessor}s that will process audio before output.
-   */
   public FfmpegAudioRenderer(
       Context context,
       @Nullable Handler eventHandler,
@@ -114,14 +84,6 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
         new DefaultAudioSink.Builder(context).setAudioProcessors(audioProcessors).build());
   }
 
-  /**
-   * Creates a new instance.
-   *
-   * @param eventHandler A handler to use when delivering events to {@code eventListener}. May be
-   *     null if delivery of events is not required.
-   * @param eventListener A listener of events. May be null if delivery of events is not required.
-   * @param audioSink The sink to which audio will be output.
-   */
   public FfmpegAudioRenderer(
       @Nullable Handler eventHandler,
       @Nullable AudioRendererEventListener eventListener,
@@ -179,10 +141,6 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
         .build();
   }
 
-  /**
-   * Returns whether the renderer's {@link AudioSink} supports the PCM format that will be output
-   * from the decoder for the given input format and requested output encoding.
-   */
   private boolean sinkSupportsFormat(Format inputFormat, @C.PcmEncoding int pcmEncoding) {
     return sinkSupportsFormat(
         Util.getPcmFormat(pcmEncoding, inputFormat.channelCount, inputFormat.sampleRate));
@@ -190,7 +148,6 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
 
   private boolean shouldOutputFloat(Format inputFormat) {
     if (!sinkSupportsFormat(inputFormat, C.ENCODING_PCM_16BIT)) {
-      // We have no choice because the sink doesn't support 16-bit integer PCM.
       return true;
     }
 
@@ -201,13 +158,10 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
                 C.ENCODING_PCM_FLOAT, inputFormat.channelCount, inputFormat.sampleRate));
     switch (formatSupport) {
       case SINK_FORMAT_SUPPORTED_DIRECTLY:
-        // AC-3 is always 16-bit, so there's no point using floating point. Assume that it's worth
-        // using for all other formats.
         return !MimeTypes.AUDIO_AC3.equals(inputFormat.sampleMimeType);
       case SINK_FORMAT_UNSUPPORTED:
       case SINK_FORMAT_SUPPORTED_WITH_TRANSCODING:
       default:
-        // Always prefer 16-bit PCM if the sink does not provide direct support for floating point.
         return false;
     }
   }

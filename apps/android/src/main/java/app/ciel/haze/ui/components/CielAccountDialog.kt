@@ -62,7 +62,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-/** Opens the account only after the device credential check when its lock is on. */
 @Composable
 fun rememberCielAccountOpener(onOpen: () -> Unit): () -> Unit {
     val context = LocalContext.current

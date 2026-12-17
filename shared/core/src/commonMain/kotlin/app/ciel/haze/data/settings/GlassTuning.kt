@@ -4,19 +4,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-/**
- * The one Liquid Glass material system: user tuning ([GlassTuning]), named
- * starting points ([GlassPreset]), per-surface variants ([GlassMaterial]) and
- * the single place they meet the device and accessibility state ([resolveGlass]).
- * Renderers (Compose backdrop, CSS) only draw what [GlassSpec] says. Whether
- * glass is on at all stays each platform's own switch (Android: AppSettings.liquidGlass).
- */
 data class GlassTuning(
     val blurDp: Float = 4f,
-    /** 0..1 of the renderer's maximum lens height and amount. */
     val lensHeight: Float = 0.5f,
     val lensAmount: Float = 0.5f,
-    /** Backdrop saturation boost: 1 + 0.5 * vibrancy. */
     val vibrancy: Float = 1f,
     val surfaceOpacity: Float = 0.4f,
     val highlightOpacity: Float = 1f,
@@ -38,24 +29,15 @@ data class GlassTuning(
 }
 
 enum class GlassPreset(val tuning: GlassTuning) {
-    /** Ciel's own Apple-matched look, the canonical constants. */
     Ciel(GlassTuning()),
 
-    /** The donor (Convx) tuning: livelier colour, thinner blur, stronger lens, flat edges. */
     Vivid(GlassTuning(blurDp = 3f, lensHeight = 0.6f, lensAmount = 0.69f, vibrancy = 2f, surfaceOpacity = 0.5f, highlightOpacity = 0.33f, chromaticAberration = false, depthEffect = false)),
 
-    /** Heavy frost and no lens: calm, and the cheapest to render. */
     Frosted(GlassTuning(blurDp = 20f, lensHeight = 0f, lensAmount = 0f, vibrancy = 0.6f, surfaceOpacity = 0.55f, chromaticAberration = false, depthEffect = false)),
 
-    /** Barely tinted, strong refraction. */
     Clear(GlassTuning(blurDp = 4f, lensHeight = 0.7f, lensAmount = 0.7f, surfaceOpacity = 0.18f)),
 }
 
-/**
- * Where a glass surface sits decides how much it may give up for legibility:
- * surfaces that carry body text keep a higher floor of opacity. Bars and
- * floating surfaces can also bend the image at their edges.
- */
 enum class GlassMaterial(val minOpacity: Float, val lens: Boolean, val blurScale: Float) {
     NavigationBar(0f, lens = true, blurScale = 1f),
     TabBar(0f, lens = true, blurScale = 1f),
@@ -67,7 +49,6 @@ enum class GlassMaterial(val minOpacity: Float, val lens: Boolean, val blurScale
     Modal(0.8f, lens = false, blurScale = 2f),
 }
 
-/** What a renderer should draw for one surface. [opaque] means no backdrop sampling at all. */
 data class GlassSpec(
     val opaque: Boolean,
     val blurDp: Float,
@@ -80,15 +61,12 @@ data class GlassSpec(
     val depthEffect: Boolean,
 )
 
-/** The device class sets the ceiling: TV keeps blur cheap and never refracts. */
 enum class GlassDevice { Phone, Tv }
 
 fun resolveGlass(
     material: GlassMaterial,
     tuning: GlassTuning,
-    /** App "reduce dynamic blur", system high-contrast text, or no backdrop support: system wins. */
     reduceTransparency: Boolean,
-    /** App glass performance mode: frost instead of lens. */
     performance: Boolean = false,
     device: GlassDevice = GlassDevice.Phone,
 ): GlassSpec {
@@ -96,7 +74,6 @@ fun resolveGlass(
     val opaque = reduceTransparency
     val lensAllowed = !opaque && material.lens && !performance && device == GlassDevice.Phone
     val blurCap = if (device == GlassDevice.Tv) TV_MAX_BLUR_DP else GlassTuning.MAX_BLUR_DP
-    // Without a lens the frost alone has to break up the text behind it.
     val frostFloor = if (performance && material.lens) PERFORMANCE_MIN_BLUR_DP else 0f
     return GlassSpec(
         opaque = opaque,
@@ -114,7 +91,6 @@ fun resolveGlass(
 private const val TV_MAX_BLUR_DP = 12f
 private const val PERFORMANCE_MIN_BLUR_DP = 16f
 
-/** WCAG 2 relative luminance of an sRGB colour given as 0..1 channels. */
 fun relativeLuminance(r: Float, g: Float, b: Float): Float {
     fun lin(c: Float) = if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).toDouble().pow(2.4).toFloat()
     return 0.2126f * lin(r) + 0.7152f * lin(g) + 0.0722f * lin(b)
@@ -122,11 +98,6 @@ fun relativeLuminance(r: Float, g: Float, b: Float): Float {
 
 fun contrastRatio(l1: Float, l2: Float): Float = (max(l1, l2) + 0.05f) / (min(l1, l2) + 0.05f)
 
-/**
- * Black or white content for glass: composites the tint over what is behind
- * it (the artwork or page colour, 0xRRGGBB) and takes whichever ink reads
- * better. Returns true for white.
- */
 fun glassWantsWhiteContent(behindRgb: Int, tintRgb: Int, tintOpacity: Float): Boolean {
     val a = tintOpacity.coerceIn(0f, 1f)
     fun ch(rgb: Int, shift: Int) = ((rgb shr shift) and 0xFF) / 255f

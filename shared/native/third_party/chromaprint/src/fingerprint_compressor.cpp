@@ -63,5 +63,5 @@ void FingerprintCompressor::Compress(const std::vector<uint32_t> &data, int algo
 	ptr = PackInt5Array(m_exceptional_bits.begin(), m_exceptional_bits.end(), ptr);
 }
 
-}; // namespace chromaprint
+};
 

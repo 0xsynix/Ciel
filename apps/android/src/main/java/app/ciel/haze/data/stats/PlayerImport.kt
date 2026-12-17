@@ -12,29 +12,12 @@ import java.io.File
 import java.io.BufferedInputStream
 import java.util.zip.ZipInputStream
 
-/**
- * Brings a library over from another open-source YouTube Music player.
- *
- * They all keep one SQLite database, and they all key songs on the YouTube
- * video id, which is Ciel's id too — so nothing has to be matched by name.
- * - Metrolist, InnerTune, OuterTune: a `.backup` zip holding `song.db`
- *   (`song`, `artist`, `song_artist_map`, `playlist`, `playlist_song_map`, `event`).
- * - ViMusic, RiMusic: the database itself (`Song` with `artistsText`,
- *   `Playlist`, `SongPlaylistMap`, `Event`).
- * SQLite table names ignore case, so one set of queries reads both families;
- * the columns that differ are looked up before they are asked for.
- *
- * Adds, never replaces: playlists and likes arrive as playlists on this phone,
- * and each dated play is replayed into Replay at its own time.
- */
 object PlayerImport {
 
     data class Summary(val playlists: Int, val liked: Int, val plays: Int)
 
     suspend fun importFrom(context: Context, source: Uri): Result<Summary> = withContext(Dispatchers.IO) {
         runCatching {
-            // SQLite may need to write journal files while opening a copied database.
-            // Give each import its own file in the app's writable cache directory.
             val db = File.createTempFile("player-import-", ".db", context.cacheDir)
             try {
                 copyDatabase(context, source, db)
@@ -54,7 +37,6 @@ object PlayerImport {
         }
     }
 
-    /** The database out of [source]: the file itself, or the first `.db` inside a zip. */
     private fun copyDatabase(context: Context, source: Uri, target: File) {
         val stream = context.contentResolver.openInputStream(source) ?: error("Couldn't open that file")
         BufferedInputStream(stream).use { input ->
@@ -141,7 +123,6 @@ object PlayerImport {
     }
 
     private fun readSongs(db: SQLiteDatabase, cols: Set<String>, tables: Set<String>): Map<String, Song> {
-        // Metrolist and friends credit artists through a map table; ViMusic keeps a string.
         val credits: Map<String, String> =
             if ("artiststext" !in cols && "song_artist_map" in tables && "artist" in tables) {
                 val byOrder = if ("position" in db.columns("song_artist_map")) "ORDER BY m.position" else ""

@@ -685,7 +685,6 @@
     <string name="switch_to_grid_view">Przełącz na widok siatki</string>
     <string name="switch_to_list_view">Przełącz na widok listy</string>
 
-    <!-- Listen together -->
     <string name="listen_together">Słuchajcie razem</string>
     <string name="listen_together_subtitle">Podziel się kodem i słuchajcie tej samej muzyki, równocześnie</string>
     <string name="listen_together_in_party">W imprezie · %1$s</string>
@@ -1390,7 +1389,6 @@
     <string name="queue_selected_count">Wybrano: %1$d</string>
     <string name="queue_playlist_added">Dodano %1$d z %2$d utworów</string>
     <string name="queue_playlist_partial">%1$s (niezgodne: %2$d, już dodane: %3$d, błędy: %4$d)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Kopia zapasowa na Dysku Google</string>
     <string name="drive_backup_unavailable">Kopia na Dysku Google wymaga Usług Google Play, których nie ma na tym urządzeniu.</string>
     <string name="drive_backup_never">Nigdy</string>
@@ -1410,7 +1408,6 @@
     <string name="drive_frequency_daily">Codziennie</string>
     <string name="drive_frequency_weekly">Co tydzień</string>
     <string name="drive_frequency_monthly">Co miesiąc</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">Automatyczna synchronizacja</string>
     <string name="drive_auto_sync_footer">Ten telefon wysyła swoją historię słuchania i pobiera historię innych Twoich urządzeń w tle, gdy bateria nie jest słaba. Ręczna synchronizacja liczy się do harmonogramu.</string>
     <string name="drive_choose_device">Wybierz urządzenie dla tego telefonu</string>

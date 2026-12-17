@@ -5,18 +5,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-/**
- * The NetEase cookies worth keeping, and nothing else. Stored only in the
- * platform's secure store; never logged, backed up or put in a profile.
- */
 data class NeteaseSession(val cookies: Map<String, String> = emptyMap()) {
 
     val signedIn: Boolean get() = !cookies["MUSIC_U"].isNullOrEmpty()
 
-    /** The Cookie header: the session plus the fields the server expects from a desktop client. */
     fun header(): String = (cookies + CLIENT_FIELDS).entries.joinToString("; ") { (k, v) -> "$k=$v" }
 
-    /** Applies a response's Set-Cookie lines: updated values replace, expired ones go. */
     fun rotate(setCookies: List<String>): NeteaseSession {
         val next = cookies.toMutableMap()
         for (line in setCookies) {

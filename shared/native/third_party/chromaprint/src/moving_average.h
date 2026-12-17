@@ -42,6 +42,6 @@ private:
 	int m_count;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

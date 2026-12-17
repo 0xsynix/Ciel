@@ -7,7 +7,6 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.ui.player.PlayerSettings
 
-/** The app's Reduce animation setting or the system's "remove animations", whichever is on. */
 @Composable
 fun rememberReducedMotion(): Boolean {
     val app by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()

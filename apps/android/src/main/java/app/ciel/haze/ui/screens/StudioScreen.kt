@@ -60,7 +60,6 @@ data class StudioUiState(
     val savedMessage: String? = null,
 )
 
-/** AI Playlist Studio: describe a playlist, check how Ciel read it, then edit the draft and save it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StudioScreen(

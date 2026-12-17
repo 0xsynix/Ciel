@@ -630,7 +630,6 @@
     <string name="this_year">今年</string>
     <string name="all_time">全部時間</string>
 
-    <!-- Listen together -->
     <string name="listen_together">一起聽</string>
     <string name="listen_together_subtitle">分享一個程式碼，同步播放同一首音樂</string>
     <string name="listen_together_in_party">派對中 · %1$s</string>
@@ -1321,7 +1320,6 @@
     <string name="queue_selected_count">已選擇 %1$d 項</string>
     <string name="queue_playlist_added">已新增 %1$d/%2$d 首歌曲</string>
     <string name="queue_playlist_partial">%1$s（%2$d 首不相容，%3$d 首已存在，%4$d 首失敗）</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Google 雲端硬碟備份</string>
     <string name="drive_backup_unavailable">Google 雲端硬碟備份需要 Google Play 服務，但這部裝置沒有。</string>
     <string name="drive_backup_never">從未</string>
@@ -1341,7 +1339,6 @@
     <string name="drive_frequency_daily">每天</string>
     <string name="drive_frequency_weekly">每週</string>
     <string name="drive_frequency_monthly">每月</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">自動同步</string>
     <string name="drive_auto_sync_footer">在電量不低時，這支手機會在背景上傳自己的收聽記錄，並下載你其他裝置的記錄。手動同步也會計入排程。</string>
     <string name="drive_choose_device">選擇這支手機的裝置</string>

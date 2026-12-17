@@ -4,10 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/**
- * A car list row's id must still say which song and list it was after the list it points into
- * is gone: the Google app's "For you" card keeps rows across Ciel restarts.
- */
 class AutoBrowseIdTest {
 
     @Test

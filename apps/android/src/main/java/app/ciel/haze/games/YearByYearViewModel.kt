@@ -16,9 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class YearByYearUiState(
-    /** The open challenge, or null for the list of challenges. */
     val openId: String? = null,
-    /** The year whose candidates are on screen. */
     val year: Int? = null,
     val loading: Boolean = false,
     val loadFailed: Boolean = false,
@@ -26,7 +24,6 @@ data class YearByYearUiState(
     val syncFailed: Boolean = false,
 )
 
-/** Year by Year in Playlist Studio: game flow only; the store owns sessions and their playlists. */
 class YearByYearViewModel : ViewModel() {
     val sessions = YearByYearStore.sessions
     private val _state = MutableStateFlow(YearByYearUiState())
@@ -36,7 +33,6 @@ class YearByYearViewModel : ViewModel() {
     fun create(title: String, startYear: Int, endYear: Int, perYear: Int, genre: String) =
         open(YearByYearStore.create(title, startYear, endYear, perYear, genre).id)
 
-    /** Resumes where the challenge left off, and mends its playlist if a write was cut short. */
     fun open(id: String) {
         YearByYearStore.repair(id)
         _state.value = YearByYearUiState(openId = id)
@@ -48,7 +44,6 @@ class YearByYearViewModel : ViewModel() {
         _state.value = YearByYearUiState()
     }
 
-    /** Shows [year]'s candidates: kept ones on a revisit, a search on the first visit. */
     fun showYear(year: Int?) {
         load?.cancel()
         _state.update { it.copy(year = year, loading = false, loadFailed = false) }
@@ -56,7 +51,6 @@ class YearByYearViewModel : ViewModel() {
         if (year == null || !s.candidates[year].isNullOrEmpty()) return
         _state.update { it.copy(loading = true) }
         load = viewModelScope.launch {
-            // shortcut: candidates are YouTube Music's results for "<year> hits", not checked against release dates; verify via album years when a source exposes them.
             val query = listOf(s.genre, "$year", "hits").filter { it.isNotBlank() }.joinToString(" ")
             val taken = s.winners.filterKeys { it != year }.values.mapTo(HashSet()) { it.videoId }
             val found = runCatching { YtSongProvider.discover(DiscoveryQuery(query, QueryKind.SONGS, null, 1f), s.perYear * 3) }
@@ -69,7 +63,6 @@ class YearByYearViewModel : ViewModel() {
         }
     }
 
-    /** Saves the winner, then moves on to the next year still open. */
     fun choose(song: Song) {
         val id = _state.value.openId ?: return
         val year = _state.value.year ?: return
@@ -82,17 +75,12 @@ class YearByYearViewModel : ViewModel() {
         YearByYearStore.delete(id)
     }
 
-    /**
-     * Copies the finished playlist to YouTube Music once. Gameplay never waits
-     * on it, and the local playlist stays the record whatever happens here.
-     */
     fun syncToYouTubeMusic() {
         val s = _state.value.openId?.let(YearByYearStore::get) ?: return
         if (!s.complete || s.remotePlaylistId != null || _state.value.syncing) return
         _state.update { it.copy(syncing = true, syncFailed = false) }
         viewModelScope.launch {
             val batches = playlistImportBatches(s.winnerSongs().map { it.videoId })
-            // shortcut: if a later batch fails the remote playlist is left partial and a retry makes a new one; resume by remote id if playlists over 50 years become common.
             val result = YtMusicRepository.createPlaylist(s.title, PlaylistPrivacy.PRIVATE, batches.firstOrNull().orEmpty())
                 .mapCatching { remoteId ->
                     batches.drop(1).forEach { YtMusicRepository.addToPlaylist(remoteId, it).getOrThrow() }

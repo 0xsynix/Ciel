@@ -37,19 +37,12 @@ import app.ciel.haze.R
 import app.ciel.haze.ui.replay.replayFlow
 import kotlin.math.max
 
-/**
- * The welcome's moving backdrop: the bundled clip, looped and silent, cropped
- * to fill the screen, softened and darkened so white type reads on it. Should
- * the clip fail to play, the Replay flow stands in, so the page is never flat.
- */
 @Composable
 internal fun OnboardingBackground() {
     val context = LocalContext.current
     var failed by remember { mutableStateOf(false) }
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
-            // No audio focus is asked for: the clip is silent, and music already
-            // playing must not stop for it.
             volume = 0f
             repeatMode = Player.REPEAT_MODE_ONE
             setMediaItem(MediaItem.fromUri("android.resource://${context.packageName}/${R.raw.onboarding_background}"))
@@ -72,8 +65,6 @@ internal fun OnboardingBackground() {
         if (failed) {
             Box(Modifier.fillMaxSize().replayFlow())
         } else {
-            // object-fit: cover — the view keeps the clip's 16:9 and overflows the
-            // short side, so the video is cropped rather than stretched.
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 val density = LocalDensity.current
                 val scale = max(constraints.maxWidth / VIDEO_W, constraints.maxHeight / VIDEO_H) * ZOOM
@@ -96,7 +87,6 @@ internal fun OnboardingBackground() {
                 )
             }
         }
-        // The film's own vignette: lighter a third of the way down, where the title is.
         Box(
             Modifier.fillMaxSize().drawBehind {
                 drawRect(
@@ -115,7 +105,6 @@ internal fun OnboardingBackground() {
 
 private const val VIDEO_W = 1920f
 private const val VIDEO_H = 1080f
-/** A touch larger than the screen, so the blur's soft edge stays off it. */
 private const val ZOOM = 1.05f
 private const val SATURATION = 1.1f
 private val BLUR = androidx.compose.ui.unit.Dp(8f)

@@ -3,12 +3,6 @@ package app.ciel.haze.data.account
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/*
- * The Ciel account contract for the Kotlin apps (the TypeScript twin is
- * Ciel-Desktop shared/src/account.ts; the server is server/accounts). Field names
- * follow the server's OAuth-style snake_case.
- */
-
 @Serializable
 data class CielUser(
     val id: String,
@@ -30,12 +24,10 @@ data class CielSession(
 
 @Serializable
 data class CielProviders(val providers: List<String> = emptyList()) {
-    /** Only the providers this app knows how to label. */
     val known: List<String> get() = providers.filter { it == "google" || it == "discord" }
 }
 
 object CielAccountContract {
-    /** Where the phone's browser returns; registered in the app manifest. */
     const val APP_REDIRECT = "ciel://auth/callback"
 
     fun startUrl(server: String, provider: String, state: String, challenge: String): String =
@@ -54,12 +46,6 @@ object CielAccountContract {
     }
 }
 
-/**
- * The sign-in gate (spec §7), as on the web (Ciel-Desktop app/src/state/signInGate.ts):
- * an account-only action a guest tries is held while they sign in, then run
- * once. A hold older than [ttlMs] is dropped instead, so a sign-in much later
- * never fires a tap the user has forgotten.
- */
 class SignInGate(private val now: () -> Long, private val ttlMs: Long = 10 * 60_000L) {
     class Action(val reason: String, val heldAtMs: Long, val run: () -> Unit)
 
@@ -74,7 +60,6 @@ class SignInGate(private val now: () -> Long, private val ttlMs: Long = 10 * 60_
         pending = null
     }
 
-    /** Runs the held action once; returns whether it ran. */
     fun resume(): Boolean {
         val action = pending ?: return false
         pending = null

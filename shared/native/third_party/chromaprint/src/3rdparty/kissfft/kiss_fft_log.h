@@ -33,4 +33,4 @@
 
 
 
-#endif /* kiss_fft_log_h */
+#endif

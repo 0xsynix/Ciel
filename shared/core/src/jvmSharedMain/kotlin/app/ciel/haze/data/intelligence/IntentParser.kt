@@ -2,16 +2,10 @@ package app.ciel.haze.data.intelligence
 
 import java.util.Locale
 
-/** Turns what a listener typed into a [PlaylistBrief]. */
 fun interface IntentParser {
     fun parse(prompt: String): PlaylistBrief
 }
 
-/**
- * Reads a request with a music vocabulary and a few sentence patterns. Works
- * offline and instantly; anything it can't place is left for the listener to
- * set on the brief before searching.
- */
 object RuleIntentParser : IntentParser {
 
     override fun parse(prompt: String): PlaylistBrief {
@@ -121,10 +115,8 @@ object RuleIntentParser : IntentParser {
         return words.ifBlank { "New mix" }.replaceFirstChar { it.titlecase(Locale.ROOT) }
     }
 
-    /** A list clause ends where the next instruction ("…, start mellow") begins. */
     internal fun clause(text: String): String = NEXT_INSTRUCTION.split(text, 2).first()
 
-    /** "Burial, Sade and Kaytranada" as three names. */
     private fun names(list: String): List<String> =
         list.split(Regex("""\s*(?:,|&|\band\b|\bor\b|/)\s*"""))
             .map { it.trim().trim('.', '"', '\'') }

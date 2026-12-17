@@ -1,7 +1,7 @@
 #ifndef SIGNALSMITH_STRETCH_H
 #define SIGNALSMITH_STRETCH_H
 
-#include "signalsmith-linear/stft.h" // https://github.com/Signalsmith-Audio/linear
+#include "signalsmith-linear/stft.h"
 
 #include <vector>
 #include <array>
@@ -38,7 +38,6 @@ struct SignalsmithStretch {
 	SignalsmithStretch() : randomEngine(std::random_device{}()) {}
 	SignalsmithStretch(long seed) : randomEngine(seed) {}
 		
-	// The difference between the internal position (centre of a block) and the input samples you're supplying
 	int inputLatency() const {
 		return int(stft.analysisLatency());
 	}
@@ -59,7 +58,6 @@ struct SignalsmithStretch {
 		freqEstimateWeighted = freqEstimateWeight = 0;
 	}
 
-	// Configures using a default preset
 	void presetDefault(int nChannels, Sample sampleRate, bool splitComputation=false) {
 		configure(nChannels, static_cast<int>(sampleRate*0.12), static_cast<int>(sampleRate*0.03), splitComputation);
 	}
@@ -67,7 +65,6 @@ struct SignalsmithStretch {
 		configure(nChannels, static_cast<int>(sampleRate*0.1), static_cast<int>(sampleRate*0.04), splitComputation);
 	}
 
-	// Manual setup
 	void configure(int nChannels, int blockSamples, int intervalSamples, bool splitComputation=false) {
 		_splitComputation = splitComputation;
 		channels = nChannels;
@@ -92,7 +89,6 @@ struct SignalsmithStretch {
 		tmpProcessBuffer.resize(blockSamples + intervalSamples);
 		tmpPreRollBuffer.resize(outputLatency()*channels);
 	}
-	// For querying the existing config
 	int blockSamples() const {
 		return int(stft.blockSamples());
 	}
@@ -103,11 +99,10 @@ struct SignalsmithStretch {
 		return _splitComputation;
 	}
 
-	/// Frequency multiplier, and optional tonality limit (as multiple of sample-rate)
 	void setTransposeFactor(Sample multiplier, Sample tonalityLimit=0) {
 		freqMultiplier = multiplier;
 		if (tonalityLimit > 0) {
-			freqTonalityLimit = tonalityLimit/std::sqrt(multiplier); // compromise between input and output limits
+			freqTonalityLimit = tonalityLimit/std::sqrt(multiplier);
 		} else {
 			freqTonalityLimit = 1;
 		}
@@ -116,7 +111,6 @@ struct SignalsmithStretch {
 	void setTransposeSemitones(Sample semitones, Sample tonalityLimit=0) {
 		setTransposeFactor(std::pow(2, semitones/12), tonalityLimit);
 	}
-	// Sets a custom frequency map - should be monotonically increasing
 	void setFreqMap(std::function<Sample(Sample)> inputToOutput) {
 		customFreqMap = inputToOutput;
 	}
@@ -129,20 +123,17 @@ struct SignalsmithStretch {
 	void setFormantSemitones(Sample semitones, bool compensatePitch=false) {
 		setFormantFactor(std::pow(2, semitones/12), compensatePitch);
 	}
-	// Rough guesstimate of the fundamental frequency, used for formant analysis. 0 means attempting to detect the pitch
 	void setFormantBase(Sample baseFreq=0) {
 		formantBaseFreq = baseFreq;
 	}
 	
-	// Provide previous input ("pre-roll") to smoothly change the input location without interrupting the output.  This doesn't do any calculation, just copies intput to a buffer.
-	// You should ideally feed it `seekLength()` frames of input, unless it's directly after a `.reset()` (in which case `.outputSeek()` might be a better choice)
 	template<class Inputs>
 	void seek(Inputs &&inputs, int inputSamples, double playbackRate) {
 		tmpProcessBuffer.resize(0);
 		tmpProcessBuffer.resize(stft.blockSamples() + stft.defaultInterval());
 
-		int startIndex = std::max<int>(0, inputSamples - int(tmpProcessBuffer.size())); // start position in input
-		int padStart = int(tmpProcessBuffer.size() + startIndex) - inputSamples; // start position in tmpProcessBuffer
+		int startIndex = std::max<int>(0, inputSamples - int(tmpProcessBuffer.size()));
+		int padStart = int(tmpProcessBuffer.size() + startIndex) - inputSamples;
 
 		Sample totalEnergy = 0;
 		for (int c = 0; c < channels; ++c) {
@@ -167,17 +158,12 @@ struct SignalsmithStretch {
 		return int(stft.blockSamples() + stft.defaultInterval());
 	}
 	
-	// Moves the input position *and* pre-calculates some output, so that the next samples returned from `.process()` are aligned to the beginning of the sample.
-	// The time-stretch rate is inferred from `inputLength`, so use `.outputSeekLength()` to get a correct value for that.
 	template<class Inputs>
 	void outputSeek(Inputs &&inputs, int inputLength) {
-		// TODO: add fade-out parameter to avoid clicks, instead of doing a full reset
 		reset();
-		// Assume we've been handed enough surplus input to produce `outputLatency()` samples of pre-roll
 		int surplusInput = std::max<int>(inputLength - inputLatency(), 0);
 		Sample playbackRate = surplusInput/Sample(outputLatency());
 
-		// Move the input position to the start of the sound
 		int seekSamples = inputLength - surplusInput;
 		seek(inputs, seekSamples, playbackRate);
 		
@@ -191,11 +177,9 @@ struct SignalsmithStretch {
 			}
 		} preRollOutput{tmpPreRollBuffer.data(), outputLatency()};
 		
-		// Use the surplus input to produce pre-roll output
 		OffsetIO<Inputs> offsetInput{inputs, seekSamples};
 		process(offsetInput, surplusInput, preRollOutput, preRollOutput.length);
 		
-		// put the thing down, flip it and reverse it
 		for (auto &v : tmpPreRollBuffer) v = -v;
 		for (int c = 0; c < channels; ++c) {
 			std::reverse(preRollOutput[c], preRollOutput[c] + preRollOutput.length);
@@ -239,9 +223,8 @@ struct SignalsmithStretch {
 
 		if (totalEnergy < noiseFloor) {
 			if (silenceCounter >= 2*stft.blockSamples()) {
-				if (silenceFirst) { // first block of silence processing
+				if (silenceFirst) {
 					silenceFirst = false;
-					//stft.reset();
 					blockProcess = {};
 					for (auto &b : _channelBands) {
 						b.input = b.prevInput = b.output = 0;
@@ -250,7 +233,6 @@ struct SignalsmithStretch {
 				}
 			
 				if (inputSamples > 0) {
-					// copy from the input, wrapping around if needed
 					for (int outputIndex = 0; outputIndex < outputSamples; ++outputIndex) {
 						int inputIndex = outputIndex%inputSamples;
 						for (int c = 0; c < channels; ++c) {
@@ -266,7 +248,6 @@ struct SignalsmithStretch {
 					}
 				}
 
-				// Store input in history buffer
 				copyInput(inputSamples);
 				return;
 			} else {
@@ -281,29 +262,26 @@ struct SignalsmithStretch {
 			bool newBlock = blockProcess.samplesSinceLast >= stft.defaultInterval();
 			if (newBlock) {
 				blockProcess.step = 0;
-				blockProcess.steps = 0; // how many processing steps this block will have
+				blockProcess.steps = 0;
 				blockProcess.samplesSinceLast = 0;
 				
-				// Time to process a spectrum!  Where should it come from in the input?
 				int inputOffset = static_cast<int>(std::round(outputIndex*Sample(inputSamples)/outputSamples));
 				int inputInterval = inputOffset - prevInputOffset;
 				prevInputOffset = inputOffset;
 				
 				copyInput(inputOffset);
-				stashedInput = stft.input; // save the input state, since that's what we'll analyse later
+				stashedInput = stft.input;
 				if (_splitComputation) {
-					stashedOutput = stft.output; // save the current output, and read from it
-					stft.moveOutput(stft.defaultInterval()); // the actual input jumps forward in time by one interval, ready for the synthesis
+					stashedOutput = stft.output;
+					stft.moveOutput(stft.defaultInterval());
 				}
 
 				blockProcess.newSpectrum = didSeek || (inputInterval > 0);
 				blockProcess.mappedFrequencies = customFreqMap || freqMultiplier != 1;
 				if (blockProcess.newSpectrum) {
-					// make sure the previous input is the correct distance in the past (give or take 1 sample)
 					blockProcess.reanalysePrev = didSeek || std::abs(inputInterval - int(stft.defaultInterval())) > 1;
 					if (blockProcess.reanalysePrev) blockProcess.steps += stft.analyseSteps() + 1;
 
-					// analyse a new input
 					blockProcess.steps += stft.analyseSteps() + 1;
 				}
 				
@@ -331,7 +309,6 @@ struct SignalsmithStretch {
 #endif
 				if (blockProcess.newSpectrum) {
 					if (blockProcess.reanalysePrev) {
-						// analyse past input
 						if (step < stft.analyseSteps()) {
 							stashedInput.swap(stft.input);
 							stft.analyseStep(step, stft.defaultInterval());
@@ -340,7 +317,6 @@ struct SignalsmithStretch {
 						}
 						step -= stft.analyseSteps();
 						if (step < 1) {
-							// Copy previous analysis to our band objects
 							for (int c = 0; c < channels; ++c) {
 								auto channelBands = bandsForChannel(c);
 								auto *spectrumBands = stft.spectrum(c);
@@ -353,7 +329,6 @@ struct SignalsmithStretch {
 						step -= 1;
 					}
 
-					// Analyse latest (stashed) input
 					if (step < stft.analyseSteps()) {
 						stashedInput.swap(stft.input);
 						stft.analyseStep(step);
@@ -362,7 +337,6 @@ struct SignalsmithStretch {
 					}
 					step -= stft.analyseSteps();
 					if (step < 1) {
-						// Copy analysed spectrum into our band objects
 						for (int c = 0; c < channels; ++c) {
 							auto channelBands = bandsForChannel(c);
 							auto *spectrumBands = stft.spectrum(c);
@@ -382,7 +356,6 @@ struct SignalsmithStretch {
 				step -= processSpectrumSteps;
 
 				if (step < 1) {
-					// Copy band objects into spectrum
 					for (int c = 0; c < channels; ++c) {
 						auto channelBands = bandsForChannel(c);
 						auto *spectrumBands = stft.spectrum(c);
@@ -422,7 +395,6 @@ struct SignalsmithStretch {
 #endif
 	}
 
-	// Read the remaining output, providing no further input.  If `outputSamples` is more than one interval, it will compute additional blocks assuming a zero-valued input
 	template<class Outputs>
 	void flush(Outputs &&outputs, int outputSamples, Sample playbackRate=0) {
 		struct Zeros {
@@ -435,11 +407,10 @@ struct SignalsmithStretch {
 				return {};
 			}
 		} zeros;
-		// If we're asked for more than an interval of extra output, then zero-pad the input
 		int outputBlock = std::max<int>(0, outputSamples - stft.defaultInterval());
 		if (outputBlock > 0) process(zeros, outputBlock*playbackRate, outputs, outputBlock);
 
-		int tailSamples = outputSamples - outputBlock; // at most one interval
+		int tailSamples = outputSamples - outputBlock;
 		tmpProcessBuffer.resize(tailSamples);
 		stft.finishOutput(1);
 		for (int c = 0; c < channels; ++c) {
@@ -454,7 +425,6 @@ struct SignalsmithStretch {
 			}
 		}
 		stft.reset(0.1f);
-		// Reset the phase-vocoder stuff, so the next block gets a fresh start
 		for (int c = 0; c < channels; ++c) {
 			auto channelBands = bandsForChannel(c);
 			for (int b = 0; b < bands; ++b) {
@@ -463,13 +433,11 @@ struct SignalsmithStretch {
 		}
 	}
 
-	// Process a complete audio buffer all in one go
 	template<class Inputs, class Outputs>
 	bool exact(Inputs &&inputs, int inputSamples, Outputs &&outputs, int outputSamples) {
 		Sample playbackRate = inputSamples/Sample(outputSamples);
 		auto seekLength = outputSeekLength(playbackRate);
 		if (inputSamples < seekLength) {
-			// to short for this - zero the output just to be polite
 			for (int c = 0; c < channels; ++c) {
 				auto &&channel = outputs[c];
 				for (int i = 0; i < outputSamples; ++i) {
@@ -506,14 +474,14 @@ private:
 
 	using Complex = std::complex<Sample>;
 	static constexpr Sample noiseFloor{Sample(1e-15)};
-	static constexpr Sample maxCleanStretch{2}; // time-stretch ratio before we start randomising phases
+	static constexpr Sample maxCleanStretch{2};
 	size_t silenceCounter = 0;
 	bool silenceFirst = true;
 
 	Sample freqMultiplier = 1, freqTonalityLimit = 0.5;
 	std::function<Sample(Sample)> customFreqMap = nullptr;
 	
-	bool formantCompensation = false; // compensate for pitch/freq change
+	bool formantCompensation = false;
 	Sample formantMultiplier = 1, invFormantMultiplier = 1;
 
 	using STFT = signalsmith::linear::DynamicSTFT<Sample, false, true>;
@@ -596,7 +564,7 @@ private:
 		Complex makeOutput(Complex phase) {
 			Sample phaseNorm = _impl::norm(phase);
 			if (phaseNorm <= noiseFloor) {
-				phase = input; // prediction is too weak, fall back to the input
+				phase = input;
 				phaseNorm = _impl::norm(input) + noiseFloor;
 			}
 			return phase*std::sqrt(energy/phaseNorm);
@@ -607,7 +575,6 @@ private:
 		return channelPredictions.data() + c*bands;
 	}
 
-	// If RandomEngine=void, use std::default_random_engine;
 	using RandomEngineImpl = typename std::conditional<
 		std::is_void<RandomEngine>::value,
 		std::default_random_engine,
@@ -616,18 +583,18 @@ private:
 	RandomEngineImpl randomEngine;
 
 	size_t processSpectrumSteps = 0;
-	static constexpr size_t splitMainPrediction = 8; // it's just heavy, since we're blending up to 4 different phase predictions
+	static constexpr size_t splitMainPrediction = 8;
 	void updateProcessSpectrumSteps() {
 		processSpectrumSteps = 0;
 		if (blockProcess.newSpectrum) processSpectrumSteps += channels;
 		if (blockProcess.mappedFrequencies) {
 			processSpectrumSteps += smoothEnergySteps;
-			processSpectrumSteps += 1; // findPeaks
+			processSpectrumSteps += 1;
 		}
-		processSpectrumSteps += 1; // updating the output map
-		processSpectrumSteps += channels; // preliminary phase-vocoder prediction
+		processSpectrumSteps += 1;
+		processSpectrumSteps += channels;
 		processSpectrumSteps += splitMainPrediction;
-		if (blockProcess.newSpectrum) processSpectrumSteps += 1; // .input -> .prevInput
+		if (blockProcess.newSpectrum) processSpectrumSteps += 1;
 		if (blockProcess.processFormants) processSpectrumSteps += 3;
 	}
 	void processSpectrum(size_t step) {
@@ -672,7 +639,7 @@ private:
 		if (step-- == 0) {
 			if (blockProcess.mappedFrequencies) {
 				updateOutputMap();
-			} else { // we're not pitch-shifting, so no need to find peaks etc.
+			} else {
 				for (int c = 0; c < channels; ++c) {
 					Band *bins = bandsForChannel(c);
 					for (int b = 0; b < bands; ++b) {
@@ -693,7 +660,6 @@ private:
 			}
 			step -= 3;
 		}
-		// Preliminary output prediction from phase-vocoder
 		if (step < size_t(channels)) {
 			int c = int(step);
 			Band *bins = bandsForChannel(c);
@@ -706,7 +672,7 @@ private:
 				Prediction &prediction = predictions[b];
 				Sample prevEnergy = prediction.energy;
 				prediction.energy = getFractional<&Band::inputEnergy>(c, lowIndex, fracIndex);
-				prediction.energy *= std::max<Sample>(0, mapPoint.freqGrad); // scale the energy according to local stretch factor
+				prediction.energy *= std::max<Sample>(0, mapPoint.freqGrad);
 				prediction.input = getFractional<&Band::input>(c, lowIndex, fracIndex);
 
 				auto &outputBin = bins[b];
@@ -720,12 +686,10 @@ private:
 		step -= channels;
 
 		if (step < splitMainPrediction) {
-			// Re-predict using phase differences between frequencies
 			size_t chunk = step;
 			int startB = int(bands*chunk/splitMainPrediction);
 			int endB = int(bands*(chunk + 1)/splitMainPrediction);
 			for (int b = startB; b < endB; ++b) {
-				// Find maximum-energy channel and calculate that
 				int maxChannel = 0;
 				Sample maxEnergy = predictionsForChannel(0)[b].energy;
 				for (int c = 1; c < channels; ++c) {
@@ -744,7 +708,6 @@ private:
 				Complex phase = 0;
 				auto mapPoint = outputMap[b];
 
-				// Upwards vertical steps
 				if (b > 0) {
 					Sample binTimeFactor = randomTimeFactor ? timeFactorDist(randomEngine) : timeFactor;
 					Complex downInput = getFractional<&Band::input>(maxChannel, mapPoint.inputBin - binTimeFactor);
@@ -761,7 +724,6 @@ private:
 						phase += _impl::mul(longDownBin.output, longVerticalTwist);
 					}
 				}
-				// Downwards vertical steps
 				if (b < bands - 1) {
 					auto &upPrediction = predictions[b + 1];
 					auto &upMapPoint = outputMap[b + 1];
@@ -787,7 +749,6 @@ private:
 
 				outputBin.output = prediction.makeOutput(phase);
 				
-				// All other bins are locked in phase
 				for (int c = 0; c < channels; ++c) {
 					if (c != maxChannel) {
 						auto &channelBin = bandsForChannel(c)[b];
@@ -812,7 +773,6 @@ private:
 		}
 	}
 	
-	// Produces smoothed energy across all channels
 	static constexpr size_t smoothEnergySteps = 3;
 	Sample smoothEnergyState = 0;
 	void smoothEnergy(size_t step, Sample smoothingBins) {
@@ -823,7 +783,7 @@ private:
 				Band *bins = bandsForChannel(c);
 				for (int b = 0; b < bands; ++b) {
 					Sample e = _impl::norm(bins[b].input);
-					bins[b].inputEnergy = e; // Used for interpolating prediction energy
+					bins[b].inputEnergy = e;
 					energy[b] += e;
 				}
 			}
@@ -834,7 +794,6 @@ private:
 			return;
 		}
 
-		// The two other steps are repeated smoothing passes, down and up
 		Sample e = smoothEnergyState;
 		for (int b = bands - 1; b >= 0; --b) {
 			e += (smoothedEnergy[b] - e)*smoothingSlew;
@@ -855,7 +814,6 @@ private:
 		return freq*freqMultiplier;
 	}
 	
-	// Identifies spectral peaks using energy across all channels
 	void findPeaks() {
 		peaks.resize(0);
 		
@@ -890,7 +848,6 @@ private:
 		for (int b = 0; b < std::min(bands, static_cast<int>(std::ceil(peaks[0].output))); ++b) {
 			outputMap[b] = {b + bottomOffset, 1};
 		}
-		// Interpolate between points
 		for (size_t p = 1; p < peaks.size(); ++p) {
 			const Peak &prev = peaks[p - 1], &next = peaks[p];
 			Sample rangeScale = 1/(next.output - prev.output);
@@ -916,7 +873,6 @@ private:
 		}
 	}
 
-	// If we mapped formants the same way as mapFreq(), this would be the inverse
 	Sample invMapFormant(Sample freq) const {
 		if (freq*invFormantMultiplier > freqTonalityLimit) {
 			return freq + (1 - formantMultiplier)*freqTonalityLimit;
@@ -927,11 +883,9 @@ private:
 	Sample freqEstimateWeighted = 0;
 	Sample freqEstimateWeight = 0;
 	Sample estimateFrequency() {
-		// 3 highest peaks in the input
 		std::array<int, 3> peakIndices{0, 0, 0};
 		for (int b = 1; b < bands - 1; ++b) {
 			Sample e = formantMetric[b];
-			// local maxima only
 			if (e < formantMetric[b - 1] || e <= formantMetric[b + 1]) continue;
 			
 			if (e > formantMetric[peakIndices[0]]) {
@@ -947,7 +901,6 @@ private:
 			}
 		}
 		
-		// VERY rough pitch estimation
 		int peakEstimate = peakIndices[2];
 		if (formantMetric[peakIndices[1]] > formantMetric[peakIndices[2]]*0.1) {
 			int diff = std::abs(peakEstimate - peakIndices[1]);
@@ -958,7 +911,6 @@ private:
 			}
 		}
 		Sample weight = formantMetric[peakIndices[2]];
-		// Smooth it out a bit
 		freqEstimateWeighted += (peakEstimate*weight - freqEstimateWeighted)*Sample(0.25);
 		freqEstimateWeight += (weight - freqEstimateWeight)*Sample(0.25);
 		
@@ -1028,14 +980,12 @@ private:
 
 				for (int c = 0; c < channels; ++c) {
 					Band *bins = bandsForChannel(c);
-					// This is what's used to decide the output energy, so this affects the output
 					bins[b].inputEnergy *= energyRatio;
 				}
 			}
 		}
 	}
 
-	// Proxy class to avoid copying/allocating anything
 	template<class Io>
 	struct OffsetIO {
 		Io &io;
@@ -1056,5 +1006,5 @@ private:
 	};
 };
 
-}} // namespace
-#endif // include guard
+}}
+#endif

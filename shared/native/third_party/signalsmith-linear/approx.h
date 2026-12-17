@@ -91,7 +91,6 @@ struct Approx {
 		const Sample scale = 1/Sample(allow1 ? 65535 : 65536);
 		for (size_t i = 0; i < count/2; ++i) {
 			auto r32 = pcg32();
-			// Little-endian way around
 			array[2*i] = (r32&0xFFFF)*scale;
 			array[2*i + 1] = (r32>>16)*scale;
 		}
@@ -130,7 +129,6 @@ protected:
 	static constexpr Sample inv32 = 1/Sample(4294967296);
 };
 
-// Base double implementation is casting to/from float
 template<>
 struct Approx<double, 0> {
 
@@ -170,7 +168,6 @@ struct Approx<double, 0> {
 		const double scale = 1/double(allow1 ? 65535 : 65536);
 		for (size_t i = 0; i < count/2; ++i) {
 			auto r32 = floats.pcg32();
-			// Little-endian way around
 			array[2*i] = (r32&0xFFFF)*scale;
 			array[2*i + 1] = (r32>>16)*scale;
 		}
@@ -182,10 +179,10 @@ private:
 	Approx<float, 0> floats;
 };
 
-}} // namespace
+}}
 
 #if defined(SIGNALSMITH_USE_CMSISDSP)
 #	include "./platform/fft-cmsisdsp.h"
 #endif
 
-#endif // include guard
+#endif

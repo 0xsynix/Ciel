@@ -20,18 +20,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 
-/**
- * Listens through the microphone or playback capture and names the song from
- * the songs on this phone. Everything stays on the device.
- */
 object SongRecognizer {
     private const val RATE = 44_100
-    /** Above unrelated audio (~0.5) with room for a phone mic's noise. */
     private const val LOCAL_THRESHOLD = 0.62
 
     sealed interface Result {
         data class OnPhone(val videoId: String, val title: String, val artist: String) : Result
-        /** Not one of the songs on this phone. */
         data object NotFound : Result
         data object NoMicrophone : Result
         data object NoPlaybackAudio : Result
@@ -40,7 +34,6 @@ object SongRecognizer {
     fun hasPermission(context: Context) =
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-    /** [progress] gets 0..1 while listening. */
     suspend fun recognize(
         context: Context,
         seconds: Int,
@@ -85,7 +78,7 @@ object SongRecognizer {
     internal suspend fun recordPlayback(projection: MediaProjection, seconds: Int, progress: (Float) -> Unit) =
         record(seconds, progress, projection)
 
-    @SuppressLint("MissingPermission") // checked by recognize()
+    @SuppressLint("MissingPermission")
     private suspend fun record(seconds: Int, progress: (Float) -> Unit, projection: MediaProjection?): ShortArray? = withContext(Dispatchers.IO) {
         val minBuffer = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (minBuffer <= 0) return@withContext null

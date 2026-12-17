@@ -13,14 +13,8 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 
-/** The server answered 401: the session is missing, expired or revoked. */
 class SignedOutException : Exception("Signed out of your Ciel account")
 
-/**
- * Talks to the Ciel account server (server/accounts) for the phone and the
- * TV. Blocking: call it off the main thread. Where the session is kept, and
- * how the browser is opened, are each app's own business.
- */
 class CielAccountClient(server: String, private val http: OkHttpClient = Http.client) {
     private val base = server.trimEnd('/')
 
@@ -51,7 +45,6 @@ class CielAccountClient(server: String, private val http: OkHttpClient = Http.cl
         json.decodeFromString(it.body.string())
     }
 
-    /** The session once the phone has finished, or null while it is still pending. */
     fun pollDevice(deviceCode: String, deviceName: String): CielSession? =
         token(mapOf("device_code" to deviceCode, "device_name" to deviceName))
 
@@ -87,11 +80,9 @@ class CielAccountClient(server: String, private val http: OkHttpClient = Http.cl
     private data class IdentityUpdate(
         val avatar: String? = null,
         @SerialName("app_lock_enabled") val appLockEnabled: Boolean? = null,
-        /** The name chosen in the app; empty goes back to the sign-in provider's. */
         val name: String? = null,
     )
 
-    /** Ends this session, or every session of the account. A failure here is not fatal: the device forgets it anyway. */
     fun logout(session: CielSession, everywhere: Boolean) {
         runCatching { authed(session, "POST", if (everywhere) "/api/auth/logout-all" else "/api/auth/logout").close() }
     }
@@ -100,14 +91,12 @@ class CielAccountClient(server: String, private val http: OkHttpClient = Http.cl
         check(it.code == 204) { "The account could not be deleted. Try again." }
     }
 
-    /** The account's synced customization profile and the server time it was stored (ms); null when none is. */
     fun getProfile(session: CielSession): Pair<String, Long>? = authed(session, "GET", "/api/me/profile").use {
         if (it.code == 204 || it.code == 404) return null
         check(it.isSuccessful) { "HTTP ${it.code}" }
         it.body.string() to (it.header("X-Ciel-Updated-At")?.toLongOrNull() ?: 0L)
     }
 
-    /** Stores [json] as the account's profile; returns the server time it was stored (ms). */
     fun putProfile(session: CielSession, json: String): Long = authed(session, "PUT", "/api/me/profile", json).use {
         check(it.isSuccessful) { "HTTP ${it.code}" }
         Companion.json.decodeFromString<UpdatedAt>(it.body.string()).updatedAt
@@ -148,7 +137,6 @@ class CielAccountClient(server: String, private val http: OkHttpClient = Http.cl
         fun randomString(bytes: Int): String =
             Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(bytes).also(random::nextBytes))
 
-        /** A PKCE verifier and its S256 challenge (RFC 7636). */
         fun pkcePair(): Pair<String, String> {
             val verifier = randomString(48)
             val digest = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())

@@ -1,4 +1,3 @@
-"""Compute release versions without modifying the source tree."""
 import json
 import os
 import re
@@ -103,8 +102,6 @@ def main():
             base = info
         else:
             tag = release.get("tag_name", "").removeprefix("v")
-            # Older releases predate this workflow. A newer untracked stable
-            # release needs an explicit baseline before publishing.
             if VERSION.fullmatch(tag) and parse_version(tag) > parse_version(base["version"]):
                 raise ValueError("Untracked stable release: update release/version.json")
     nightly = latest_nightly(github_releases(repo, token, "?per_page=100"), base)

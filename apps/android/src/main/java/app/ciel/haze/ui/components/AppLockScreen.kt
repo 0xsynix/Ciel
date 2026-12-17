@@ -28,7 +28,6 @@ import app.ciel.haze.R
 import app.ciel.haze.ui.icons.Icon
 import app.ciel.haze.ui.onboarding.PillButton
 
-/** Covers the app while [app.ciel.haze.security.AppLock] is locked; asks once on its own, then on Unlock. */
 @Composable
 fun AppLockScreen(onUnlock: (title: String, onResult: (Boolean) -> Unit) -> Unit) {
     val title = stringResource(R.string.app_lock_prompt)

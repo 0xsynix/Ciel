@@ -96,7 +96,6 @@ class CustomizationPrefsTest {
     }
 }
 
-/** In-memory SharedPreferences: apply() writes at once. */
 class MapPrefs : SharedPreferences {
     private val data = mutableMapOf<String, Any>()
     override fun getAll(): MutableMap<String, *> = HashMap(data)

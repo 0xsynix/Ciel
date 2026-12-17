@@ -77,6 +77,6 @@ private:
 	typename std::vector<T>::iterator m_buffer_end;
 };
 
-}; // namespace chromaprint
+};
 
-#endif // CHROMAPRINT_AUDIO_AUDIO_SLICER_H_
+#endif

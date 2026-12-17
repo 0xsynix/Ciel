@@ -1,28 +1,21 @@
 #include "xsimd/xsimd.hpp"
 
-#include <cstring> // std::memcpy
-#include <cstdint> // uintptr_t
+#include <cstring>
+#include <cstdint>
 #include <type_traits>
 
 #include "./basic-fill-warnings.h"
-//#include <iostream>
-//#ifndef LOG_EXPR
-//#	define LOG_EXPR(...) std::cout << #__VA_ARGS__ " = " << (__VA_ARGS__) << std::endl;
-//#endif
 
 namespace signalsmith { namespace linear {
 
 #if defined(__FAST_MATH__) && XSIMD_WITH_AVX2
 #	if defined(__clang__) && __clang_major__ < 18
-// https://github.com/xtensor-stack/xsimd/issues/1264#issuecomment-3967518377
 #		error There is a bug in Clang v17 and below, which means you need to turn off `-ffast-math` when using AVX2+
 #	endif
 #endif
 
 namespace _impl_fill {
-	static constexpr size_t maxAlignmentBytes = 64; // 512 bits
-
-	// These are the "aligned fill" functions.  The basic versions don't actually use `Arch` so they're safe to use on any architecture
+	static constexpr size_t maxAlignmentBytes = 64;
 
 	template<class Arch, class V, class Expr>
 	XSIMD_INLINE void fillBasic(RealPointer<V> pointer, Expr expr, size_t fromIndex, size_t toIndex) {
@@ -52,12 +45,9 @@ namespace _impl_fill {
 	
 	template<class Arch, class V>
 	static constexpr bool notSupported() {
-		// Either compiling for a completely different architecture (e.g. trying to use `xsimd::neon64` on x86) or the vectors aren't wide enough
-		// TODO: a warning here, because ideally we shouldn't be trying to compile for the wrong architecture like that
 		return xsimd::batch<V, Arch>::size < 2;
 	}
 	
-	// Predeclare the chunking helpers
 	template<class Arch, class Pointer, class Expr>
 	XSIMD_INLINE void fillChunksUnary(Pointer pointer, Expr expr, size_t fromIndex, size_t toIndex);
 	template<class Arch, class Pointer, class Expr>
@@ -69,19 +59,16 @@ namespace _impl_fill {
 	void fillAligned(Pointer pointer, Expr expr, size_t fromIndex, size_t toIndex, Arch) {
 		if constexpr (std::is_base_of_v<expression::BaseUnary, Expr>) {
 			if constexpr (std::is_base_of_v<expression::BasePointer, decltype(expr.a)>) {
-				// It's already as basic as it gets - although somehow not specialised, which is odd
 				fillBasic<Arch>(pointer, expr, fromIndex, toIndex);
 			} else {
 				fillChunksUnary<Arch>(pointer, expr, fromIndex, toIndex);
 			}
 		} else if constexpr (std::is_base_of_v<expression::BaseBinary, Expr>) {
 			if constexpr (std::is_base_of_v<expression::BasePointer, decltype(expr.a)> && std::is_base_of_v<expression::BasePointer, decltype(expr.b)>) {
-				// It's already as basic as it gets - although somehow not specialised, which is odd
 				fillBasic<Arch>(pointer, expr, fromIndex, toIndex);
 			} else if constexpr (std::is_base_of_v<expression::BasePointer, decltype(expr.a)>) {
 				fillChunksBinaryR<Arch>(pointer, expr, fromIndex, toIndex);
 			} else {
-				// The right side might be a pointer, or not - but let the recursion handle that.  The overhead of trying to chunk an already-chunked range worth the slightly simpler code
 				fillChunksBinaryL<Arch>(pointer, expr, fromIndex, toIndex);
 			}
 		} else {
@@ -89,7 +76,6 @@ namespace _impl_fill {
 		}
 	}
 
-	// Constexpr size
 	template<typename V, size_t size>
 	XSIMD_INLINE static V * getPrevAligned(V *array) {
 		static_assert(size > 0, "alignment size cannot be 0");
@@ -103,7 +89,6 @@ namespace _impl_fill {
 	XSIMD_INLINE static V * getNextAligned(V *array) {
 		return getPrevAligned<V, size>(array + (size - 1));
 	}
-	// Runtime size
 	template<typename V>
 	XSIMD_INLINE static V * getPrevAligned(V *array, size_t size) {
 		static_assert(sizeof(size_t) == sizeof(uintptr_t), "size_t != uintptr_t, which is valid but weird enough (on modern systems) to be suspicious");
@@ -114,8 +99,6 @@ namespace _impl_fill {
 		return reinterpret_cast<V *>(reinterpret_cast<uintptr_t>(array + (size - 1))&~(sizeof(V)*size - 1));
 	}
 
-	//---- The following should only end up instantiated on systems where `Arch` is a fully usable XSimd architecture ----//
-
 #ifdef SIGNALSMITH_USE_XSIMD_DISPATCH
 #	if defined(__i386__) || defined(__x86_64__)
 #		define SIGNALSMITH_USE_XSIMD_DISPATCH_X86
@@ -124,11 +107,9 @@ namespace _impl_fill {
 #	endif
 
 #	ifdef SIGNALSMITH_LINEAR_XSIMD_DISPATCH_ARCH
-// Declare a concrete specialisation for one particular architecture
 #		define SIGNALSMITH_LINEAR_ARCH_DISPATCH(fnName, ...) \
 			template void fnName<SIGNALSMITH_LINEAR_XSIMD_DISPATCH_ARCH>(__VA_ARGS__, SIGNALSMITH_LINEAR_XSIMD_DISPATCH_ARCH);
 #	elif defined(SIGNALSMITH_USE_XSIMD_DISPATCH_X86)
-// List the arch-specific specialisations which will be defined in other units
 #		define SIGNALSMITH_LINEAR_ARCH_DISPATCH(fnName, ...) \
 			extern template void fnName<xsimd::sse2>(__VA_ARGS__, xsimd::sse2); \
 			extern template void fnName<xsimd::sse4_2>(__VA_ARGS__, xsimd::sse4_2); \
@@ -146,8 +127,6 @@ namespace _impl_fill {
 
 	template<class Arch>
 	void getMemoryAlignment(size_t &result, Arch) {
-		// TODO: we can only do this check if we avoid compiling for redundant architectures (e.g. neon64 on an x64 target)
-		//static_assert(xsimd::batch<float, Arch>::size > 0, "This must only be compiled for the target where `Arch` is defined");
 		static_assert(Arch::alignment() <= maxAlignmentBytes, "maxAlignmentBytes is too small");
 		result = (Arch::alignment() < sizeof(double)) ? sizeof(double) : Arch::alignment();
 	}
@@ -415,7 +394,6 @@ namespace _impl_fill {
 	SIGNALSMITH_LINEAR_ARCH_DISPATCH(fillAligned, ComplexPointer<V>, __VA_ARGS__, size_t, size_t) \
 	SIGNALSMITH_LINEAR_ARCH_DISPATCH(fillAligned, SplitPointer<V>, __VA_ARGS__, size_t, size_t)
 
-// Real unary operators
 #define SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Name) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_REAL(float, expression::Name<expression::ReadableReal<float>>) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_REAL(double, expression::Name<expression::ReadableReal<double>>)
@@ -432,7 +410,6 @@ namespace _impl_fill {
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Cbrt)
 #undef SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP
 
-// Complex -> real unary operators
 #define SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Name) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_REAL(float, expression::Name<expression::ReadableComplex<float>>) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_REAL(double, expression::Name<expression::ReadableComplex<double>>) \
@@ -442,7 +419,6 @@ namespace _impl_fill {
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Norm)
 #undef SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP
 
-// Complex unary operators
 #define SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Name) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_COMPLEX(float, expression::Name<expression::ReadableComplex<float>>) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_COMPLEX(double, expression::Name<expression::ReadableComplex<double>>) \
@@ -454,7 +430,6 @@ namespace _impl_fill {
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Log)
 #undef SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP
 
-// Real binary operators
 #define SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Name) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_REAL(float, expression::Name<expression::ReadableReal<float>, expression::ReadableReal<float>>); \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_REAL(double, expression::Name<expression::ReadableReal<double>, expression::ReadableReal<double>>);
@@ -466,7 +441,6 @@ namespace _impl_fill {
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Div)
 #undef SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP
 
-// Complex binary operators
 #define SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Name) \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_COMPLEX(float, expression::Name<expression::ReadableComplex<float>, expression::ReadableComplex<float>>); \
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_COMPLEX(double, expression::Name<expression::ReadableComplex<double>, expression::ReadableComplex<double>>); \
@@ -477,10 +451,6 @@ namespace _impl_fill {
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Mul)
 	SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP(Div)
 #undef SIGNALSMITH_LINEAR_ARCH_SPECIALISE_OP
-
-	//---- Chunking stuff ----//
-	// If we don't have a specialised version for a composite expression, unary/binary expressions can have their arguments filled first (using smaller chunks on the stack as temporary space) and then the outer operator is called on that pointer.
-	// This goes last so that it can see all the specialisations above
 
 #ifndef SIGNALSMITH_LINEAR_STACK_BLOCK_BYTES
 #	define SIGNALSMITH_LINEAR_STACK_BLOCK_BYTES 4096
@@ -503,18 +473,16 @@ namespace _impl_fill {
 			using ReplacementExpr = typename Expr::template ReplaceWith<expression::ReadableReal<E>>;
 			StackBlockReal<Arch, E> stackBlock;
 
-			// Fill blockwise with values from `expr.a`
 			size_t blockEnd = fromIndex + stackBlock.length;
 			while (blockEnd < toIndex) {
 				auto stackPointer = stackBlock.aligned - fromIndex;
 				fillAligned<Arch>(stackPointer, expr.a, fromIndex, blockEnd, Arch{});
 				fillAligned<Arch>(pointer, ReplacementExpr{stackPointer}, fromIndex, blockEnd, Arch{});
-				// move to next block
 				fromIndex = blockEnd;
 				blockEnd = fromIndex + stackBlock.length;
 			}
 
-			if (fromIndex < toIndex) { // Final block
+			if (fromIndex < toIndex) {
 				auto stackPointer = stackBlock.aligned - fromIndex;
 				fillAligned<Arch>(stackPointer, expr.a, fromIndex, toIndex, Arch{});
 				fillAligned<Arch>(pointer, ReplacementExpr{stackPointer}, fromIndex, toIndex, Arch{});
@@ -531,28 +499,20 @@ namespace _impl_fill {
 			using ReplacementExpr = typename Expr::template ReplaceWithL<expression::ReadableReal<E>>;
 			StackBlockReal<Arch, E> stackBlock;
 
-//std::cout << "<Chunking LHS: " << expr.a.name() << " in " << expr.name() << ">\n";
-//size_t blockCount = 0;
-			// Fill blockwise with values from `expr.a`
 			size_t blockEnd = fromIndex + stackBlock.length;
 			while (blockEnd < toIndex) {
-//++blockCount;
 				auto stackPointer = stackBlock.aligned - fromIndex;
 				fillAligned<Arch>(stackPointer, expr.a, fromIndex, blockEnd, Arch{});
 				fillAligned<Arch>(pointer, ReplacementExpr{stackPointer, expr.b}, fromIndex, blockEnd, Arch{});
-				// move to next block
 				fromIndex = blockEnd;
 				blockEnd = fromIndex + stackBlock.length;
 			}
 
-			if (fromIndex < toIndex) { // Final block
-//++blockCount;
+			if (fromIndex < toIndex) {
 				auto stackPointer = stackBlock.aligned - fromIndex;
 				fillAligned<Arch>(stackPointer, expr.a, fromIndex, toIndex, Arch{});
 				fillAligned<Arch>(pointer, ReplacementExpr{stackPointer, expr.b}, fromIndex, toIndex, Arch{});
 			}
-//LOG_EXPR(blockCount);
-//std::cout << "\tdone chunking LHS " << expr.a.name() << "\n";
 
 		} else {
 			fillBasic<Arch>(pointer, expr, fromIndex, toIndex);
@@ -566,28 +526,20 @@ namespace _impl_fill {
 			using ReplacementExpr = typename Expr::template ReplaceWithR<expression::ReadableReal<E>>;
 			StackBlockReal<Arch, E> stackBlock;
 
-//std::cout << "<Chunking RHS: " << expr.b.name() << " in " << expr.name() << ">\n";
-//size_t blockCount = 0;
-			// Fill blockwise with values from `expr.a`
 			size_t blockEnd = fromIndex + stackBlock.length;
 			while (blockEnd < toIndex) {
-//++blockCount;
 				auto stackPointer = stackBlock.aligned - fromIndex;
 				fillAligned<Arch>(stackPointer, expr.b, fromIndex, blockEnd, Arch{});
 				fillAligned<Arch>(pointer, ReplacementExpr{expr.a, stackPointer}, fromIndex, blockEnd, Arch{});
-				// move to next block
 				fromIndex = blockEnd;
 				blockEnd = fromIndex + stackBlock.length;
 			}
 
-			if (fromIndex < toIndex) { // Final block
-//++blockCount;
+			if (fromIndex < toIndex) {
 				auto stackPointer = stackBlock.aligned - fromIndex;
 				fillAligned<Arch>(stackPointer, expr.b, fromIndex, toIndex, Arch{});
 				fillAligned<Arch>(pointer, ReplacementExpr{expr.a, stackPointer}, fromIndex, toIndex, Arch{});
 			}
-//LOG_EXPR(blockCount);
-//std::cout << "\tdone chunking RHS " << expr.b.name() << "\n";
 		} else {
 			fillBasic<Arch>(pointer, expr, fromIndex, toIndex);
 		}
@@ -647,7 +599,7 @@ private:
 	}
 #elif defined(SIGNALSMITH_USE_XSIMD_DISPATCH_ARM)
 	enum class Arch{neon, neon64};
-	Arch bestArch = Arch::neon; // TODO: better fallback for non-NEON systems
+	Arch bestArch = Arch::neon;
 
 	void chooseArchitecture() {
 		auto available = xsimd::available_architectures();
@@ -662,16 +614,14 @@ private:
 		}
 	}
 #else
-	void chooseArchitecture() {/*nothing*/}
+	void chooseArchitecture() {}
 
 	template<class Pointer, class Expr>
 	XSIMD_INLINE void fillExprDispatch(Pointer pointer, Expr expr, size_t size) {
-		// Use best guaranteed arch
 		fillExpr<xsimd::best_arch>(pointer, expr, size);
 	}
 #endif
 
-	// Generic fill
 	template<class Arch, class V, class Expr>
 	XSIMD_INLINE void fillExpr(RealPointer<V> array, Expr expr, size_t size) {
 		size_t alignmentBytes = 0;
@@ -681,24 +631,21 @@ private:
 		V *arrayEnd = array + size;
 		V *alignedStart = _impl_fill::getNextAligned<V>(array, alignmentItems);
 		V *alignedEnd = _impl_fill::getPrevAligned<V>(arrayEnd, alignmentItems);
-		if (alignedEnd <= alignedStart) { // Too short to have an aligned section
+		if (alignedEnd <= alignedStart) {
 			for (size_t i = 0; i < size; ++i) {
 				array[i] = V(expr.get(i));
 			}
 			return;
 		}
-		// Unaligned starting block
 		size_t i = 0;
 		while (array + i < alignedStart) {
 			*(array + i) = V(expr.get(i));
 			++i;
 		}
 
-		// SIMD fill
 		size_t alignedEndI = size_t(alignedEnd - array);
 		_impl_fill::fillAligned<Arch>(array, expr, i, alignedEndI, Arch{});
 		
-		// Unaligned ending block
 		for (size_t i = alignedEndI; i < size; ++i) {
 			array[i] = V(expr.get(i));
 		}
@@ -713,7 +660,7 @@ private:
 		C *arrayEnd = array + size;
 		C *alignedStart = _impl_fill::getNextAligned<C>(array, alignmentItems);
 		C *alignedEnd = _impl_fill::getPrevAligned<C>(arrayEnd, alignmentItems);
-		if (alignedEnd <= alignedStart) { // Too short to have an aligned section
+		if (alignedEnd <= alignedStart) {
 			for (size_t i = 0; i < size; ++i) {
 				array[i] = C(expr.get(i));
 			}
@@ -725,7 +672,6 @@ private:
 			++i;
 		}
 
-		// SIMD fill
 		size_t alignedEndI = size_t(alignedEnd - array);
 		_impl_fill::fillAligned<Arch>(array, expr, i, alignedEndI, Arch{});
 
@@ -748,7 +694,6 @@ private:
 		bool alignmentReal = uintptr_t(array.real)&(alignmentBytes - 1);
 		bool alignmentImag = uintptr_t(array.imag)&(alignmentBytes - 1);
 		if (realAlignedEnd <= realAlignedStart || (alignmentReal != alignmentImag)) {
-			// Either too short to have an aligned section, or the real/imaginary parts have unequal alignment
 			for (size_t i = 0; i < size; ++i) {
 				array[i] = C(expr.get(i));
 			}
@@ -760,7 +705,6 @@ private:
 			++i;
 		}
 
-		// SIMD fill
 		size_t alignedEndI = size_t(realAlignedEnd - real);
 		_impl_fill::fillAligned<Arch>(array, expr, i, alignedEndI, Arch{});
 
@@ -768,7 +712,6 @@ private:
 			array[i] = C(expr.get(i));
 		}
 	}
-	// Filling a split-complex vector with real values won't hit the specialisations below, so we handle it here
 	template<class Arch, class Expr>
 	XSIMD_INLINE ItemType<Expr, float, void> fillExpr(SplitPointer<float> pointer, Expr expr, size_t size) {
 		fillExpr<Arch>(pointer.real, expr, size);
@@ -780,7 +723,6 @@ private:
 		fillExpr<Arch>(pointer.imag, expression::ConstantExpr<double>(0), size);
 	}
 	
-	// Copying from existing pointer
 	template<class Arch>
 	XSIMD_INLINE void fillExpr(RealPointer<float> pointer, expression::ReadableReal<float> expr, size_t size) {
 		std::memcpy(pointer, expr.pointer, size*sizeof(float));
@@ -815,4 +757,4 @@ private:
 	}
 };
 
-}}; // namespace
+}};

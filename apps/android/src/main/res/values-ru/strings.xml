@@ -668,7 +668,6 @@
     <string name="this_year">Этот год</string>
     <string name="all_time">За всё время</string>
 
-    <!-- Listen together -->
     <string name="listen_together">Слушать вместе</string>
     <string name="listen_together_subtitle">Поделитесь кодом и слушайте одну музыку синхронно</string>
     <string name="listen_together_in_party">В вечеринке · %1$s</string>
@@ -1371,7 +1370,6 @@
     <string name="queue_selected_count">Выбрано: %1$d</string>
     <string name="queue_playlist_added">Добавлено %1$d из %2$d треков</string>
     <string name="queue_playlist_partial">%1$s (несовместимых: %2$d, уже есть: %3$d, ошибок: %4$d)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Резервная копия в Google Диске</string>
     <string name="drive_backup_unavailable">Для резервного копирования в Google Диск нужны сервисы Google Play, которых нет на этом устройстве.</string>
     <string name="drive_backup_never">Никогда</string>
@@ -1391,7 +1389,6 @@
     <string name="drive_frequency_daily">Ежедневно</string>
     <string name="drive_frequency_weekly">Еженедельно</string>
     <string name="drive_frequency_monthly">Ежемесячно</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">Автосинхронизация</string>
     <string name="drive_auto_sync_footer">Этот телефон в фоне загружает свою историю прослушивания и скачивает историю других ваших устройств, когда заряд батареи не низкий. Ручная синхронизация учитывается в расписании.</string>
     <string name="drive_choose_device">Выберите устройство для этого телефона</string>
@@ -1447,7 +1444,6 @@
     <string name="replay_year_opener_end">в Ciel</string>
     <string name="replay_year_opener_detail">Давайте вспомним, что вы слушали.</string>
     <string name="replay_year_minutes_start">В этом году вы слушали музыку</string>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_minutes_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">минуту</item>
         <item quantity="few">минуты</item>
@@ -1487,21 +1483,18 @@
     <string name="replay_year_albums">Альбомы, в которых вы жили</string>
     <string name="replay_year_months">Ваш год по месяцам</string>
     <string name="replay_year_discovery_start">В этом году вы открыли для себя</string>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_songs_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">песню</item>
         <item quantity="few">песни</item>
         <item quantity="many">песен</item>
         <item quantity="other">песни</item>
     </plurals>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_artists_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">исполнителя</item>
         <item quantity="few">исполнителей</item>
         <item quantity="many">исполнителей</item>
         <item quantity="other">исполнителя</item>
     </plurals>
-    <!-- The word sits next to an animated count, so the string has no number. -->
     <plurals name="replay_year_albums_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">альбом</item>
         <item quantity="few">альбома</item>

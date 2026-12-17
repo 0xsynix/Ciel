@@ -39,16 +39,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-/** A profile is a few kilobytes; anything far bigger is not one, and is not read into memory. */
 private const val MAX_PROFILE_BYTES = 1 shl 20
 
-/** Which settings a reset clears: one section, or all of them when [section] is null. */
 private data class ResetTarget(val section: Section?)
 
-/**
- * The settings row for customization profiles: export to a file, import one
- * (previewed before anything is written), and reset a section or everything.
- */
 @Composable
 internal fun CustomizationSettingsRow(title: String) {
     val context = LocalContext.current

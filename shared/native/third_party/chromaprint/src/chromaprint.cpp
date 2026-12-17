@@ -172,7 +172,6 @@ int chromaprint_clear_fingerprint(ChromaprintContext *ctx)
 
 int chromaprint_encode_fingerprint(const uint32_t *fp, int size, int algorithm, char **encoded_fp, int *encoded_size, int base64)
 {
-	// The encoded header stores the size in 24 bits.
 	if ((fp == NULL && size != 0) || size < 0 || size > 0xFFFFFF || encoded_fp == NULL || encoded_size == NULL) {
 		return 0;
 	}
@@ -263,4 +262,4 @@ void chromaprint_dealloc(void *ptr)
 	free(ptr);
 }
 
-}; // extern "C"
+};

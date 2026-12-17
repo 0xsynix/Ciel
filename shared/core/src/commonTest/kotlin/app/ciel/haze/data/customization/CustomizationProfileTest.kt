@@ -115,7 +115,6 @@ class CustomizationProfileTest {
     }
 }
 
-/** Each kind's largest legal value, for the round trip. */
 private fun Kind.extreme(): kotlinx.serialization.json.JsonElement = when (this) {
     Kind.Bool -> JsonPrimitive(true)
     is Kind.IntIn -> JsonPrimitive(max)

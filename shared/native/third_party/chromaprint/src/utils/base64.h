@@ -124,7 +124,7 @@ std::string Base64Encode(const std::string &src);
 void Base64Decode(const std::string &encoded, std::string &dest);
 std::string Base64Decode(const std::string &encoded);
 
-}; // namespace chromaprint
+};
 
 #endif
 

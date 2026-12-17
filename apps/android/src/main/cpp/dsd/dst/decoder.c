@@ -38,19 +38,11 @@
 #include <string.h>
 #include <stdio.h>
 
-/*============================================================================
- * Constants
- *============================================================================*/
-
 #define DST_MAX_CHANNELS 6
 #define DST_MAX_ELEMENTS (2 * DST_MAX_CHANNELS)
 
 #define DSD_FS44(sample_rate) (sample_rate / 44100)
 #define DST_SAMPLES_PER_FRAME(sample_rate) (588 * DSD_FS44(sample_rate))
-
-/*============================================================================
- * Internal types
- *============================================================================*/
 
 typedef struct dst_arith_coder_s {
     unsigned int a;
@@ -65,7 +57,7 @@ typedef struct dst_table_s {
 
 #ifdef _MSC_VER
 #pragma warning(push)
-#pragma warning(disable: 4324) /* structure was padded due to alignment specifier */
+#pragma warning(disable: 4324)
 #endif
 
 struct dst_decoder_s {
@@ -82,10 +74,6 @@ struct dst_decoder_s {
 #pragma warning(pop)
 #endif
 
-/*============================================================================
- * Prediction coefficient tables
- *============================================================================*/
-
 static const int8_t fsets_code_pred_coeff[3][3] = {
     {  -8 },
     { -16,  8 },
@@ -97,10 +85,6 @@ static const int8_t probs_code_pred_coeff[3][3] = {
     { -16,  8 },
     { -24, 24, -8 },
 };
-
-/*============================================================================
- * Internal decoding functions
- *============================================================================*/
 
 static int read_map(GetBitContext *gb, dst_table_t *t, unsigned int map[DST_MAX_CHANNELS], int channels)
 {
@@ -125,9 +109,6 @@ static int read_map(GetBitContext *gb, dst_table_t *t, unsigned int map[DST_MAX_
     return 0;
 }
 
-/**
- * Read unsigned Golomb-Rice code (FFV1).
- */
 static inline int get_ur_golomb(GetBitContext *gb, int k, int limit, int esc_len)
 {
     unsigned zeros = 0;
@@ -263,10 +244,6 @@ static int build_filter(int16_t table[DST_MAX_ELEMENTS][16][256], const dst_tabl
     return 0;
 }
 
-/*============================================================================
- * Public API
- *============================================================================*/
-
 int dst_decoder_init(dst_decoder_t **decoder, int channel_count, int sample_rate)
 {
     dst_decoder_t *dec;
@@ -343,8 +320,6 @@ int dst_decoder_decode(dst_decoder_t *decoder,
         return 0;
     }
 
-    /* Segmentation (10.4, 10.5, 10.6) */
-
     if (!get_bits1(gb)) {
         fprintf(stderr, "Not Same Segmentation");
         return AVERROR_PATCHWELCOME;
@@ -360,8 +335,6 @@ int dst_decoder_decode(dst_decoder_t *decoder,
         return AVERROR_PATCHWELCOME;
     }
 
-    /* Mapping (10.7, 10.8, 10.9) */
-
     same_map = get_bits1(gb);
 
     if ((ret = read_map(gb, &decoder->fsets, map_ch_to_felem, channels)) < 0)
@@ -376,22 +349,14 @@ int dst_decoder_decode(dst_decoder_t *decoder,
             return ret;
     }
 
-    /* Half Probability (10.10) */
-
     for (ch = 0; ch < channels; ch++)
         half_prob[ch] = get_bits1(gb);
-
-    /* Filter Coef Sets (10.12) */
 
     if (read_table(gb, &decoder->fsets, fsets_code_pred_coeff, 7, 9, 1, 0) < 0 || gb->error)
         return AVERROR_INVALIDDATA;
 
-    /* Probability Tables (10.13) */
-
     if (read_table(gb, &decoder->probs, probs_code_pred_coeff, 6, 7, 0, 1) < 0 || gb->error)
         return AVERROR_INVALIDDATA;
-
-    /* Arithmetic Coded Data (10.11) */
 
     if (get_bits1(gb))
         return AVERROR_INVALIDDATA;

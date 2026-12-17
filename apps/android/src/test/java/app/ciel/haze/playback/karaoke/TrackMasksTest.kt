@@ -11,12 +11,10 @@ import org.junit.Test
 class TrackMasksTest {
     private val bins = StemSeparator.BINS
 
-    /** A full segment's frames: a window runs ~7.85 s, a little past the next one's start. */
     private val frames = 338
 
     private fun cells() = ByteArray(StemSeparator.STEMS * StemSeparator.CHANNELS * bins * frames)
 
-    /** A window whose every share holds [value], tagging which window answered. */
     private fun window(index: Int, value: Int = index + 1, start: Double = index * STEP_SECONDS) =
         Window(start, StemSeparator.Stems(cells().also { it.fill(value.toByte()) }, frames))
 
@@ -76,7 +74,6 @@ class TrackMasksTest {
 
     @Test
     fun `follows a window's real start and maps bins across sample rates`() {
-        // The decoder landed 0.5 s early; frame 0 is at 0.5 s of track time. Stem 0, channel 0.
         val cells = cells().also { m ->
             for (b in 0 until bins) m[b * frames + 0] = (b % 200).toByte()
         }
@@ -84,7 +81,6 @@ class TrackMasksTest {
         masks.step()
         val into = FloatArray(StemSeparator.STEMS * bins)
         assertTrue(masks.sharesAt(24_000, 48_000, 0, into))
-        // Sink bin 1000 at 48 kHz is model bin round(1000 * 48000 / 44100) = 1088.
         assertEquals(1088 % 200 / 255f, into[1000], 1e-6f)
     }
 }

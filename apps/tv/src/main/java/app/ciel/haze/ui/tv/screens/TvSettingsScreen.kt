@@ -51,16 +51,10 @@ import app.ciel.haze.ui.tv.theme.TvDimensions
 import app.ciel.haze.ui.tv.theme.TvGlass
 import app.ciel.haze.ui.tv.theme.TvType
 
-// Discord Rich Presence is hidden on TV for now; TvDiscordDialog is kept for when it returns.
 private enum class SettingsSheet { CielAccount, NeteaseAccount, Devices, Theme, RefreshRate, Equalizer, AudioLab, Scrobbling, LyricsSources, ResetCustomization, Update, About }
 
 private const val DefaultBlurb = "Playback, sound and display preferences for Ciel on this TV."
 
-/**
- * Settings, as tvOS lays it out: the app on the left with a plain description of
- * whatever row has focus, the grouped rows on the right. Values are written out
- * ("On", "6 s") and change in place on select; rows that need a choice open one.
- */
 @Composable
 fun TvSettingsScreen(
     viewModel: MainViewModel,
@@ -178,7 +172,6 @@ fun TvSettingsScreen(
             item {
                 TvListRow(
                     title = "Automix",
-                    // Its models are fetched on first use; until then songs crossfade normally.
                     value = when (val models = automixModels) {
                         is app.ciel.haze.playback.smart.AutomixModels.State.Downloading ->
                             if (automix) "Downloading ${(models.fraction * 100).toInt()}%" else onOff(false)

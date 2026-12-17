@@ -7,11 +7,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * Reports NetEase-sourced plays to the signed-in NetEase account, once per
- * play, after half the track (at most four minutes) has actually been heard.
- * Driven by the same player events as the Last.fm scrobbler, independent of it.
- */
 class NeteaseScrobbler(
     private val scope: CoroutineScope,
     private val isNeteaseConfig: (String) -> Boolean,
@@ -23,7 +18,7 @@ class NeteaseScrobbler(
     private var trackId: Long = 0
     private var durationSec = 0
     private var remainingMs = 0L
-    private var startedAt = -1L // -1: not counting down
+    private var startedAt = -1L
     private var sent = false
     private var job: Job? = null
 
@@ -43,7 +38,7 @@ class NeteaseScrobbler(
         job?.cancel()
         key = song.videoId
         startedAt = -1L
-        sent = true // until proven to be a NetEase track worth reporting
+        sent = true
         val (config, id) = SourceRegistry.parseTrackKey(song.videoId) ?: return
         if (!isNeteaseConfig(config) || !enabled()) return
         trackId = id.toLongOrNull() ?: return
@@ -70,7 +65,6 @@ class NeteaseScrobbler(
         startedAt = -1L
     }
 
-    // Before the player knows the length, the "M:SS" the catalogue gave is good enough.
     private fun parseSeconds(text: String): Int? =
         text.split(':').takeIf { it.size == 2 }?.let { (m, s) -> (m.toIntOrNull() ?: return null) * 60 + (s.toIntOrNull() ?: return null) }
 

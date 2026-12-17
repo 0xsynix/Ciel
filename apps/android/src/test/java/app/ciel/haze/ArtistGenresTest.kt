@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Genres for the Replay, read from a MusicBrainz artist search. */
 class ArtistGenresTest {
 
     private fun artist(name: String, vararg tags: Pair<String, Int>, aliases: List<String> = emptyList()) =

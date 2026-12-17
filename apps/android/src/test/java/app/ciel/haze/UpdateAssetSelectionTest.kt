@@ -46,7 +46,6 @@ class UpdateAssetSelectionTest {
     @Test
     fun `a different or unreadable package is refused, never thrown`() {
         assertEquals(true, AppUpdateChecker.isExpectedPackage("app.ciel.haze", "app.ciel.haze"))
-        // A dev build offered the release APK.
         assertEquals(false, AppUpdateChecker.isExpectedPackage("app.ciel.haze", "app.ciel.haze.dev"))
         assertEquals(false, AppUpdateChecker.isExpectedPackage(null, "app.ciel.haze"))
     }

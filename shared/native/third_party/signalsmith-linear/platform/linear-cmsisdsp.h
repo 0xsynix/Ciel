@@ -10,7 +10,6 @@ struct LinearImpl<true> : public LinearImplBase<true> {
 
 	template<class V>
 	void reserve(size_t size) {
-		// assume float/doubles if the right size
 		if (sizeof(V) == sizeof(float)) {
 			cached.reserveFloats(size*4);
 		} else if (sizeof(V) == sizeof(double)) {
@@ -33,7 +32,6 @@ struct LinearImpl<true> : public LinearImplBase<true> {
 	};
 
 private:
-	// Most generic fill
 	template<class Pointer, class Expr>
 	void fillExpr(Pointer pointer, Expr expr, size_t size) {
 		fillBasic(pointer, expr, size);
@@ -65,7 +63,6 @@ private:
 	void clear(double *v, size_t size) {
 		for (size_t i = 0; i < size; ++i) v[i] = 0;
 	}
-	// Filling a split-complex vector with real values won't hit the specialisations below, so we handle it here
 	template<class Expr>
 	ItemType<Expr, float, void> fillBasic(SplitPointer<float> pointer, Expr expr, size_t size) {
 		fillExpr(pointer.real, expr, size);
@@ -77,7 +74,6 @@ private:
 		clear(pointer.imag, size);
 	}
 	
-	// Copying from existing pointer
 	void fillExpr(RealPointer<float> pointer, expression::ReadableReal<float> expr, size_t size) {
 		arm_copy_f32(expr.pointer, pointer, uint32_t(size));
 	}
@@ -119,7 +115,6 @@ private:
 		arm_copy_f64(expr.pointer.imag, pointer.imag, uint32_t(size));
 	}
 
-	// Real part of a split pointer
 	void fillExpr(RealPointer<float> pointer, expression::Real<expression::ReadableSplit<float>> expr, size_t size) {
 		arm_copy_f32(expr.a.pointer.real, pointer, uint32_t(size));
 	}
@@ -132,7 +127,6 @@ private:
 	void fillExpr(RealPointer<double> pointer, expression::Real<WritableSplit<double>> expr, size_t size) {
 		arm_copy_f64(expr.a.pointer.real, pointer, uint32_t(size));
 	}
-	// Imaginary part
 	void fillExpr(RealPointer<float> pointer, expression::Imag<expression::ReadableSplit<float>> expr, size_t size) {
 		arm_copy_f32(expr.a.pointer.imag, pointer, uint32_t(size));
 	}
@@ -145,7 +139,6 @@ private:
 	void fillExpr(RealPointer<double> pointer, expression::Imag<WritableSplit<double>> expr, size_t size) {
 		arm_copy_f64(expr.a.pointer.imag, pointer, uint32_t(size));
 	}
-	// Filling with a constant
 	template<class V>
 	void fillExpr(RealPointer<float> pointer, expression::ConstantExpr<V> expr, size_t size) {
 		float v = expr.value;
@@ -156,20 +149,6 @@ private:
 		double v = expr.value;
 		arm_fill_f64(v, pointer, uint32_t(size));
 	}
-//	template<class V>
-//	void fillExpr(ComplexPointer<float> pointer, expression::ConstantExpr<V> expr, size_t size) {
-//		std::complex<float> v = expr.value;
-//		auto vSplit = dspSplit(&v);
-//		auto pSplit = dspSplit(pointer);
-//		vDSP_zvfill(&vSplit, &pSplit, 2, size);
-//	}
-//	template<class V>
-//	void fillExpr(ComplexPointer<double> pointer, expression::ConstantExpr<V> expr, size_t size) {
-//		std::complex<double> v = expr.value;
-//		auto vSplit = dspSplit(&v);
-//		auto pSplit = dspSplit(pointer);
-//		vDSP_zvfillD(&vSplit, &pSplit, 2, size);
-//	}
 	template<class V>
 	void fillExpr(SplitPointer<float> pointer, expression::ConstantExpr<V> expr, size_t size) {
 		std::complex<float> v = expr.value;
@@ -185,7 +164,6 @@ private:
 		arm_fill_f64(vi, pointer.imag, uint32_t(size));
 	}
 
-// Forwards .fillExpr() to .fillName(), but doesn't define that
 #define SIGNALSMITH_AUDIO_LINEAR_OP1_R(Name) \
 	template<class A> \
 	void fillExpr(RealPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -236,7 +214,6 @@ private:
 	void fill##Name(SplitPointer<double> pointer, Expr expr, size_t size) { \
 		fillBasic(pointer, expr, size); \
 	}
-// R -> R operators
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Name, cmsis_prefix) \
 	template<class A> \
 	ItemType<A, float, void> fill##Name(RealPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -250,7 +227,6 @@ private:
 		auto *a = doubles.real(expr.a, size); \
 		cmsis_prefix##_f64(a, pointer, uint32_t(size)); \
 	}
-// C -> C operators which are the same as element-wise R -> R ones
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_CCe(Name, cmsis_prefix) \
 	template<class A> \
 	ItemType<A, std::complex<float>, void> fill##Name(ComplexPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -278,7 +254,6 @@ private:
 		cmsis_prefix##_f64(a.real, pointer.real, size); \
 		cmsis_prefix##_f64(a.imag, pointer.imag, size); \
 	}
-// C -> R operators
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_RC(Name, cmsis_prefix) \
 	template<class A> \
 	ItemType<A, std::complex<float>, void> fill##Name(RealPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -292,7 +267,6 @@ private:
 		auto *a = doubles.complex(expr.a, size); \
 		cmsis_prefix##_f64(reinterpret_cast<const double *>(a), pointer, size); \
 	}
-// C -> C operators
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_CC(Name, cmsis_prefix) \
 	template<class A> \
 	ItemType<A, std::complex<float>, void> fill##Name(ComplexPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -330,7 +304,6 @@ private:
 	SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Neg, arm_negate);
 	SIGNALSMITH_AUDIO_LINEAR_TREE1_CCe(Neg, arm_negate);
 	SIGNALSMITH_AUDIO_LINEAR_OP1_R(Norm)
-	// Norm of real number just squares it
 	template<class A>
 	ItemType<A, float, void> fillNorm(RealPointer<float> pointer, expression::Norm<A> expr, size_t size) {
 		auto floats = cached.floatScope();
@@ -343,7 +316,6 @@ private:
 		auto *a = doubles.real(expr.a, size, pointer);
 		arm_mult_f64(a, a, pointer, uint32_t(size));
 	}
-	// Special-case for when taking the norm of a split-pointer
 	void fillNorm(RealPointer<float> pointer, expression::Norm<expression::ReadableSplit<float>> expr, size_t size) {
 		auto real = expression::ReadableReal<float>(expr.a.pointer.real);
 		auto imag = expression::ReadableReal<float>(expr.a.pointer.imag);
@@ -380,7 +352,6 @@ private:
 	void fillConj(ComplexPointer<double> pointer, expression::Conj<A> expr, size_t size) {
 		this->fill(pointer, expr.a, size);
 		auto imagPtr = reinterpret_cast<double *>(pointer) + 1;
-		// There is no arm_cmplx_conj_f64, do a manual loop
 		for (size_t i = 0; i < size; ++i) {
 			double v = imagPtr[2*i];
 			imagPtr[2*i] = -v;
@@ -438,7 +409,6 @@ private:
 	ItemType<A, float, void> fillSqrt(RealPointer<float> pointer, expression::Sqrt<A> expr, size_t size) {
 		auto floats = cached.floatScope();
 		auto *a = floats.real(expr.a, size, pointer);
-		// Use their fast-sqrt function
 		for (size_t i = 0; i < size; ++i) {
 			arm_sqrt_f32(a[i], &pointer[i]);
 		}
@@ -448,7 +418,6 @@ private:
 	ItemType<A, float, void> fillSin(RealPointer<float> pointer, expression::Sin<A> expr, size_t size) {
 		auto floats = cached.floatScope();
 		auto *a = floats.real(expr.a, size, pointer);
-		// Use their fast-sqrt function
 		for (size_t i = 0; i < size; ++i) {
 			pointer[i] = arm_sin_f32(a[i]);
 		}
@@ -458,21 +427,15 @@ private:
 	ItemType<A, float, void> fillSin(RealPointer<float> pointer, expression::Cos<A> expr, size_t size) {
 		auto floats = cached.floatScope();
 		auto *a = floats.real(expr.a, size, pointer);
-		// Use their fast-sqrt function
 		for (size_t i = 0; i < size; ++i) {
 			pointer[i] = arm_cos_f32(a[i]);
 		}
 	}
-//	SIGNALSMITH_AUDIO_LINEAR_OP1_R(Ceil)
-//	SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Ceil, vvceilf, vvceil);
-//	SIGNALSMITH_AUDIO_LINEAR_OP1_R(Floor)
-//	SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Floor, vvfloorf, vvfloor);
 #undef SIGNALSMITH_AUDIO_LINEAR_OP1_R
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE1_RR
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE1_RC
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE1_CC
 
-// Forwards .fillExpr() to .fillName(), but doesn't define that
 #define SIGNALSMITH_AUDIO_LINEAR_OP2_R(Name) \
 public: \
 	template<class A, class B> \
@@ -503,7 +466,6 @@ public: \
 		fill##Name(pointer, expr, size); \
 	} \
 private:
-// R x R -> R
 #define SIGNALSMITH_AUDIO_LINEAR_TREE2_RRR(Name, cmsis_prefix) \
 	template<class A, class B> \
 	void fill##Name(RealPointer<float> pointer, expression::Name<A, B> expr, size_t size) { \
@@ -519,7 +481,6 @@ private:
 		auto *b = doubles.real(expr.b, size); \
 		cmsis_prefix##_f64(a, b, pointer, uint32_t(size)); \
 	}
-// C x C -> C where it's elementwise
 #define SIGNALSMITH_AUDIO_LINEAR_TREE2_CCCe(Name, cmsis_prefix) \
 	template<class A, class B> \
 	void fill##Name(ComplexPointer<float> pointer, expression::Name<A, B> expr, size_t size) { \
@@ -589,7 +550,6 @@ private:
 	SIGNALSMITH_AUDIO_LINEAR_TREE2_RRR(Sub, arm_sub);
 	SIGNALSMITH_AUDIO_LINEAR_OP2_C(Sub)
 	SIGNALSMITH_AUDIO_LINEAR_TREE2_CCCe(Sub, arm_sub);
-	// Flip a constant subtraction around into adding a negative constant, or negation + adding
 	template<class A, class V>
 	void fillSub(RealPointer<float> pointer, expression::Sub<A, expression::ConstantExpr<V>> expr, size_t size) {
 		expression::ConstantExpr<V> negB{-expr.b.value};
@@ -655,12 +615,10 @@ private:
 		arm_add_f64(tmp, pointer.imag, pointer.imag, uint32_t(size));
 	}
 	SIGNALSMITH_AUDIO_LINEAR_OP2_R(Div)
-	// Generic
 	template<class P, class A, class B>
 	void fillDiv(P p, expression::Div<A, B> expr, size_t size) {
 		fillBasic(p, expr, size);
 	}
-	// Turn division by constant into multiplication by its reciprocal
 	template<class A, class V>
 	void fillDiv(RealPointer<float> pointer, expression::Div<A, expression::ConstantExpr<V>> expr, size_t size) {
 		expression::ConstantExpr<V> recipB{1.0f/expr.b.value};
@@ -671,33 +629,11 @@ private:
 		expression::ConstantExpr<V> recipB{1.0/expr.b.value};
 		fillMul(pointer, expression::makeMul(expr.a, recipB), size);
 	}
-//	// Otherwise, do a direct loop
-//	template<class A, class B>
-//	void fillDiv(RealPointer<float> pointer, expression::Div<A, B> expr, size_t size) {
-//		auto floats = cached.floatScope();
-//		auto *a = floats.real(expr.a, size);
-//		auto *b = floats.real(expr.b, size);
-//		for (size_t i = 0; i < size; ++i) {
-//			pointer[i] = a[i]/b[i];
-//		}
-//	}
-//	template<class A, class B>
-//	void fillDiv(RealPointer<double> pointer, expression::Div<A, B> expr, size_t size) {
-//		auto doubles = cached.doubleScope();
-//		auto *a = doubles.real(expr.a, size);
-//		auto *b = doubles.real(expr.b, size);
-//		for (size_t i = 0; i < size; ++i) {
-//			pointer[i] = a[i]/b[i];
-//		}
-//	}
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE2_RRR
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE2COMM_RRkR
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE2_CCCe
 #undef SIGNALSMITH_AUDIO_LINEAR_OP2_R
 #undef SIGNALSMITH_AUDIO_LINEAR_OP2_C
-
-/*=========== move this down the file to gradually add overrides, and see which one makes it fail
-//*/
 
 protected:
 	CachedResults<LinearImpl> cached;
@@ -710,4 +646,4 @@ protected:
 	}
 };
 
-}}; // namespace
+}};

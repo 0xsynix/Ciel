@@ -74,12 +74,7 @@ fun ExploreScreen(
     pullState: PullToRefreshState,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    /** The big "Explore" heading; the desktop's pages carry none. */
     showTitle: Boolean = true,
-    /**
-     * New-release shelves drawn above the moods, Apple Music style: the first
-     * as large editorial cards, the rest as ordinary shelves.
-     */
     releases: List<HomeShelf> = emptyList(),
     onReleaseClick: (ShelfItem) -> Unit = {},
     onReleaseLongPress: ((ShelfItem) -> Unit)? = null,
@@ -103,8 +98,6 @@ fun ExploreScreen(
                             text = stringResource(Res.string.explore),
                             style = MaterialTheme.typography.displayLarge,
                             color = MaterialTheme.colorScheme.onBackground,
-                            // 14dp under the title, the same gap Library leaves
-                            // above its first card (8dp title + 6dp Replay row).
                             modifier = Modifier.padding(
                                 start = PAGE_GUTTER,
                                 end = PAGE_GUTTER,
@@ -159,8 +152,6 @@ fun ExploreScreen(
                             }
                         }
                     } else {
-                        // Moods and genres read as one grid; the server's
-                        // grouping only decides the order.
                         val rows = state.data.flatMap(MoodGenreSection::items)
                             .distinctBy { it.browseId to it.params }
                             .chunked(columns)
@@ -174,10 +165,6 @@ fun ExploreScreen(
     }
 }
 
-/**
- * A large new-release card, Apple Music's editorial pattern: a small-caps kind,
- * the title and the artist above a 3:2 crop of the cover.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EditorialCard(item: ShelfItem, width: Dp, onClick: () -> Unit, onLongPress: (() -> Unit)?) {
@@ -223,13 +210,8 @@ private fun EditorialCard(item: ShelfItem, width: Dp, onClick: () -> Unit, onLon
     }
 }
 
-/** How many new releases lead as editorial cards; the rest follow as a shelf. */
 private const val HERO_COUNT = 6
 
-/**
- * Apple Music's category tile: the category's colour, its cover in greyscale
- * multiplied into the right of it, and the name in white at the bottom left.
- */
 @Composable
 internal fun CategoryTile(item: MoodGenre, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val ground = remember(item.stripeColor, item.title) { moodTone(item).stripe }
@@ -257,7 +239,6 @@ internal fun CategoryTile(item: MoodGenre, modifier: Modifier = Modifier, onClic
                         blendMode = BlendMode.Multiply
                     },
             )
-            // Lifts the photo's highlights back toward the tile colour.
             Box(Modifier.matchParentSize().background(ground.copy(alpha = .25f)))
         }
         Box(
@@ -296,7 +277,6 @@ private fun MoodGenreRow(
                 modifier = Modifier.weight(1f),
             )
         }
-        // Short rows keep their cards the size of a full row's.
         repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
     }
 }
@@ -316,14 +296,6 @@ private fun MoodGenreCard(
     )
 }
 
-/**
- * A solid stripe down the left and the category's cover filling the rest,
- * redrawn as a duotone of the stripe's colour so every card reads as one
- * tinted sleeve rather than a photo pasted onto a swatch.
- *
- * Only the artwork: the caller sizes, clips and makes it clickable, which is
- * how the TV app wraps the same sleeve in its own focus treatment.
- */
 @Composable
 fun MoodGenreSleeve(
     item: MoodGenre,
@@ -349,8 +321,6 @@ fun MoodGenreSleeve(
                 )
             }
         }
-        // Pale stripes (Energize's cream, Feel good's mint) would swallow
-        // white type; a soft shade under the title keeps it legible.
         Box(
             Modifier
                 .matchParentSize()
@@ -376,8 +346,6 @@ private class MoodTone(val stripe: Color, val placeholder: Color, val duotone: C
 
 private fun moodTone(item: MoodGenre): MoodTone {
     val base = item.stripeColor?.let { Color(it.toInt()) } ?: fallbackMoodColor(item.title)
-    // YouTube's palette is already pastel; a touch of black keeps it from
-    // glowing against the black page.
     val stripe = lerp(base, Color.Black, .08f)
     val shadow = lerp(base, Color.Black, .68f)
     val highlight = lerp(base, Color.White, .32f)
@@ -388,10 +356,6 @@ private fun moodTone(item: MoodGenre): MoodTone {
     )
 }
 
-/**
- * Maps each pixel's luminance onto the ramp [shadow] to [highlight]. Offsets
- * are in 0..255, which Compose honours on Skia too (it rescales them).
- */
 private fun duotone(shadow: Color, highlight: Color): ColorFilter {
     fun channel(from: Float, to: Float): FloatArray {
         val span = to - from
@@ -407,7 +371,6 @@ private fun duotone(shadow: Color, highlight: Color): ColorFilter {
     )
 }
 
-/** For a button that came without YouTube's colour: muted, never neon. */
 private fun fallbackMoodColor(title: String): Color = when ((title.hashCode() and Int.MAX_VALUE) % 8) {
     0 -> Color(0xFFCC6A55)
     1 -> Color(0xFFC07A92)
@@ -419,24 +382,14 @@ private fun fallbackMoodColor(title: String): Color = when ((title.hashCode() an
     else -> Color(0xFF86B890)
 }
 
-/** Gap between mood cards, in both directions. */
 private val MOOD_SPACING = 12.dp
 
 private val MOOD_CARD_SHAPE = RoundedCornerShape(18.dp)
 
-/** Width over height; a two-column phone row lands at about 100dp tall. */
 const val MOOD_CARD_ASPECT = 1.72f
 
-/** How much of the card the solid stripe covers before the artwork starts. */
 private const val MOOD_STRIPE_FRACTION = .28f
 
-/**
- * The narrowest a mood card is let get before the row drops a column.
- *
- * Pitched so every phone still gets its two (the widest, 448dp, has room for
- * 1.8 of these), while a tablet or a window lays out as many as fit rather
- * than two cards each half a screen wide.
- */
 private val MOOD_MIN_CARD_WIDTH = 220.dp
 
 private const val MOOD_MAX_COLUMNS = 6

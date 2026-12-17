@@ -12,16 +12,10 @@ package app.ciel.haze.playback.audio.bitperfect
 import android.os.Handler
 import android.os.Looper
 
-/**
- * Runs the idle-release check even when Media3 stops offering buffers while
- * paused. The sink calls this on its playback thread, so the continuation
- * stays on the thread that owns the transport.
- */
 internal fun interface IdleReleaseScheduler {
     fun schedule(delayMs: Long, task: () -> Unit): () -> Unit
 
     companion object {
-        /** Used by plain-JVM tests and callers that do not own a looper. */
         val NONE = IdleReleaseScheduler { _, _ -> {} }
     }
 }

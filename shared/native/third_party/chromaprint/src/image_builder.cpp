@@ -23,4 +23,4 @@ void ImageBuilder::Consume(std::vector<double> &features)
 	m_image->AddRow(features);
 }
 
-}; // namespace chromaprint
+};

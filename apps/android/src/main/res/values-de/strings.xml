@@ -647,7 +647,6 @@
     <string name="this_year">Dieses Jahr</string>
     <string name="all_time">Gesamt</string>
 
-    <!-- Listen together -->
     <string name="listen_together">Gemeinsam hören</string>
     <string name="listen_together_subtitle">Teile einen Code und hört dieselbe Musik, synchron</string>
     <string name="listen_together_in_party">In einer Party · %1$s</string>
@@ -1342,7 +1341,6 @@
     <string name="queue_selected_count">%1$d ausgewählt</string>
     <string name="queue_playlist_added">%1$d von %2$d Songs hinzugefügt</string>
     <string name="queue_playlist_partial">%1$s (%2$d nicht kompatibel, %3$d bereits vorhanden, %4$d fehlgeschlagen)</string>
-    <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Google Drive-Sicherung</string>
     <string name="drive_backup_unavailable">Die Google Drive-Sicherung benötigt Google Play-Dienste, die auf diesem Gerät fehlen.</string>
     <string name="drive_backup_never">Nie</string>
@@ -1362,7 +1360,6 @@
     <string name="drive_frequency_daily">Täglich</string>
     <string name="drive_frequency_weekly">Wöchentlich</string>
     <string name="drive_frequency_monthly">Monatlich</string>
-    <!-- Google Drive sync across devices (DriveBackupScreen, DriveDevicesScreen) -->
     <string name="drive_auto_sync_header">Automatische Synchronisierung</string>
     <string name="drive_auto_sync_footer">Dieses Telefon lädt seinen Hörverlauf hoch und den deiner anderen Geräte herunter – im Hintergrund, solange der Akku nicht schwach ist. Eine manuelle Synchronisierung zählt für den Zeitplan mit.</string>
     <string name="drive_choose_device">Gerät für dieses Telefon wählen</string>

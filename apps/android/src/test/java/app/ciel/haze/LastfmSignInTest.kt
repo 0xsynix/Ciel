@@ -8,7 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
-/** Last.fm's web sign-in: waiting for the person to approve the token. */
 class LastfmSignInTest {
 
     private val approved = LastFM.Authentication(LastFM.Session(name = "listener", key = "sk", subscriber = 0))

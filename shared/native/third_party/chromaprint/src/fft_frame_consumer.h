@@ -15,6 +15,6 @@ public:
 	virtual void Consume(const FFTFrame &frame) = 0;
 };
 
-}; // namespace chromaprint
+};
 
 #endif

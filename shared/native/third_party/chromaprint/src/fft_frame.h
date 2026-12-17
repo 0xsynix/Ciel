@@ -10,7 +10,7 @@ namespace chromaprint {
 
 typedef std::vector<double> FFTFrame;
 
-}; // namespace chromaprint
+};
 
 #endif
 

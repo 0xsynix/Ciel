@@ -29,7 +29,6 @@ Fingerprinter::Fingerprinter(FingerprinterConfiguration *config) {
 	m_chroma_normalizer = new ChromaNormalizer(m_fingerprint_calculator);
 	m_chroma_filter = new ChromaFilter(config->filter_coefficients(), config->num_filter_coefficients(), m_chroma_normalizer);
 	m_chroma = new Chroma(MIN_FREQ, MAX_FREQ, config->frame_size(), config->sample_rate(), m_chroma_filter);
-	//m_chroma->set_interpolate(true);
 	m_fft = new FFT(config->frame_size(), config->frame_overlap(), m_chroma);
 	if (config->remove_silence()) {
 		m_silence_remover = new SilenceRemover(m_fft);
@@ -71,7 +70,6 @@ bool Fingerprinter::SetOption(const char *name, int value)
 bool Fingerprinter::Start(int sample_rate, int num_channels)
 {
 	if (!m_audio_processor->Reset(sample_rate, num_channels)) {
-		// FIXME save error message somewhere
 		return false;
 	}
 	m_fft->Reset();
@@ -101,4 +99,4 @@ void Fingerprinter::ClearFingerprint() {
 	m_fingerprint_calculator->ClearFingerprint();
 }
 
-}; // namespace chromaprint
+};

@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** AI Playlist Studio: a description in, an editable, playable draft out. */
 class StudioViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(StudioUiState())
@@ -24,12 +23,10 @@ class StudioViewModel : ViewModel() {
     private var job: Job? = null
     private val excluded = HashSet<String>()
 
-    // Opening Studio is turning its feature on, so its text model arrives on its own.
     init { AiModels.ensure(AiModels.Id.TEXT_EMBEDDING) }
 
     fun setPrompt(text: String) = _state.update { it.copy(prompt = text) }
 
-    /** Reads the prompt into a brief the listener can adjust before searching. */
     fun interpret() {
         val prompt = _state.value.prompt.trim()
         if (prompt.isEmpty()) return
@@ -38,7 +35,6 @@ class StudioViewModel : ViewModel() {
 
     fun updateBrief(brief: PlaylistBrief) = _state.update { it.copy(brief = brief.validated()) }
 
-    /** Searches and builds the draft; tracks the listener locked stay put. */
     fun generate() {
         if (_state.value.brief == null) interpret()
         val brief = _state.value.brief ?: return
@@ -46,7 +42,6 @@ class StudioViewModel : ViewModel() {
         start(brief, locked)
     }
 
-    /** Fills the gaps left by removed songs without touching the ones still there. */
     fun refill() {
         val brief = _state.value.brief ?: return
         start(brief, _state.value.draft.map { it.copy(locked = true) }, keepLockFlags = _state.value.draft)
@@ -72,13 +67,11 @@ class StudioViewModel : ViewModel() {
         else s.copy(draft = s.draft.toMutableList().apply { add(to, removeAt(from)) })
     }
 
-    /** Uses the song's artist as a reference and searches again around it. */
     fun moreLikeThis(track: DraftTrack) {
         TasteFeedback.record(TasteFeedback.Kind.MORE_LIKE_THIS, track.song)
         val brief = _state.value.brief ?: return
         val artist = track.song.artist.substringBefore(",").trim()
         updateBrief(brief.copy(seedArtists = (listOf(artist) + brief.seedArtists).distinct()))
-        // The song asked about stays in the new draft.
         _state.update { s -> s.copy(draft = s.draft.map { if (same(it, track)) it.copy(locked = true) else it }) }
         generate()
     }
@@ -100,7 +93,6 @@ class StudioViewModel : ViewModel() {
             val engine = PlaylistEngine(
                 providers = listOf(YtSongProvider, YtPlaylistProvider, YtArtistRadioProvider) + MusicSourceProvider.active(),
                 taste = localTaste(),
-                // shortcut: no semantic scorer until a verified text model is published (see ModelCatalog).
                 semantic = null,
             )
             engine.generate(brief, locked, excluded).collect { p ->
@@ -109,7 +101,6 @@ class StudioViewModel : ViewModel() {
         }
     }
 
-    /** After a refill, songs that were only locked to keep them in place go back to unlocked. */
     private fun restoreLocks(p: StudioProgress, before: List<DraftTrack>?): List<DraftTrack> {
         if (before == null) return p.draft
         val wasLocked = before.filter { it.locked }.map { PlaylistRanker.identity(it.song) }.toSet()

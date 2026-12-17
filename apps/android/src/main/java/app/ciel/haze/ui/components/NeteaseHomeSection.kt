@@ -30,14 +30,8 @@ import app.ciel.haze.playback.rememberMediaController
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 
-/** Handed to Home as a value, so drawing it adds nothing to the already full CielApp method. */
 val NeteaseHomeRows: @Composable () -> Unit = { NeteaseHomeSection() }
 
-/**
- * NetEase charts and, signed in, the account's daily picks, as rows on Home.
- * See [app.ciel.haze.data.netease.rememberNeteaseHome] for when they show.
- */
-// shortcut: its own MediaController (skips the party-host check playRadio does); fold into the Home feed with 6c.
 @Composable
 fun NeteaseHomeSection() {
     val home = app.ciel.haze.data.netease.rememberNeteaseHome()
@@ -84,7 +78,6 @@ private fun Card(art: String?, title: String, subtitle: String?, onClick: () -> 
                 modifier = Modifier.size(140.dp).clip(RoundedCornerShape(10.dp)),
             )
         } else {
-            // A translated chart: NetEase's cover has the Chinese name in the picture.
             Box(
                 Modifier
                     .size(140.dp)

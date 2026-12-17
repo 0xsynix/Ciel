@@ -35,6 +35,6 @@ inline std::ostream &operator<<(std::ostream &stream, const Classifier &q) {
 	return stream;
 }
 
-}; // namespace chromaprint
+};
 
 #endif

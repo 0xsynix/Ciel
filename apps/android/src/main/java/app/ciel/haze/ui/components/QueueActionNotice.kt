@@ -30,13 +30,11 @@ import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.ui.player.playerBarSurface
 import dev.chrisbanes.haze.HazeState
 
-/** A unique queue result, so repeating the same action restarts its lifetime. */
 data class QueueActionNotice(
     val id: Int,
     val message: String,
 )
 
-/** Brief queue confirmation shown immediately above the mini player. */
 @Composable
 fun QueueActionNoticeHost(
     notice: QueueActionNotice?,

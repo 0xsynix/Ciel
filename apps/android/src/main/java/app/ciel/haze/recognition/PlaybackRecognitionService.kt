@@ -31,7 +31,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
-/** Holds Android's user-approved audio projection only for the recording. */
 @RequiresApi(Build.VERSION_CODES.Q)
 class PlaybackRecognitionService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -78,7 +77,6 @@ class PlaybackRecognitionService : Service() {
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                // The receiver reports when Android could not supply a recording.
             } finally {
                 projection?.unregisterCallback(callback)
                 projection?.stop()

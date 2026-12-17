@@ -35,7 +35,6 @@ import com.composables.sfsymbols.SfWeight
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
-/** Default glyph size for symbols which do not set a size explicitly. */
 val LocalSymbolIconSize = compositionLocalOf { 24.dp }
 
 private val defaultBounce = SfSymbolEffect.Bounce(scope = SfEffectScope.ByLayer)
@@ -47,11 +46,6 @@ private val stillSymbols = setOf(
     "backward.end", "backward.end.fill", "gobackward", "goforward",
 )
 
-/**
- * Shared Compose SF Symbol with explicit animation triggers. Transport controls,
- * chevrons and ellipses stay still, and so does everything under reduced motion
- * (the app setting or the system one, unless the caller overrides it).
- */
 @Composable
 fun SymbolIcon(
     symbol: SfSymbol,
@@ -142,11 +136,9 @@ fun SymbolIcon(
     )
 }
 
-/** Resolve and cache a named SF Symbol, such as `heart.fill` or `waveform`. */
 fun sfSymbol(name: String): SfSymbol = symbolCache.getOrPut(name) {
     SfSymbol.named(name) ?: error("Unknown SF Symbol: $name")
 }
 
-/** Transport controls, chevrons and ellipses never bounce: they are tapped too often to animate. */
 internal fun isStillSymbol(name: String): Boolean =
     name in stillSymbols || name.startsWith("chevron.") || name == "ellipsis" || name.startsWith("ellipsis.")

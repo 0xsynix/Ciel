@@ -3,11 +3,6 @@ package app.ciel.haze.data.intelligence
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.sources.TrackMatcher
 
-/**
- * Picks the draft from the candidate pool: hard rules first (exclusions,
- * clean, variants, artist caps), then a score, then a diversity pass so the
- * list isn't twenty songs by two artists.
- */
 object PlaylistRanker {
 
     fun select(
@@ -52,7 +47,6 @@ object PlaylistRanker {
     private fun full(brief: PlaylistBrief, count: Int, minutes: Double): Boolean =
         brief.targetMinutes?.let { minutes >= it || count >= PlaylistBrief.MAX_COUNT } ?: (count >= brief.songCount)
 
-    /** Hard rules: a high score never rescues a song that breaks one. */
     internal fun allowed(brief: PlaylistBrief, taste: TasteSnapshot, song: Song): Boolean {
         if (song.isPodcast) return false
         val artist = TrackMatcher.normalize(song.artist)
@@ -91,7 +85,6 @@ object PlaylistRanker {
         if (!known && d >= 0.5f) reasons += "New to you"
         if (artistAffinity > 0.5f) reasons += "An artist you play often"
 
-        // A song at the top of plain searches is likely a hit; underground asks lean away from those.
         val popularity = c.hits.count { it.query.kind == QueryKind.SONGS && it.rank < 3 }.toFloat() / c.hits.size
         val mainstream = (0.5f - brief.underground) * 0.6f * popularity
 
@@ -109,7 +102,6 @@ object PlaylistRanker {
         else -> 0f
     }
 
-    /** One key per recording: the same song from two providers is one candidate. */
     fun identity(song: Song): String =
         TrackMatcher.foldLatin(TrackMatcher.normalize(song.title)).replace(BRACKETS, "").replace(NON_WORD, "") +
             "|" + artistKey(song)
@@ -124,22 +116,18 @@ object PlaylistRanker {
     private fun Boolean.toFloat() = if (this) 1f else 0f
     private fun Float?.orZero() = this ?: 0f
 
-    // Feature credits and remaster tags stay one recording; live, remixes and the like don't.
     private val BRACKETS = Regex("""\((?:feat|ft|with|prod)[^)]*\)|\[(?:feat|ft)[^]]*]|\(?(?:\d{4} )?remaster(?:ed)?(?: \d{4})?\)?|- (?:\d{4} )?remaster(?:ed)?.*$""")
     private val NON_WORD = Regex("""[^\p{L}\p{N}]""")
     private val VARIANT = Regex("""\b(live|remix|rmx|sped up|slowed|reverb|nightcore|8d|karaoke|cover|acoustic version|bootleg|mashup|club version|club mix|extended mix|dub mix)\b|[-(\[][^-(\[]*\bmix\b[^)\]]*[)\]]?\s*$""")
-    // Mixes, full albums and hour-long uploads: a playlist of its own, not a song.
     private val COMPILATION = Regex("""\s\|\s|\b\d+\s*(?:hours?|hrs?)\b|\b(?:full album|compilation|playlist|nonstop|non-stop|megamix|dj set|live set)\b|\bmix\s*(?:\||-|\d)""")
     private const val MIN_SECONDS = 70
     private const val MAX_SECONDS = 15 * 60
     private const val AVERAGE_SECONDS = 216
 }
 
-/** Puts the draft in an order that follows the requested energy. */
 object Sequencer {
     fun order(brief: PlaylistBrief, tracks: List<DraftTrack>): List<DraftTrack> {
         if (tracks.size < 3) return tracks
-        // A nudge by rank so near-equal energies keep the better songs earlier.
         val keyed = tracks.mapIndexed { i, t -> t to t.energy + i * 0.002f }
         val shaped = when (brief.energy) {
             EnergyCurve.STEADY -> tracks
@@ -155,7 +143,6 @@ object Sequencer {
         return spreadArtists(shaped)
     }
 
-    /** No artist twice in a row when another song can go between. */
     internal fun spreadArtists(list: List<DraftTrack>): List<DraftTrack> {
         val out = list.toMutableList()
         for (i in 1 until out.size) {

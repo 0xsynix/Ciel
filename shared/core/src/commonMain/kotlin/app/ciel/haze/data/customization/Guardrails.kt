@@ -7,20 +7,11 @@ import kotlinx.serialization.json.intOrNull
 
 enum class WarningKind { Performance }
 
-/** Advice about a value the listener chose; the value itself is kept. */
 data class Warning(val key: String, val kind: WarningKind, val message: String)
 
-/**
- * Limits on top of the schema's ranges. Device caps are not here: the TV never
- * applies the phone's glass keys, and resolveGlass caps blur per device when
- * drawing.
- */
 object Guardrails {
-    /** Blur above this with full glass (lens on) costs frames on older phones. */
     const val HEAVY_BLUR_DP = 24f
 
-    // shortcut: no contrast floor for glass_surface_opacity yet; a 4.5:1 floor over a white
-    // cover (~0.57) is above the 0.4 default, so the rule needs the owner's call first.
     fun warnings(p: CustomizationProfile): List<Warning> {
         fun bool(k: String) = (p.values[k] as? JsonPrimitive)?.booleanOrNull ?: (CustomizationSchema.field(k)!!.default as JsonPrimitive).booleanOrNull!!
         fun float(k: String) = (p.values[k] as? JsonPrimitive)?.floatOrNull ?: (CustomizationSchema.field(k)!!.default as JsonPrimitive).floatOrNull!!
@@ -35,6 +26,5 @@ object Guardrails {
         }
     }
 
-    /** Reduce motion and reduce transparency: the system setting can turn them on, never off. */
     fun effective(setting: Boolean, system: Boolean): Boolean = setting || system
 }

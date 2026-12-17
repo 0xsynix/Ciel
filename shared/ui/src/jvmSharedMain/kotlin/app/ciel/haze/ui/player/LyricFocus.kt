@@ -2,7 +2,6 @@ package app.ciel.haze.ui.player
 
 import app.ciel.haze.data.lyrics.LyricLine
 
-/** Keep every unfinished vocal visible, including overlaps spanning more than two rows. */
 internal fun activeLyricRows(lines: List<LyricLine>, positionMs: Long): List<Int> {
     val latest = lines.indexOfLast { it.timeMs <= positionMs }
     if (latest < 0) return emptyList()

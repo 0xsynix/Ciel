@@ -14,7 +14,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Year by Year: one winner per year, kept in one playlist in year order. */
 class YearByYearTest {
 
     private val made = mutableListOf<YbySession>()
@@ -107,7 +106,7 @@ class YearByYearTest {
     @Test
     fun `two challenges keep separate playlists`() {
         val first = start(1990, 1991)
-        Thread.sleep(2) // local playlist ids are millisecond stamps
+        Thread.sleep(2)
         val second = start(1990, 1991)
         YearByYearStore.choose(first.id, 1990, song("a"))
         YearByYearStore.choose(second.id, 1990, song("b"))

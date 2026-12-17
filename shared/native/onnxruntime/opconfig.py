@@ -1,12 +1,3 @@
-"""Collects every operator Ciel's models (Automix's two, Karaoke's one) can need at runtime.
-
-For each model: its own graph, plus the graph ONNX Runtime 1.32.0 rewrites it
-into at EXTENDED and at ALL optimisation (the level the app uses). Fusions add
-contrib ops (FusedConv, MatMulIntegerToFloat, ...) that never appear in the
-.onnx file; a reduced build missing one fails at session creation. EXTENDED is
-captured as well as ALL because on x86 the NCHWc layout pass at ALL swallows
-convolutions that on ARM go through the ordinary Conv fusions instead.
-"""
 import collections
 import os
 import sys
@@ -18,7 +9,7 @@ models = sys.argv[1:-1]
 out_dir = sys.argv[-1]
 os.makedirs(out_dir, exist_ok=True)
 
-ops = collections.defaultdict(set)  # (domain, opset) -> ops
+ops = collections.defaultdict(set)
 
 
 def collect(path, label):

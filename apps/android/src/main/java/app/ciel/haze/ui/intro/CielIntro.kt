@@ -37,7 +37,6 @@ import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
 
-/** The launch splash: the logo drops in on a white disc, pulses three beats, then zooms open onto the app. */
 @Composable
 fun CielIntro(logo: ImageVector, onFinished: () -> Unit) {
     val context = LocalContext.current
@@ -56,7 +55,6 @@ fun CielIntro(logo: ImageVector, onFinished: () -> Unit) {
                 val after = (before + ((now - last) / 1e6f).coerceAtMost(MAX_STEP_MS)).coerceAtMost(TOTAL_MS)
                 last = now
                 clock.floatValue = after
-                // One spin as the logo turns in, instead of a tick per beat.
                 if (SPIN_AT_MS in before..after && SPIN_AT_MS != before && HapticsSettings.splash) {
                     haptics.play(Haptic.Spin)
                 }

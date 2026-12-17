@@ -1,13 +1,10 @@
-//#define ACCELERATE_NEW_LAPACK
-
-// If possible, only include vecLib, since JUCE has conflicts with vImage
 #if defined(__has_include) && __has_include(<vecLib/vecLib.h>)
 #	include <vecLib/vecLib.h>
 #else
 #	include <Accelerate/Accelerate.h>
 #endif
 
-#include <cstring> // std::memcpy
+#include <cstring>
 
 #include "./basic-fill-warnings.h"
 
@@ -23,7 +20,6 @@ struct LinearImpl<true> : public LinearImplBase<true> {
 
 	template<class V>
 	void reserve(size_t size) {
-		// assume float/doubles if the right size
 		if (sizeof(V) == sizeof(float)) {
 			cached.reserveFloats(size*4);
 		} else if (sizeof(V) == sizeof(double)) {
@@ -46,7 +42,6 @@ struct LinearImpl<true> : public LinearImplBase<true> {
 	}
 
 private:
-	// Most generic fill
 	template<class Pointer, class Expr>
 	void fillExpr(Pointer pointer, Expr expr, size_t size) {
 		fillBasic(pointer, expr, size);
@@ -80,7 +75,6 @@ private:
 	void clear(double *v, size_t size) {
 		vDSP_vclrD(v, 1, size);
 	}
-	// Filling a split-complex vector with real values won't hit the specialisations below, so we handle it here
 	template<class Expr>
 	ItemType<Expr, float, void> fillBasic(SplitPointer<float> pointer, Expr expr, size_t size) {
 		fillExpr(pointer.real, expr, size);
@@ -92,7 +86,6 @@ private:
 		clear(pointer.imag, size);
 	}
 	
-	// Copying from existing pointer
 	void fillExpr(RealPointer<float> pointer, expression::ReadableReal<float> expr, size_t size) {
 		std::memcpy(pointer, expr.pointer, size*sizeof(float));
 	}
@@ -118,7 +111,6 @@ private:
 		std::memcpy(pointer, expr.pointer, size*sizeof(std::complex<double>));
 	}
 
-	// Real part of a split pointer
 	void fillExpr(RealPointer<float> pointer, expression::Real<expression::ReadableSplit<float>> expr, size_t size) {
 		std::memcpy(pointer, expr.a.pointer.real, size*sizeof(float));
 	}
@@ -131,7 +123,6 @@ private:
 	void fillExpr(RealPointer<double> pointer, expression::Real<WritableSplit<double>> expr, size_t size) {
 		std::memcpy(pointer, expr.a.pointer.real, size*sizeof(double));
 	}
-	// Imaginary part
 	void fillExpr(RealPointer<float> pointer, expression::Imag<expression::ReadableSplit<float>> expr, size_t size) {
 		std::memcpy(pointer, expr.a.pointer.imag, size*sizeof(float));
 	}
@@ -145,7 +136,6 @@ private:
 		std::memcpy(pointer, expr.a.pointer.imag, size*sizeof(double));
 	}
 
-	// Complex norm of a split pointer - rephrased as (r*r + i*i)
 	template<class V>
 	void fillExpr(RealPointer<V> pointer, expression::Norm<expression::ReadableSplit<V>> expr, size_t size) {
 		auto real = expression::ReadableReal<V>(expr.a.pointer.real);
@@ -161,7 +151,6 @@ private:
 		return fillExpr(pointer, newExpr, size);
 	}
 	
-	// Filling with a constant
 	template<class V>
 	void fillExpr(RealPointer<float> pointer, expression::ConstantExpr<V> expr, size_t size) {
 		float v = expr.value;
@@ -203,7 +192,6 @@ private:
 		vDSP_zvfillD(&vSplit, &pSplit, 1, size);
 	}
 
-// Forwards .fillExpr() to .fillName(), but doesn't define that
 #define SIGNALSMITH_AUDIO_LINEAR_OP1_R(Name) \
 	template<class A> \
 	void fillExpr(RealPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -254,7 +242,6 @@ private:
 	void fill##Name(SplitPointer<double> pointer, Expr expr, size_t size) { \
 		fillBasic(pointer, expr, size); \
 	}
-// R -> R operators
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Name, vDSP_func) \
 	template<class A> \
 	ItemType<A, float, void> fill##Name(RealPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -268,7 +255,6 @@ private:
 		auto *a = doubles.real(expr.a, size); \
 		vDSP_func##D(a, 1, pointer, 1, size); \
 	}
-// C -> R operators
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_RC(Name, vDSP_func) \
 	template<class A> \
 	ItemType<A, std::complex<float>, void> fill##Name(RealPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -282,7 +268,6 @@ private:
 		auto a = dspSplit(doubles.split(expr.a, size)); \
 		vDSP_func##D(&a, 1, pointer, 1, size); \
 	}
-// C -> C operators
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_CC(Name, vDSP_func) \
 	template<class A> \
 	ItemType<A, std::complex<float>, void> fill##Name(ComplexPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -313,7 +298,6 @@ private:
 		vDSP_func##D(&a, 1, &p, 1, size); \
 	}
 	SIGNALSMITH_AUDIO_LINEAR_OP1_R(Abs)
-	//SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Abs, vDSP_zabs); - why is this commented out?
 	SIGNALSMITH_AUDIO_LINEAR_TREE1_RC(Abs, vDSP_zvabs)
 	SIGNALSMITH_AUDIO_LINEAR_OP1_R(Neg)
 	SIGNALSMITH_AUDIO_LINEAR_OP1_C(Neg)
@@ -323,8 +307,6 @@ private:
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE1_RC
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE1_CC
 
-// vForce stuff
-// R -> R operators
 #define SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Name, vForce_float, vForce_double) \
 	template<class A> \
 	ItemType<A, float, void> fill##Name(RealPointer<float> pointer, expression::Name<A> expr, size_t size) { \
@@ -359,7 +341,6 @@ private:
 	SIGNALSMITH_AUDIO_LINEAR_TREE1_RR(Floor, vvfloorf, vvfloor)
 #undef SIGNALSMITH_AUDIO_LINEAR_OP1_R
 
-// Forwards .fillExpr() to .fillName(), but doesn't define that
 #define SIGNALSMITH_AUDIO_LINEAR_OP2_R(Name) \
 public: \
 	template<class A, class B> \
@@ -371,7 +352,6 @@ public: \
 		fill##Name(pointer, expr, size); \
 	} \
 private:
-// R x R -> R operators where the vDSP function arguments are the other way around for some reason
 #define SIGNALSMITH_AUDIO_LINEAR_TREE2FLIP_RRR(Name, vDSP_func) \
 	template<class A, class B> \
 	void fill##Name(RealPointer<float> pointer, expression::Name<A, B> expr, size_t size) { \
@@ -458,7 +438,6 @@ private:
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE2FLIP_RRR
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE2COMM_RRkR
 
-// R x R -> R operators in vForce
 #define SIGNALSMITH_AUDIO_LINEAR_TREE2_RRR(Name, vForce_float, vForce_double) \
 	template<class A, class B> \
 	void fill##Name(RealPointer<float> pointer, expression::Name<A, B> expr, size_t size) { \
@@ -480,7 +459,6 @@ private:
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE2_RRR
 #undef SIGNALSMITH_AUDIO_LINEAR_OP2_R
 
-// Forwards .fillName() to .fillNameName2(), but doesn't define that
 #define SIGNALSMITH_AUDIO_LINEAR_Op3L_R(Name, NameL) \
 	template<class A, class B, class C> \
 	void fill##Name(RealPointer<float> pointer, expression::Name<expression::NameL<A, B>, C> expr, size_t size) { \
@@ -490,7 +468,6 @@ private:
 	void fill##Name(RealPointer<double> pointer, expression::Name<expression::NameL<A, B>, C> expr, size_t size) { \
 		fill##Name##NameL(pointer, expr, size); \
 	}
-// (A $ B) $ C
 #define SIGNALSMITH_AUDIO_LINEAR_TREE3L_RRR(Name, NameL, vDSP_func) \
 	template<class A, class B, class C> \
 	void fill##Name##NameL(RealPointer<float> pointer, expression::Name<expression::NameL<A, B>, C> expr, size_t size) { \
@@ -510,7 +487,6 @@ private:
 	}
 	SIGNALSMITH_AUDIO_LINEAR_Op3L_R(Mul, Add)
 	SIGNALSMITH_AUDIO_LINEAR_TREE3L_RRR(Mul, Add, vDSP_vam)
-	// (A + B)*k: more specific than both `A*k` and `(A + B)*C`, which would otherwise be ambiguous
 	template<class A, class B, class V>
 	void fillMul(RealPointer<float> pointer, expression::Mul<expression::Add<A, B>, expression::ConstantExpr<V>> expr, size_t size) {
 		auto floats = cached.floatScope();
@@ -531,12 +507,6 @@ private:
 #undef SIGNALSMITH_AUDIO_LINEAR_TREE3L_RRR
 #undef SIGNALSMITH_AUDIO_LINEAR_Op3L_R
 
-//	SIGNALSMITH_AUDIO_LINEAR_TREE3COMMUTATIVE_RRR(Add, Mul, vDSP_vam, 0)
-//	SIGNALSMITH_AUDIO_LINEAR_TREE3COMMUTATIVE_RRR(Mul, Add, vDSP_vma, 1)
-//	SIGNALSMITH_AUDIO_LINEAR_TREE3COMMUTATIVE_RRR(Sub, Mul, vDSP_vsbm, 2)
-//	SIGNALSMITH_AUDIO_LINEAR_TREE3L_RRR(Mul, Sub, vDSP_vmsb, 3)
-
-// Forwards .fillExpr() to .fillName(), but doesn't define that
 #define SIGNALSMITH_AUDIO_LINEAR_OP2_C(Name) \
 public: \
 	template<class A, class B> \
@@ -556,10 +526,6 @@ public: \
 		fill##Name(pointer, expr, size); \
 	} \
 private:
-//	SIGNALSMITH_AUDIO_LINEAR_OP2_C(Add)
-//	SIGNALSMITH_AUDIO_LINEAR_OP2_C(Sub)
-//	SIGNALSMITH_AUDIO_LINEAR_OP2_C(Mul)
-//	SIGNALSMITH_AUDIO_LINEAR_OP2_C(Div)
 
 protected:
 	CachedResults<LinearImpl> cached;
@@ -590,4 +556,4 @@ protected:
 	}
 };
 
-}}; // namespace
+}};

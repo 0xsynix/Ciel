@@ -6,7 +6,6 @@
 #endif
 
 #if defined(_MSC_VER)
-// MSVC can misreport is_trivially_copyable for CRTP bases; approximate intent.
 #	define SIGNALSMITH_IS_TRIVIALLY_COPYABLE(T) (std::is_trivially_copy_constructible<T>::value && std::is_trivially_destructible<T>::value)
 #else
 #	define SIGNALSMITH_IS_TRIVIALLY_COPYABLE(T) std::is_trivially_copyable<T>::value
@@ -46,7 +45,6 @@ struct ConstSplitPointer {
 	ConstRealPointer<V> real, imag;
 	ConstSplitPointer(ConstRealPointer<V> real, ConstRealPointer<V> imag) : real(real), imag(imag) {}
 
-	// Array-like access for convenience
 	const std::complex<V> operator[](std::ptrdiff_t i) const {
 		return {real[i], imag[i]};
 	}
@@ -62,12 +60,10 @@ struct SplitPointer {
 		return {real, imag};
 	}
 
-	// Array-like access for convenience
 	const Complex operator[](std::ptrdiff_t i) const {
 		return {real[i], imag[i]};
 	}
 	
-	// Assignable (if not const) and converts to `std::complex<V>`
 	struct Value : public Complex {
 		Value(V &_real, V &_imag) : Complex(_real, _imag),  _real(_real), _imag(_imag) {}
 	
@@ -114,7 +110,6 @@ template<bool=true>
 struct LinearImpl;
 using Linear = LinearImpl<true>;
 
-// Everything we deal with is actually one of these
 template<class BaseExpr>
 struct Expression;
 template<class BaseExpr>
@@ -125,9 +120,7 @@ struct WritableExpression;
 		return nameExpr; \
 	}
 
-// Expression templates, which always hold const pointers
 namespace expression {
-	// All base Exprs inherit from this, so we can SFINAE-test for them
 	struct Base {};
 	inline void mustBeExpr(const Base &) {}
 
@@ -154,7 +147,6 @@ namespace expression {
 	template<typename V>
 	using Arithmetic = decltype(std::declval<V>() + std::declval<V>());
 
-	// If the constant is one of our assignable complex proxies, use the basic one instead
 	template<>
 	struct ConstantExpr<typename SplitPointer<float>::Value> : public ConstantExpr<std::complex<float>> {
 		using ConstantExpr<std::complex<float>>::ConstantExpr;
@@ -180,7 +172,6 @@ namespace expression {
 			return expr;
 		}
 	};
-	// Constant class, only defined for non-Expr types
 	template<class Expr>
 	using Constant = typename ExprTest<Expr>::ConstantE;
 	
@@ -189,7 +180,6 @@ namespace expression {
 		return ExprTest<Expr>::wrap(expr);
 	};
 
-	// Expressions that just read from a pointer
 	template<typename V>
 	struct ReadableReal : public BasePointer {
 		EXPRESSION_NAME(ReadableReal, "V*");
@@ -227,7 +217,6 @@ namespace expression {
 		}
 	};
 	
-	// Remove `Expression<>` or `WritableExpression<>` layers, and add const to pointers
 	template<class E>
 	typename E::Unwrapped unwrap(E e) {
 		return e;
@@ -252,8 +241,6 @@ namespace expression {
 	}
 }
 	
-// + - * / % ^ & | ~ ! = < > += -= *= /= %= ^= &= |= << >> >>= <<= == != <= >= <=>(since C++20) && || ++ -- , ->* -> ( ) [ ]
-
 #define SIGNALSMITH_AUDIO_LINEAR_UNARY_PREFIX(Name, OP) \
 namespace expression { \
 	template<class A> \
@@ -278,7 +265,6 @@ Expression<expression::Name<expression::Unwrap<A>>> operator OP(const Expression
 	return {a}; \
 }
 SIGNALSMITH_AUDIO_LINEAR_UNARY_PREFIX(Neg, -)
-// Two negatives cancel out
 template<class A>
 Expression<A> operator-(const Expression<expression::Neg<A>> &expr) { \
 	return expr.a;
@@ -369,10 +355,6 @@ namespace expression {
 	}
 	SIGNALSMITH_AUDIO_LINEAR_FUNC1(Norm, fastNorm)
 
-	// Single-argument functions
-	// Abs, Norm, Exp, Exp2, Log, Log2, Log10, Sqrt, Cbrt, Ceil, Floor, Trunc, Round, Conj, Real, Imag, Arg, Proj, Sin, Cos, Tan, Asin, Acos, Atan, Sinh, Cosh, Tanh, Asinh, Acosh, Atanh, Erf, Erfc, Tgamma, Lgamma
-
-	// .abs and .norm are handled above
 	SIGNALSMITH_AUDIO_LINEAR_FUNC1(Exp, std::exp)
 	SIGNALSMITH_AUDIO_LINEAR_FUNC1(Exp2, std::exp2)
 	SIGNALSMITH_AUDIO_LINEAR_FUNC1(Log, std::log)
@@ -433,7 +415,6 @@ namespace expression {
 	Name<Unwrap<A>, Unwrap<B>> make##Name(A a, B b) { \
 		return {a, b}; \
 	}
-	// Min, Max, Dim, Pow, Atan2, Hypot, Copysign, Polar
 	SIGNALSMITH_AUDIO_LINEAR_FUNC2(Max, std::fmax)
 	SIGNALSMITH_AUDIO_LINEAR_FUNC2(Min, std::fmin)
 	SIGNALSMITH_AUDIO_LINEAR_FUNC2(Dim, std::fdim)
@@ -444,7 +425,7 @@ namespace expression {
 	SIGNALSMITH_AUDIO_LINEAR_FUNC2(Polar, std::polar)
 #undef SIGNALSMITH_AUDIO_LINEAR_FUNC2
 
-} // expression::
+}
 
 template<class BaseExpr>
 struct Expression : public BaseExpr {
@@ -525,7 +506,6 @@ struct WritableExpression : public Expression<BaseExpr> {
 	SIGNALSMITH_AUDIO_ASSIGNMENT_OP(/=, /)
 #undef SIGNALSMITH_AUDIO_ASSIGNMENT_OP
 
-	// Use the pointer's `operator[]` instead of the expression
 	auto operator[](std::ptrdiff_t i) -> decltype(this->pointer[i]) {
 		return this->pointer[i];
 	}
@@ -535,7 +515,6 @@ struct WritableExpression : public Expression<BaseExpr> {
 	}
 };
 
-/// Helper class for temporary storage
 template<typename V, bool allowAllocation, size_t alignBytes>
 struct Temporary {
 
@@ -565,7 +544,6 @@ struct Temporary {
 		fallbacks.shrink_to_fit();
 	}
 
-	// You should have one of these every time you're using the temporary storage
 	struct Scoped {
 		Scoped(Temporary &temporary) : temporary(temporary), restoreStart(temporary.start), fallbackSize(temporary.fallbacks.size()) {}
 		
@@ -596,7 +574,6 @@ private:
 
 	std::vector<std::vector<V>> fallbacks;
 
-	/// Valid until the next call to .clear() or .reserve()
 	V * getChunk(size_t size) {
 		V *result = start;
 		V *newStart = start + size;
@@ -605,10 +582,8 @@ private:
 		std::cerr << "Signalsmith Linear: insufficient temporary storage (" << (newStart > buffer) << "\n";
 #endif
 			if (!allowAllocation) return nullptr;
-			// OK, actually we ran out of temporary space, so allocate
 			fallbacks.emplace_back(size + extraAlignmentItems);
 			result = nextAligned(fallbacks.back().data());
-			// but we're not happy about it. >:(
 		}
 		start = nextAligned(newStart);
 		return result;
@@ -890,19 +865,16 @@ struct LinearImplBase {
 		}
 	};
 
-	// Arithmetic values get turned into constants
 	template<typename V, typename=typename std::enable_if<std::is_arithmetic<V>::value, V>::type>
 	Expression<expression::Constant<V>> wrap(V v) {
 		return {v};
 	}
 
-	// Pass `Expression`s through
 	template<class V>
 	Expression<V> wrap(Expression<V> expr) {
 		return expr;
 	}
 
-	// Wrap a pointer as an expression
 	template<typename V>
 	Expression<expression::ReadableReal<V>> wrap(ConstRealPointer<V> pointer) {
 		return {pointer};
@@ -920,7 +892,6 @@ struct LinearImplBase {
 		return {ConstSplitPointer<V>{real, imag}};
 	}
 
-	// When a length is supplied, make it writable
 	template<typename V>
 	WritableExpression<WritableReal<V>> wrap(RealPointer<V> pointer, size_t size) {
 		return {self(), pointer, size};
@@ -938,7 +909,6 @@ struct LinearImplBase {
 		return {self(), SplitPointer<V>{real, imag}, size};
 	}
 
-	// Wrap vectors (writable)
 	template<typename V, class A>
 	WritableExpression<WritableReal<V>> wrap(std::vector<V, A> &vector) {
 		return {self(), vector.data(), vector.size()};
@@ -953,7 +923,6 @@ struct LinearImplBase {
 		size_t size = std::min<size_t>(real.size(), imag.size());
 		return {self(), pointer, size};
 	}
-	// and read-only
 	template<typename V, class A>
 	Expression<expression::ReadableReal<V>> wrap(const std::vector<V, A> &vector) {
 		return {vector.data()};
@@ -988,12 +957,10 @@ struct LinearImplBase {
 		}
 	}
 
-	// Remove the Expression<...> layer, so the simplification template-matching works
 	template<class Pointer, class Expr>
 	void fill(Pointer pointer, Expression<Expr> expr, size_t size) {
 		return self().fill(pointer, (Expr &)expr, size);
 	}
-	// Separate otherwise it's ambiguous between the two previous ones
 	template<class V, class Expr>
 	void fill(SplitPointer<V> pointer, Expression<Expr> expr, size_t size) {
 		return self().fill(pointer, (Expr &)expr, size);
@@ -1066,34 +1033,25 @@ protected:
 };
 #undef EXPRESSION_NAME
 
-/* SFINAE template for checking that an expression naturally returns a particular item type
-
-e.g.
-	template<class A>
-	ItemType<A, float, void> fill(...)
-*/
 template<class InputExpr, typename Item, class OutputExpr>
 using ItemType = typename std::enable_if<
 	std::is_same<expression::ElementType<InputExpr>, Item>::value,
 	OutputExpr
 >::type;
 
-// Fallback implementation - this should be specialised (with useLinear=true) with faster methods where available
 template<bool useLinear>
 struct LinearImpl : public LinearImplBase<useLinear> {
 	LinearImpl() : LinearImplBase<useLinear>(this), cached(*this) {}
 
 	using LinearImplBase<useLinear>::fill;
 	
-	// Override .fill() for specific pointer/expressions which you can do quickly.  Calling `cached.realFloat()` etc. will call back to .fill()
 	template<class Expr>
 	void fill(RealPointer<float> pointer, expression::Sqrt<expression::Norm<Expr>> expr, size_t size) {
-		auto floats = cached.floatScope(); // temporary storage - usually not actually needed for specialisations
+		auto floats = cached.floatScope();
 		
 		auto normExpr = expr.a;
-		auto array = floats.real(normExpr, size); // fill the temporary storage with real values, return a pointer Expr
+		auto array = floats.real(normExpr, size);
 		
-		// The idea is to use an existing fast function, but this is an example
 		for (size_t i = 0; i < size; ++i) {
 			pointer[i] = std::sqrt(array[i]);
 		}
@@ -1101,7 +1059,6 @@ struct LinearImpl : public LinearImplBase<useLinear> {
 	
 	template<typename V>
 	void reserve(size_t size) {
-		// Assume it's either float or double
 		if (sizeof(V) == sizeof(double)) {
 			cached.reserveDoubles(size);
 		} else if (sizeof(V) == sizeof(float)) {
@@ -1112,7 +1069,7 @@ private:
 	CachedResults<LinearImpl, true, 16> cached;
 };
 
-}}; // namespace
+}};
 
 #if defined(SIGNALSMITH_USE_ACCELERATE)
 #	include "./platform/linear-accelerate.h"
@@ -1120,10 +1077,8 @@ private:
 #	include "./platform/linear-xsimd.h"
 #elif defined(SIGNALSMITH_USE_CMSISDSP)
 #	include "./platform/linear-cmsisdsp.h"
-//#elif defined(SIGNALSMITH_USE_IPP)
-//#	include "./platform/linear-ipp.h"
 #endif
 
 #undef SIGNALSMITH_IS_TRIVIALLY_COPYABLE
 
-#endif // include guard
+#endif

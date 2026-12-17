@@ -47,13 +47,6 @@ import app.ciel.haze.data.sources.addon.AddonClient
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 
-/**
- * The app-wide proxy editor, opened from Settings > Network.
- *
- * It owns a draft until Save, so an abandoned edit never changes routing. The
- * password is part of that draft but is only written to [AppSettings], which
- * puts it in the encrypted credential store.
- */
 @Composable
 fun GlobalProxyEditorAlert(
     hazeState: HazeState,
@@ -156,12 +149,6 @@ fun GlobalProxyEditorAlert(
     }
 }
 
-/**
- * One addon's proxy editor, opened from its row on Sources.
- *
- * INHERIT and DIRECT are routing choices, not missing endpoints, so they are
- * offered as first-class modes rather than by leaving the fields blank.
- */
 @Composable
 fun SourceProxyEditorAlert(
     hazeState: HazeState,
@@ -269,9 +256,6 @@ fun SourceProxyEditorAlert(
             emphasised = true,
             enabled = canSave,
             onClick = {
-                // Re-read the row: the source may have learned a manifest or
-                // changed a policy while this editor was open, and saving a
-                // stale copy would undo that.
                 SourceRegistry.config(config.id)?.let { latest ->
                     SourceRegistry.update(latest.copy(proxy = draft.toSourceProxy()))
                 }

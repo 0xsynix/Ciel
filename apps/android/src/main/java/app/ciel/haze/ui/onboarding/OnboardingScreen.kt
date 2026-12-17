@@ -101,29 +101,13 @@ import app.ciel.haze.ui.theme.DarkColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * The welcome: a name and photo for the Ciel account, the YouTube sign-in,
- * then one page per group of settings, and last a way to bring settings over
- * from another device.
- *
- * Shown once — to new installs and, because the flag it sets is new, to anyone
- * updating from a build without it. The sign-in page is left out for an
- * account that is already signed in; asking somebody to connect what is
- * connected reads as the app having forgotten them.
- *
- * Always drawn dark, whatever the theme: it stands on a moving film, and white
- * type is what sits on that.
- */
 @Composable
 fun OnboardingScreen(
     signedIn: Boolean,
     initialName: String,
-    /** Saves the name, to the Ciel account too. Called on Next, before the second page. */
     onNameChosen: (String) -> Unit,
-    /** Opens the Google sign-in; the account landing moves the welcome on. */
     onSignIn: () -> Unit,
     onFinish: () -> Unit,
-    /** Draws one category of the app's own Settings, in the app's own rows. */
     settingsPage: @Composable (section: SettingsCategory, contentPadding: PaddingValues) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -136,8 +120,6 @@ fun OnboardingScreen(
     val next = { pages.getOrNull(pages.indexOf(page) + 1)?.let { page = it } ?: onFinish() }
 
     BackHandler(enabled = page != pages.first()) { page = pages[pages.indexOf(page) - 1] }
-    // "Sign in with Google" goes through the app's own sign-in WebView, raised
-    // over this page; the account landing is what moves the welcome on.
     LaunchedEffect(signedIn, page) {
         if (signedIn && page == WelcomePage.CONNECT) next()
     }
@@ -146,9 +128,6 @@ fun OnboardingScreen(
         modifier
             .fillMaxSize()
             .background(Color.Black)
-            // Swallows every touch the pages don't, so nothing reaches the app
-            // laid out underneath — and a tap on the backdrop puts the keyboard
-            // away, which is where a thumb goes to dismiss one.
             .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
     ) {
         OnboardingBackground()
@@ -197,7 +176,6 @@ fun OnboardingScreen(
     }
 }
 
-/** The welcome's pages, in the order they come. */
 private enum class WelcomePage(val category: SettingsCategory? = null) {
     NAME,
     CONNECT,
@@ -208,7 +186,6 @@ private enum class WelcomePage(val category: SettingsCategory? = null) {
     IMPORT,
 }
 
-/** The column every page is laid out in, capped so a tablet doesn't stretch it. */
 @Composable
 private fun OnboardingPage(content: @Composable ColumnScope.() -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -222,10 +199,6 @@ private fun OnboardingPage(content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/**
- * A settings page of the welcome: the rows themselves, in Settings' own dark
- * cards, between a way back and a way on.
- */
 @Composable
 private fun SettingsStep(onBack: () -> Unit, onNext: () -> Unit, last: Boolean, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -261,7 +234,6 @@ private fun SettingsStep(onBack: () -> Unit, onNext: () -> Unit, last: Boolean, 
     }
 }
 
-/** The one thing from Backup and Restore the welcome offers: bringing settings in. */
 @Composable
 private fun ColumnScope.ImportPage(onBack: () -> Unit, onFinish: () -> Unit) {
     val context = LocalContext.current
@@ -311,8 +283,6 @@ private fun ColumnScope.NamePage(
     onNameChange: (String) -> Unit,
     onNext: () -> Unit,
 ) {
-    // With the keyboard up there is room for the title or the logo, not both;
-    // the title is the one that says where you are.
     val keyboardUp = WindowInsets.isImeVisible
     AnimatedVisibility(
         visible = !keyboardUp,
@@ -369,7 +339,6 @@ private fun ColumnScope.NamePage(
     Spacer(Modifier.height(16.dp))
 }
 
-/** The welcome's headline, a new one every few seconds. */
 @Composable
 private fun RotatingTitle() {
     var index by rememberSaveable { mutableIntStateOf(0) }
@@ -389,7 +358,6 @@ private fun RotatingTitle() {
     ) { Title(stringResource(Phrases[it])) }
 }
 
-/** The account photo, picked right where the name is typed. */
 @Composable
 private fun PhotoPicker() {
     val context = LocalContext.current
@@ -399,7 +367,6 @@ private fun PhotoPicker() {
     val photo = session?.user?.avatar ?: localAvatar
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            // A photo too large to shrink, or one that will not decode, leaves the old one.
             runCatching { CielAccounts.setAvatar(context, encodeAvatar(context, uri)) }
         }
     }
@@ -416,7 +383,6 @@ private fun PhotoPicker() {
     }
 }
 
-/** For someone who already has a Ciel account: sign in, and the name and photo go there. */
 @Composable
 private fun CielAccountLink() {
     val session by CielAccounts.session.collectAsStateWithLifecycle()
@@ -476,7 +442,6 @@ private fun ColumnScope.ConnectPage(
     Spacer(Modifier.height(16.dp))
 }
 
-/** Replay's heading, scaled up: the one line each page exists to say. */
 @Composable
 private fun Title(text: String) {
     Text(
@@ -490,10 +455,6 @@ private fun Title(text: String) {
     )
 }
 
-/**
- * The name, set in the heading's own face and weight so what you type reads
- * as part of the page rather than a form on top of it.
- */
 @Composable
 private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: () -> Unit) {
     val style = MaterialTheme.typography.displayLarge.copy(
@@ -536,11 +497,6 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
     }
 }
 
-/**
- * A full-width capsule. Primary is white on the mesh, the way Apple Music's
- * own welcome sheet does it; secondary is the same shape in frosted white, so
- * the pair reads as a choice rather than a button and an afterthought.
- */
 @Composable
 internal fun PillButton(
     label: String,
@@ -610,7 +566,6 @@ private fun BackButton(onClick: () -> Unit) {
     }
 }
 
-/** Long enough for a full name; the party server keeps the first 80. */
 private const val NAME_LIMIT = 40
 
 private const val PHRASE_MILLIS = 3_000L

@@ -17,7 +17,6 @@ import kotlin.test.assertTrue
 class StemCutTest {
     private val rate = 44_100.0
 
-    /** Interleaved stereo: a low tone and a high one, the channels a little apart. */
     private fun signal(frames: Int) = FloatArray(frames * 2) { i ->
         val t = i / 2
         val c = i % 2
@@ -46,7 +45,6 @@ class StemCutTest {
     private fun rms(values: FloatArray, from: Int): Double =
         sqrt((from until values.size).sumOf { values[it].toDouble() * values[it] } / (values.size - from))
 
-    /** Everything below ~750 Hz is drums, everything above vocals. */
     private val lowDrumsHighVocals: (Long, Int, FloatArray) -> Boolean = { _, _, into ->
         into.fill(0f)
         for (k in 0 until BINS) into[(if (k < 70) DRUMS else VOCALS) * BINS + k] = 1f

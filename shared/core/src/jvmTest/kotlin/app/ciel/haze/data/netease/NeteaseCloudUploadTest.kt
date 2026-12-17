@@ -9,7 +9,6 @@ class NeteaseCloudUploadTest {
 
     private class Api(needUpload: Boolean) : NeteaseTransport {
         val urls = mutableListOf<String>()
-        // One body answers every step: check, token alloc, info and publish.
         val body = """{"code":200,"needUpload":$needUpload,"songId":"55","result":{"resourceId":"r1","objectKey":"ok","token":"t"}}"""
         override fun post(url: String, form: Map<String, String>, cookie: String): NeteaseResponse {
             urls += url

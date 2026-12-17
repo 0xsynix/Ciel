@@ -6,18 +6,11 @@ import app.ciel.haze.data.sources.SourceRegistry
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
-/** What an import did: how many settings were written, what was skipped, and advice. */
 data class ImportResult(val applied: Int, val issues: List<Issue>, val warnings: List<Warning>)
 
-/**
- * This device's customization: export, import and reset over the live settings.
- * After every write the settings are re-read, so the app changes at once.
- */
 object CustomizationStore {
-    /** Which keys this app applies; the TV app sets [Platform.Tv] at startup. */
     var platform = Platform.Phone
 
-    /** Settings outside AppSettings that also re-read after a write (the TV app adds TvSettings). */
     var reloadExtra: () -> Unit = {}
 
     fun export(): CustomizationProfile {
@@ -27,7 +20,6 @@ object CustomizationStore {
 
     fun import(json: String): ImportResult = apply(Customization.parse(json))
 
-    /** What [apply] would do with [checked], without writing anything. */
     fun preview(checked: Checked): ImportResult {
         val here = checked.profile.values.filterKeys { key -> CustomizationSchema.field(key)?.let { platform in it.platforms } == true }
         val after = CustomizationProfile(CustomizationSchema.VERSION, export().values + here)

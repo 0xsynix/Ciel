@@ -2,11 +2,6 @@ package app.ciel.haze.ai
 
 import app.ciel.haze.BuildConfig
 
-/**
- * What each Ciel Intelligence model is and where it comes from: the GitHub
- * release tagged aimodels, each file pinned by size and SHA-256 and downloaded
- * only when asked for. Details: docs/AI_MODEL_CATALOG.md.
- */
 internal object ModelCatalog {
     private val baseUrl = BuildConfig.CIEL_MODEL_BASE_URL.trimEnd('/')
 
@@ -30,7 +25,6 @@ internal object ModelCatalog {
             license = "BSD-3-Clause",
             source = "Real-ESRGAN realesr-general-x4v3 (ONNX export)",
             version = 1,
-            // The .onnx names its weights file, so the .data keeps its original name.
             files = listOf(
                 AiModels.ModelFile("real_esrgan_general_x4v3.onnx", "$baseUrl/real_esrgan_general_x4v3.onnx", 165_681, "604aa55f73e84ffc2e423289c5e3973478476a67c8bf0b6ac85d8ed1958dd35e"),
                 AiModels.ModelFile("real_esrgan_general_x4v3.data", "$baseUrl/real_esrgan_general_x4v3.data", 4_836_096, "512d0ec9940c2e9d85d27f2952f12a0b77b7841dc22df4ce9f3ea458bc98f37f"),

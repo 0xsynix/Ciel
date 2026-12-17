@@ -15,7 +15,6 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 
-/** The head unit's path to a cover: a content:// key in, a square image out through a pipe. */
 @RunWith(AndroidJUnit4::class)
 class CarArtworkProviderTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext

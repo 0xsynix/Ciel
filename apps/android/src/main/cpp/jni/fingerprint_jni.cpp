@@ -1,9 +1,3 @@
-// JNI bridge to Chromaprint, the open-source audio fingerprinter.
-//
-// One call per recording: interleaved 16-bit PCM in, and back both forms of
-// the same fingerprint, the compressed base64 string
-// and the raw 32-bit frames Ciel compares against songs on the phone.
-
 #include <jni.h>
 #include <cstdint>
 #include <vector>
@@ -29,7 +23,7 @@ jobject result(JNIEnv *env, ChromaprintContext *ctx) {
     return env->NewObject(cls, ctor, text, frames);
 }
 
-} // namespace
+}
 
 extern "C" JNIEXPORT jobject JNICALL
 Java_app_ciel_haze_recognition_Chromaprint_nativeFingerprint(
