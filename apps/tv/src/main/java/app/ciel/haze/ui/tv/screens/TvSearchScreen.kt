@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
+import app.ciel.haze.data.YouTubeSearch
 import app.ciel.haze.data.model.BrowseItem
 import app.ciel.haze.data.model.BrowseType
 import app.ciel.haze.data.model.EntityType
@@ -57,6 +59,7 @@ import app.ciel.haze.ui.tv.components.TvSongRow
 import app.ciel.haze.ui.tv.components.TvTextField
 import app.ciel.haze.ui.tv.dialogs.TvSongMenu
 import app.ciel.haze.ui.tv.theme.TvDimensions
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val SearchFilters = listOf(
@@ -84,6 +87,22 @@ fun TvSearchScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     var menuSong by remember { mutableStateOf<Song?>(null) }
+    var youtubeMode by remember { mutableStateOf(false) }
+    var youtubeResult by remember { mutableStateOf<UiState<List<Song>>?>(null) }
+    var youtubeRetry by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(query, youtubeMode, youtubeRetry) {
+        youtubeResult = null
+        val term = query.trim()
+        if (!youtubeMode || term.isEmpty()) return@LaunchedEffect
+        youtubeResult = UiState.Loading
+        delay(350)
+        youtubeResult = YouTubeSearch.search(term).fold(
+            onSuccess = { UiState.Success(it) },
+            onFailure = { UiState.Error(it.message ?: "Could not search YouTube") },
+        )
+    }
+
 
     val listState = rememberLazyListState()
     TvChromeScrollEffect(listState)
@@ -153,23 +172,45 @@ fun TvSearchScreen(
                     imeAction = ImeAction.Search,
                     onImeAction = {
                         keyboard?.hide()
-                        viewModel.submitSearch()
+                        if (youtubeMode) youtubeRetry++ else viewModel.submitSearch()
                     },
                     modifier = Modifier.widthIn(max = 576.dp),
                 )
-                if (resultsState != null) {
+                if (resultsState != null || query.isNotBlank() || youtubeMode) {
                     Spacer(modifier = Modifier.height(14.dp))
                     TvSegmented(
-                        options = SearchFilters.map { it.label },
-                        selectedIndex = SearchFilters.indexOf(filter).coerceAtLeast(0),
-                        onSelect = { viewModel.onFilterChange(SearchFilters[it]) },
+                        options = SearchFilters.map { it.label } + "YouTube",
+                        selectedIndex = if (youtubeMode) SearchFilters.size else SearchFilters.indexOf(filter).coerceAtLeast(0),
+                        onSelect = {
+                            youtubeMode = it == SearchFilters.size
+                            if (!youtubeMode) viewModel.onFilterChange(SearchFilters[it])
+                        },
                     )
                 }
                 Spacer(modifier = Modifier.height(11.dp))
             }
         }
 
-        when (val state = resultsState) {
+        if (youtubeMode) {
+            when (val state = youtubeResult) {
+                null -> item(key = "youtubeIdle") {
+                    TvEmptyState(title = "Search YouTube", message = "Enter a query to find videos.", modifier = Modifier.height(256.dp))
+                }
+                UiState.Loading -> item(key = "youtubeLoading") {
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { TvActivityIndicator() }
+                }
+                is UiState.Error -> item(key = "youtubeError") {
+                    TvErrorState(message = state.message, onRetry = { youtubeRetry++ }, modifier = Modifier.height(256.dp))
+                }
+                is UiState.Success -> if (state.data.isEmpty()) {
+                    item(key = "youtubeEmpty") {
+                        TvEmptyState(title = "Nothing found", message = "No YouTube videos matched “$query”.", modifier = Modifier.height(256.dp))
+                    }
+                } else {
+                    songGrid(state.data, playResult, { menuSong = it }, keyPrefix = "youtube")
+                }
+            }
+        } else when (val state = resultsState) {
             null -> if (query.isNotBlank() && suggestions.isNotEmpty()) {
                 items(suggestions, key = { "suggest:$it" }) { suggestion ->
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
