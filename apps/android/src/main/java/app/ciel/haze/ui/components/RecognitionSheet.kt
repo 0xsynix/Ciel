@@ -27,8 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -195,12 +193,12 @@ fun RecognitionSheet(
             }
             message?.let { Message(stringResource(it)) }
             if (listening) {
-                if (progress < 1f) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                if (progress < 1f) IosProgressBar(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                else IosProgressBar(modifier = Modifier.fillMaxWidth())
             } else if (source == RecognitionInput.PLAYBACK && notice == null) {
                 Message(stringResource(R.string.recognition_device_consent))
             }
-            Button(
+            IosButton(
                 onClick = {
                     if (listening) {
                         listening = false

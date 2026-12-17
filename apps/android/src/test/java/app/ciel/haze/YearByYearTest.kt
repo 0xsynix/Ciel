@@ -27,6 +27,20 @@ class YearByYearTest {
 
     private fun song(id: String) = Song(videoId = id, title = id, artist = "A", thumbnailUrl = null)
 
+    @Test
+    fun songsOverFiveMinutesAreOutUnlessTheArtistIsALegend() {
+        fun s(artist: String, length: String?) = Song(videoId = "v", title = "t", artist = artist, thumbnailUrl = null, durationText = length)
+        assertTrue(YearByYear.fits(s("Nobody", "4:59")))
+        assertTrue(YearByYear.fits(s("Nobody", "5:00")))
+        assertFalse(YearByYear.fits(s("Nobody", "5:01")))
+        assertFalse(YearByYear.fits(s("Nobody", "1:02:00")))
+        assertTrue(YearByYear.fits(s("Michael Jackson", "5:57")))
+        assertTrue(YearByYear.fits(s("Someone feat. Queen", "6:00")))
+        assertTrue(YearByYear.fits(s("Nobody", null)))
+        assertEquals(300, YearByYear.seconds("5:00"))
+        assertNull(YearByYear.seconds("live"))
+    }
+
     private fun start(from: Int = 2000, to: Int = 2002) =
         YearByYearStore.create("Year by Year — $from–$to", from, to, 10, "").also { made += it }
 

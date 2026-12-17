@@ -1,5 +1,6 @@
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.IosButton
 import app.ciel.haze.ui.icons.Glyphs
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import app.ciel.haze.ui.icons.Icon
 import androidx.compose.material3.MaterialTheme
@@ -173,10 +173,9 @@ internal fun PartyLanding(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(28.dp))
-        Button(
+        IosButton(
             onClick = onCreate,
             enabled = enabled,
-            shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Text(
@@ -299,10 +298,9 @@ internal fun CreatePartySheet(
             }
         }
         Spacer(Modifier.height(24.dp))
-        Button(
+        IosButton(
             onClick = onCreate,
             enabled = enabled && !busy,
-            shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Text(
@@ -376,10 +374,9 @@ internal fun JoinPartySheet(
             onSubmit = onSubmit,
         )
         Spacer(Modifier.height(20.dp))
-        Button(
+        IosButton(
             onClick = onSubmit,
             enabled = enabled && !busy && code.length == ListenTogether.CODE_LENGTH,
-            shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Text(
@@ -519,10 +516,9 @@ internal fun JoinConfirmSheet(
             )
         }
         Spacer(Modifier.height(20.dp))
-        Button(
+        IosButton(
             onClick = onJoin,
             enabled = !busy && !preview.isFull,
-            shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Text(
@@ -573,9 +569,8 @@ internal fun InviteSheet(
     ) {
         SheetHeader(title = stringResource(R.string.listen_together_invite_title))
         Spacer(Modifier.height(20.dp))
-        Button(
+        IosButton(
             onClick = onShareLink,
-            shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Icon(Glyphs.Link, contentDescription = null, modifier = Modifier.size(20.dp))

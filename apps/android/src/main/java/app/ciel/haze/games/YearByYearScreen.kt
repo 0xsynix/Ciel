@@ -1,5 +1,6 @@
 package app.ciel.haze.games
 
+import app.ciel.haze.ui.components.IosProgressBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -140,7 +140,7 @@ private fun Challenge(
     contentPadding: PaddingValues,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
-    val candidates = state.year?.let { s.candidates[it] }.orEmpty().map { it.toSong() }
+    val candidates = state.year?.let { s.candidates[it] }.orEmpty().map { it.toSong() }.filter(YearByYear::fits)
     val playlists by LocalPlaylistStore.playlists.collectAsStateWithLifecycle()
     val playlistSongs = playlists.firstOrNull { it.id == s.playlistId }?.songs.orEmpty()
     LazyColumn(contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
@@ -154,7 +154,7 @@ private fun Challenge(
             AppleLargeTitle(s.title)
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Label(stringResource(R.string.yby_progress, s.winners.size, s.total))
-                LinearProgressIndicator(progress = { s.winners.size / s.total.toFloat() }, modifier = Modifier.fillMaxWidth())
+                IosProgressBar(progress = { s.winners.size / s.total.toFloat() }, modifier = Modifier.fillMaxWidth())
                 if (s.complete && state.year == null) SyncPanel(s, state, signedIn, vm)
             }
         }
@@ -166,7 +166,7 @@ private fun Challenge(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
                 )
-                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                if (state.loading) IosProgressBar(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                 if (state.loadFailed) {
                     Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.yby_no_candidates, year), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
@@ -232,7 +232,7 @@ private fun SyncPanel(s: YbySession, state: YearByYearUiState, signedIn: Boolean
         !signedIn -> Label(stringResource(R.string.yby_sync_sign_in))
         else -> {
             AppleButton(stringResource(R.string.yby_sync), vm::syncToYouTubeMusic, enabled = !state.syncing)
-            if (state.syncing) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.syncing) IosProgressBar(Modifier.fillMaxWidth())
             if (state.syncFailed) Text(stringResource(R.string.yby_sync_failed), color = MaterialTheme.colorScheme.error)
         }
     }

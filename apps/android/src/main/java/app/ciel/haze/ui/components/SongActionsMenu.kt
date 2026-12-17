@@ -558,9 +558,9 @@ private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
         val fadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()
         IosMenuRow(
             label = stringResource(R.string.sleep_timer_fade_out),
-            icon = if (fadeOut) SfIcons.Check else null,
+            icon = null,
             onClick = { AppSettings.setSleepTimerFadeOut(!fadeOut) },
-            iconTint = palette.accent,
+            trailing = { IosSwitch(checked = fadeOut, onCheckedChange = AppSettings::setSleepTimerFadeOut) },
         )
 
         if (chosen != null || afterTrack) {

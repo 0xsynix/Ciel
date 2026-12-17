@@ -30,7 +30,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import app.ciel.haze.ui.icons.SfIcons
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -555,7 +554,7 @@ internal fun RenamePlaylistForm(
                     .focusRequester(focusRequester),
             )
         }
-        Button(
+        IosButton(
             onClick = submit,
             enabled = name.isNotBlank() && name != playlist.title,
             modifier = Modifier

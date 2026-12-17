@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,7 +46,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import app.ciel.haze.ui.icons.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -1348,12 +1348,22 @@ private fun InlineQueueRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selectionChecked != null) {
-            Checkbox(
-                checked = selectionChecked,
-                onCheckedChange = { onClick() },
-                enabled = !locked && interactive,
-                modifier = Modifier.size(32.dp),
-            )
+            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .size(22.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (selectionChecked) Color(0xFF0A84FF) else Color.Transparent)
+                        .border(
+                            1.5.dp,
+                            if (selectionChecked) Color.Transparent else Color.White.copy(alpha = 0.5f),
+                            androidx.compose.foundation.shape.CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (selectionChecked) Icon(CielIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+                }
+            }
         } else if (!preview && !ltr) {
             handle()
         }

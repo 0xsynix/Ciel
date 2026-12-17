@@ -2,6 +2,7 @@
 
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.IosTextField
 import androidx.compose.runtime.mutableIntStateOf
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.components.GlassAlertDialog
@@ -51,11 +52,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import app.ciel.haze.ui.icons.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.rememberSliderState
 import app.ciel.haze.ui.components.IosSwitch
+import app.ciel.haze.ui.components.CielSlider
 import app.ciel.haze.ui.components.AudioLabDialog
 import app.ciel.haze.ui.components.GlassTuningDialog
 import androidx.compose.material3.Text
@@ -576,6 +574,7 @@ fun SettingsScreen(
             val downloadWifiOnlyTitle = stringResource(R.string.download_wifi_only)
             row(downloadWifiOnlyTitle, "wi-fi", "cellular", divided = false) {
                 SettingsSubRow(
+                    icon = SfIcons.Wifi,
                     title = downloadWifiOnlyTitle,
                     checked = wifiOnlyDownloads,
                     onCheckedChange = AppSettings::setWifiOnlyDownloads,
@@ -585,6 +584,7 @@ fun SettingsScreen(
             val exportDownloadsTitle = stringResource(R.string.export_compatible_downloads)
             row(exportDownloadsTitle, "music folder") {
                 SettingsSubRow(
+                    icon = SfIcons.Folder,
                     title = exportDownloadsTitle,
                     checked = exportDownloads,
                     onCheckedChange = AppSettings::setExportDownloads,
@@ -594,6 +594,7 @@ fun SettingsScreen(
             val syncPlaylistsTitle = stringResource(R.string.sync_downloaded_playlists)
             row(syncPlaylistsTitle, "playlist", "new songs", "background", "automatic") {
                 SettingsSubRow(
+                    icon = SfIcons.PlaylistPlay,
                     title = syncPlaylistsTitle,
                     checked = syncDownloadedPlaylists,
                     onCheckedChange = AppSettings::setSyncDownloadedPlaylists,
@@ -603,6 +604,7 @@ fun SettingsScreen(
             val downloadLikedTitle = stringResource(R.string.download_liked_songs)
             row(downloadLikedTitle, "liked", "favorites", "offline", "automatic") {
                 SettingsSubRow(
+                    icon = SfIcons.Heart,
                     title = downloadLikedTitle,
                     checked = downloadLikedSongs,
                     onCheckedChange = AppSettings::setDownloadLikedSongs,
@@ -612,6 +614,7 @@ fun SettingsScreen(
             val listenTitle = stringResource(R.string.download_while_listening)
             row(listenTitle, "history", "listen", "automatic", "offline") {
                 SettingsSubRow(
+                    icon = SfIcons.Downloaded,
                     title = listenTitle,
                     checked = downloadWhileListening,
                     onCheckedChange = AppSettings::setDownloadWhileListening,
@@ -1961,6 +1964,7 @@ fun SettingsScreen(
             val nightlyTitle = stringResource(R.string.nightly_updates)
             row(nightlyTitle, "beta", "preview", "release", "update") {
                 SettingsRow(
+                    icon = SfIcons.Upgrade,
                     title = nightlyTitle,
                     subtitle = stringResource(R.string.nightly_updates_subtitle),
                     trailing = {
@@ -1975,6 +1979,7 @@ fun SettingsScreen(
             val playNextOnSwipeTitle = stringResource(R.string.play_next_on_swipe)
             row(playNextOnSwipeTitle, "swipe", "queue") {
                 SettingsRow(
+                    icon = SfIcons.PlayNext,
                     title = playNextOnSwipeTitle,
                     subtitle = if (swipeToPlayNext) {
                         stringResource(R.string.swipe_plays_next)
@@ -1993,6 +1998,7 @@ fun SettingsScreen(
             val dontRepeatSongsTitle = stringResource(R.string.dont_repeat_songs)
             row(dontRepeatSongsTitle, "radio", "suggestions") {
                 SettingsRow(
+                    icon = SfIcons.Radio,
                     title = dontRepeatSongsTitle,
                     subtitle = stringResource(R.string.dont_repeat_songs_subtitle),
                     trailing = {
@@ -2008,6 +2014,7 @@ fun SettingsScreen(
             val hideAiMusicTitle = stringResource(R.string.ai_music_hide)
             row(hideAiMusicTitle, "ai", "generated", "suno", "udio", "report") {
                 SettingsRow(
+                    icon = SfIcons.AutoAwesome,
                     title = hideAiMusicTitle,
                     subtitle = stringResource(R.string.ai_music_hide_subtitle),
                     trailing = {
@@ -2022,6 +2029,7 @@ fun SettingsScreen(
             val stopMusicOnCloseTitle = stringResource(R.string.stop_music_on_close)
             row(stopMusicOnCloseTitle, "notification", "background") {
                 SettingsRow(
+                    icon = SfIcons.Close,
                     title = stopMusicOnCloseTitle,
                     subtitle = stringResource(R.string.stop_music_on_close_subtitle),
                     trailing = {
@@ -2036,6 +2044,7 @@ fun SettingsScreen(
             val hideVolumeBarTitle = stringResource(R.string.hide_volume_bar)
             row(hideVolumeBarTitle, "volume", "player") {
                 SettingsRow(
+                    icon = SfIcons.VolumeUp,
                     title = hideVolumeBarTitle,
                     subtitle = stringResource(R.string.hide_volume_bar_subtitle),
                     trailing = {
@@ -2050,6 +2059,7 @@ fun SettingsScreen(
             val hidePlayerHandleTitle = stringResource(R.string.hide_player_handle)
             row(hidePlayerHandleTitle, "handle", "dash", "pill", "grabber", "player") {
                 SettingsRow(
+                    icon = SfIcons.DragHandle,
                     title = hidePlayerHandleTitle,
                     subtitle = stringResource(R.string.hide_player_handle_subtitle),
                     trailing = {
@@ -2064,6 +2074,7 @@ fun SettingsScreen(
             val listenTogetherButtonTitle = stringResource(R.string.show_listen_together_button)
             row(listenTogetherButtonTitle, "party", "jam", "output", "headphones", "player") {
                 SettingsRow(
+                    icon = SfIcons.Groups,
                     title = listenTogetherButtonTitle,
                     subtitle = stringResource(R.string.show_listen_together_button_subtitle),
                     trailing = {
@@ -2078,6 +2089,7 @@ fun SettingsScreen(
             val keepScreenOnTitle = stringResource(R.string.keep_screen_on)
             row(keepScreenOnTitle, "screen", "awake", "display", "timeout", "player") {
                 SettingsRow(
+                    icon = SfIcons.Brightness,
                     title = keepScreenOnTitle,
                     subtitle = stringResource(R.string.keep_screen_on_subtitle),
                     trailing = {
@@ -2092,6 +2104,7 @@ fun SettingsScreen(
             val hideStatusBarTitle = stringResource(R.string.hide_status_bar_in_player)
             row(hideStatusBarTitle, "status bar", "immersive", "fullscreen", "player") {
                 SettingsRow(
+                    icon = SfIcons.Fullscreen,
                     title = hideStatusBarTitle,
                     subtitle = stringResource(R.string.hide_status_bar_in_player_subtitle),
                     trailing = {
@@ -2106,6 +2119,7 @@ fun SettingsScreen(
             val showQueueHistoryTitle = stringResource(R.string.show_queue_history)
             row(showQueueHistoryTitle, "player", "queue", "history", "previously played") {
                 SettingsRow(
+                    icon = SfIcons.History,
                     title = showQueueHistoryTitle,
                     subtitle = stringResource(R.string.show_queue_history_subtitle),
                     trailing = {
@@ -2120,6 +2134,7 @@ fun SettingsScreen(
             val hideSongStatusTitle = stringResource(R.string.hide_song_status)
             row(hideSongStatusTitle, "player", "playing from", "played by") {
                 SettingsRow(
+                    icon = SfIcons.Info,
                     title = hideSongStatusTitle,
                     subtitle = stringResource(R.string.hide_song_status_subtitle),
                     trailing = {
@@ -2134,6 +2149,7 @@ fun SettingsScreen(
             val smartAlignmentTitle = stringResource(R.string.smart_version_alignment)
             row(smartAlignmentTitle, "alignment", "sync", "waveform", "video", "audio", "skit", "intro") {
                 SettingsRow(
+                    icon = SfIcons.Waves,
                     title = smartAlignmentTitle,
                     subtitle = stringResource(R.string.smart_version_alignment_subtitle),
                     trailing = {
@@ -2148,6 +2164,7 @@ fun SettingsScreen(
             val bestPartTitle = stringResource(R.string.show_best_part)
             row(bestPartTitle, "best part", "chorus", "skip", "replayed", "highlight") {
                 SettingsRow(
+                    icon = SfIcons.StarFill,
                     title = bestPartTitle,
                     subtitle = stringResource(R.string.show_best_part_subtitle),
                     trailing = {
@@ -2162,6 +2179,7 @@ fun SettingsScreen(
             val showNerdStatsTitle = stringResource(R.string.show_nerd_stats)
             row(showNerdStatsTitle, "debug", "bitrate", "codec") {
                 SettingsRow(
+                    icon = SfIcons.Bug,
                     title = showNerdStatsTitle,
                     subtitle = stringResource(R.string.show_nerd_stats_subtitle),
                     trailing = {
@@ -2454,7 +2472,7 @@ fun SettingsScreen(
             onDismissRequest = { showListenBrainzTokenDialog = false },
             title = { Text(stringResource(R.string.listenbrainz_token)) },
             text = {
-                OutlinedTextField(
+                IosTextField(
                     value = tokenInput,
                     onValueChange = { tokenInput = it },
                     label = { Text(stringResource(R.string.api_token)) },
@@ -3013,6 +3031,7 @@ internal fun SettingsSubRow(
     indent: Dp = 0.dp,
     titleMaxLines: Int = 1,
     subtitleEndPadding: Dp = 0.dp,
+    icon: ImageVector? = null,
 ) {
     Row(
         modifier = Modifier
@@ -3027,6 +3046,15 @@ internal fun SettingsSubRow(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(ICON_SIZE),
+            )
+            Spacer(Modifier.width(ICON_GAP))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -3082,7 +3110,6 @@ internal fun Chevron() {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SliderRow(
     icon: ImageVector,
@@ -3094,11 +3121,6 @@ internal fun SliderRow(
     steps: Int,
     subtitle: String? = null,
 ) {
-    val colors = SliderDefaults.colors(
-        thumbColor = MaterialTheme.colorScheme.primary,
-        activeTrackColor = MaterialTheme.colorScheme.primary,
-        inactiveTrackColor = MaterialTheme.colorScheme.outline,
-    )
     Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 12.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -3129,21 +3151,12 @@ internal fun SliderRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val sliderState = rememberSliderState(sliderValue, steps, valueRange)
-        LaunchedEffect(sliderValue) { sliderState.value = sliderValue }
-        Slider(
-            state = sliderState,
+        CielSlider(
+            value = sliderValue,
             onValueChange = onSliderValue,
-            colors = colors,
-            track = { state ->
-                SliderDefaults.Track(
-                    sliderState = state,
-                    colors = colors,
-                    drawStopIndicator = null,
-                    drawTick = { _, _ -> },
-                )
-            },
-            modifier = Modifier.padding(start = ICON_SIZE + ICON_GAP),
+            valueRange = valueRange,
+            steps = steps,
+            modifier = Modifier.padding(start = ICON_SIZE + ICON_GAP, top = 12.dp, bottom = 12.dp),
         )
     }
 }

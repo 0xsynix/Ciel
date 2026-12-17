@@ -30,7 +30,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import app.ciel.haze.ui.icons.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -110,8 +109,6 @@ fun TopBarDownloadButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
                         color = tint,
                         trackColor = tint.copy(alpha = 0.22f),
                         strokeWidth = 2.dp,
-                        strokeCap = StrokeCap.Round,
-                        gapSize = 0.dp,
                     )
                 }
                 Icon(
@@ -198,7 +195,7 @@ fun DownloadManagerPage(
                 }
 
                 if (session.busy) {
-                    LinearProgressIndicator(
+                    IosProgressBar(
                         progress = { session.fraction },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -206,9 +203,6 @@ fun DownloadManagerPage(
                             .height(3.dp),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                        strokeCap = StrokeCap.Round,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {},
                     )
                     Spacer(Modifier.height(8.dp))
                 }
@@ -298,16 +292,13 @@ private fun DownloadManagerRow(
             when (progress) {
                 is DownloadProgress.Queued -> RowStatus(stringResource(R.string.queued))
                 is DownloadProgress.Running -> {
-                    LinearProgressIndicator(
+                    IosProgressBar(
                         progress = { progress.fraction },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(3.dp),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                        strokeCap = StrokeCap.Round,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {},
                     )
                     Spacer(Modifier.height(3.dp))
                     RowStatus(

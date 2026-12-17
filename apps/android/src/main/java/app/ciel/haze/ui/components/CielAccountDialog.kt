@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -156,7 +155,7 @@ fun CielAccountDialog(youtubePhoto: String? = null, onDismiss: () -> Unit) {
                     }
                 }
                 if (user == null) {
-                    OutlinedTextField(
+                    IosTextField(
                         value = name,
                         onValueChange = { name = it.take(40) },
                         label = { Text(stringResource(R.string.ciel_account_name)) },

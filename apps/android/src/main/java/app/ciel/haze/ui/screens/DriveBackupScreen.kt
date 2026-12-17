@@ -1,5 +1,6 @@
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.IosProgressBar
 import android.app.Activity
 import android.content.Context
 import android.text.format.DateUtils
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -387,22 +387,17 @@ internal fun DriveProgressBar(fraction: Float?) {
     val color = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
     if (fraction != null) {
-        LinearProgressIndicator(
+        IosProgressBar(
             progress = { fraction },
             modifier = modifier,
             color = color,
             trackColor = track,
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
         )
     } else {
-        LinearProgressIndicator(
+        IosProgressBar(
             modifier = modifier,
             color = color,
             trackColor = track,
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
         )
     }
 }

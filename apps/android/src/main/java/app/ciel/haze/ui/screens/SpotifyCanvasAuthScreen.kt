@@ -1,5 +1,7 @@
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.IosTextField
+import app.ciel.haze.ui.components.IosButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,12 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import app.ciel.haze.ui.icons.SfIcons
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import app.ciel.haze.ui.icons.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import app.ciel.haze.ui.components.IosSwitch
 import app.ciel.haze.ui.theme.stableStatusBarInsets
@@ -101,7 +101,7 @@ fun SpotifyCanvasAuthScreen(
                 modifier = Modifier.padding(top = 16.dp, bottom = 24.dp)
             )
 
-            OutlinedTextField(
+            IosTextField(
                 value = tokenInput,
                 onValueChange = { tokenInput = it },
                 label = { Text(stringResource(R.string.spdc_token)) },
@@ -109,7 +109,7 @@ fun SpotifyCanvasAuthScreen(
                 singleLine = true
             )
 
-            Button(
+            IosButton(
                 onClick = { 
                     AppSettings.setSpotifySpdcToken(tokenInput.trim())
                     onNavigateUp()

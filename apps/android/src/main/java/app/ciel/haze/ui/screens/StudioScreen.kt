@@ -1,5 +1,6 @@
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.IosProgressBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -233,7 +233,7 @@ private fun BriefEditor(brief: PlaylistBrief, onBrief: (PlaylistBrief) -> Unit) 
 @Composable
 private fun Progress(p: StudioProgress, running: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (running) IosProgressBar(Modifier.fillMaxWidth())
         Text(
             stringResource(R.string.studio_progress, p.candidates, p.providers.count { it.value != ProviderStatus.SEARCHING }, p.providers.size),
             style = MaterialTheme.typography.bodySmall,

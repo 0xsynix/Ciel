@@ -48,14 +48,14 @@ class YearByYearViewModel : ViewModel() {
         load?.cancel()
         _state.update { it.copy(year = year, loading = false, loadFailed = false) }
         val s = _state.value.openId?.let(YearByYearStore::get) ?: return
-        if (year == null || !s.candidates[year].isNullOrEmpty()) return
+        if (year == null || s.candidates[year].orEmpty().any { YearByYear.fits(it.toSong()) }) return
         _state.update { it.copy(loading = true) }
         load = viewModelScope.launch {
             val query = listOf(s.genre, "$year", "hits").filter { it.isNotBlank() }.joinToString(" ")
             val taken = s.winners.filterKeys { it != year }.values.mapTo(HashSet()) { it.videoId }
             val found = runCatching { YtSongProvider.discover(DiscoveryQuery(query, QueryKind.SONGS, null, 1f), s.perYear * 3) }
                 .getOrDefault(emptyList())
-                .filter { it.videoId.isNotBlank() && it.videoId !in taken }
+                .filter { it.videoId.isNotBlank() && it.videoId !in taken && YearByYear.fits(it) }
                 .distinctBy { it.videoId }
                 .take(s.perYear)
             if (found.isNotEmpty()) YearByYearStore.setCandidates(s.id, year, found)

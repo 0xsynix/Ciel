@@ -75,6 +75,7 @@ import app.ciel.haze.sharedui.resources.ic_google_g
 import app.ciel.haze.sharedui.resources.ic_logo
 import org.jetbrains.compose.resources.painterResource
 import app.ciel.haze.ui.icons.CielIcons
+import app.ciel.haze.ui.components.IosSwitch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -304,7 +305,6 @@ private fun ToggleTile(title: String, subtitle: String, on: Boolean, onToggle: (
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(Color.White.copy(alpha = 0.1f))
-            .liveBlue(on)
             .clickable(onClick = onToggle)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -315,15 +315,7 @@ private fun ToggleTile(title: String, subtitle: String, on: Boolean, onToggle: (
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = 0.65f))
         }
         Spacer(Modifier.width(12.dp))
-        Box(
-            Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .background(if (on) Color.White else Color.White.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (on) Icon(imageVector = CielIcons.Check, contentDescription = null, tint = Color(0xFF0A84FF), modifier = Modifier.size(14.dp))
-        }
+        IosSwitch(checked = on, onCheckedChange = { onToggle() })
     }
 }
 

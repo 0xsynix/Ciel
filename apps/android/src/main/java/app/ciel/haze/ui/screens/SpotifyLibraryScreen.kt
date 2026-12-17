@@ -1,5 +1,7 @@
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.IosOutlinedButton
+import app.ciel.haze.ui.components.IosButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import org.jetbrains.compose.resources.painterResource
 import app.ciel.haze.sharedui.resources.spotify_logo
 import app.ciel.haze.sharedui.resources.Res
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import app.ciel.haze.ui.icons.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -118,11 +118,11 @@ fun SpotifyLibraryScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(16.dp))
-                    Button(onClick = onOpenLogin) {
+                    IosButton(onClick = onOpenLogin) {
                         Text(stringResource(R.string.spotify_sign_in))
                     }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = onOpenTokenSetup) {
+                    IosOutlinedButton(onClick = onOpenTokenSetup) {
                         Text(stringResource(R.string.spotify_use_spdc_token))
                     }
                 }

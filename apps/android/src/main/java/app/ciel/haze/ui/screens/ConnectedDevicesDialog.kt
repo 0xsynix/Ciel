@@ -2,6 +2,7 @@
 // Ported from cielsource (ConnectedDevicesDialog), by haze; on Ciel's glass dialog.
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.IosTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -147,8 +147,8 @@ fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
                     }
                 }
                 Text(stringResource(R.string.link_pair_by_address), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
-                OutlinedTextField(address, { address = it.trim() }, label = { Text(stringResource(R.string.link_address_label)) }, singleLine = true)
-                OutlinedTextField(code, { code = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.link_code_label)) }, singleLine = true)
+                IosTextField(address, { address = it.trim() }, label = { Text(stringResource(R.string.link_address_label)) }, singleLine = true)
+                IosTextField(code, { code = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.link_code_label)) }, singleLine = true)
                 note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 val failed = stringResource(R.string.link_pair_failed)
                 TextButton(

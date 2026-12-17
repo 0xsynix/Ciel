@@ -106,6 +106,35 @@ fun AppleSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier
     )
 }
 
+@Composable
+fun CielSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
+) {
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
+    ThinSlider(
+        value = ((value - valueRange.start) / span).coerceIn(0f, 1f),
+        onValueChange = { fraction ->
+            if (!enabled) return@ThinSlider
+            val snapped = if (steps > 0) kotlin.math.round(fraction * (steps + 1)) / (steps + 1) else fraction
+            onValueChange(valueRange.start + snapped * span)
+        },
+        onValueChangeFinished = { if (enabled) onValueChangeFinished?.invoke() },
+        idleHeight = 6.dp,
+        activeHeight = 10.dp,
+        activeColor = onSurface.copy(alpha = if (enabled) 0.92f else 0.35f),
+        inactiveColor = onSurface.copy(alpha = 0.16f),
+        markerColor = onSurface.copy(alpha = 0.4f),
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
 data class AppleSheetAction(val label: String, val destructive: Boolean = false, val onClick: () -> Unit)
 
 @Composable
