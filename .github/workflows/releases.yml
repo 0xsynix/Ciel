@@ -1,0 +1,130 @@
+name: Android releases
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Release channel
+        type: choice
+        options: [stable, nightly]
+        default: stable
+        required: true
+      version:
+        description: Stable version (blank advances the patch)
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ciel-android-releases
+  cancel-in-progress: false
+
+jobs:
+  authorize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release-approval
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Verify owner approval for this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" | jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" 'any(.[]; .state == "approved" and .user.login == $owner and any(.environments[]?; .name == "release-approval"))' >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo '::error::Explicit repository owner approval is required.'
+          exit 1
+  release:
+    needs: authorize
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test release logic
+        run: python3 -B -m unittest discover -s ci/releases -v
+      - name: Plan release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'nightly' }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: python3 -B ci/releases/plan.py
+      - name: Check signing configuration
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing $name. Configure the existing production signing key in Actions secrets."
+              exit 1
+            fi
+          done
+          python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          def prop(value):
+              return "".join("\\" + c if c in "\\:=#! " else {"\n":"\\n","\r":"\\r","\t":"\\t"}.get(c,c) for c in value)
+          Path("ciel-release.jks").write_bytes(base64.b64decode(os.environ["KEYSTORE_BASE64"], validate=True))
+          Path("keystore.properties").write_text("storeFile=ciel-release.jks\n" +
+              "".join(f"{key}={prop(os.environ[env])}\n" for key,env in
+                      [("storePassword","KEYSTORE_PASSWORD"),("keyAlias","KEY_ALIAS"),("keyPassword","KEY_PASSWORD")]))
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install native Android toolchain
+        run: sdkmanager "ndk;30.0.16248370" "cmake;4.1.2"
+      - name: Build signed phone and TV APKs
+        env:
+          CIEL_VERSION_NAME: ${{ steps.plan.outputs.name }}
+          CIEL_VERSION_CODE: ${{ steps.plan.outputs.code }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          ADDON_AUTH_SERVER: ${{ secrets.ADDON_AUTH_SERVER }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleProdRelease :tv:assembleProdRelease
+          python3 -B ci/releases/package.py "$CIEL_VERSION_NAME"
+          for apk in release-assets/*.apk; do
+            "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify "$apk"
+          done
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          CHANNEL: ${{ steps.plan.outputs.channel }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main advanced while building; skipping this release."
+            exit 0
+          fi
+          if [ "$CHANNEL" = nightly ]; then
+            gh release create "$TAG" release-assets/*.apk --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --draft --prerelease --latest=false
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+            python3 -B ci/releases/prune.py
+          else
+            gh release create "$TAG" release-assets/*.apk --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --draft
+            gh release edit "$TAG" --draft=false --prerelease=false --latest
+          fi

@@ -29,11 +29,8 @@ jobs:
         run: |
           echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
-          echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
           echo "ADDON_AUTH_SERVER=${{ secrets.ADDON_AUTH_SERVER }}" >> local.properties
 
-      # The local debug key, so this APK installs over a local dev build and
-      # back. Fork PRs get no secrets; AGP then makes a throwaway key itself.
       - name: Write the debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
@@ -44,7 +41,6 @@ jobs:
 
       - run: chmod +x gradlew
 
-      # Same tasks as the local baseline (docs/INTEGRATION_VALIDATION.md).
       - name: Tests
         run: ./gradlew :shared:jvmTest :app:testProdDebugUnitTest :tv:testProdDebugUnitTest
 
@@ -58,7 +54,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ciel-prod-debug
-          path: app/build/outputs/apk/prod/debug/*.apk
+          path: apps/android/build/outputs/apk/prod/debug/*.apk
 
       - name: Upload test reports
         if: failure()
@@ -74,14 +70,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: server
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
 
       - run: go build ./...
       - run: go vet ./...

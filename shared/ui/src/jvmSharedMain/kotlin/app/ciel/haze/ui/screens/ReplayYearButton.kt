@@ -1,0 +1,162 @@
+package app.ciel.haze.ui.screens
+
+import app.ciel.haze.ui.icons.Glyphs
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.ciel.haze.ui.icons.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import app.ciel.haze.ui.replay.replayFlow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ciel.haze.ui.haptics.HapticsSettings
+import app.ciel.haze.ui.player.PlayerSettings
+import kotlinx.coroutines.delay
+import kotlin.math.min
+
+@Immutable
+class ReplayYearBadge(
+    val year: Int,
+    val artworkUrl: String?,
+    val contentDescription: String,
+    val onOpen: () -> Unit,
+)
+
+@Composable
+fun ReplayYearButton(badge: ReplayYearBadge, height: Dp, modifier: Modifier = Modifier) {
+    val reduceMotion by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val glyphs = remember(badge.year) { "REPLAY'" + (badge.year % 100).toString().padStart(2, '0') }
+
+    val rollIn = remember { Animatable(0f) }
+    val rollOut = remember { Animatable(0f) }
+    val inEnd = glyphs.length * GLYPH_STAGGER + GLYPH_MS + PLAY_MS
+    val outEnd = glyphs.length * OUT_STAGGER + OUT_MS
+    LaunchedEffect(reduceMotion, glyphs) {
+        rollOut.snapTo(0f)
+        if (reduceMotion) {
+            rollIn.snapTo(inEnd)
+            return@LaunchedEffect
+        }
+        rollIn.snapTo(0f)
+        rollIn.animateTo(inEnd, tween(inEnd.toInt(), easing = LinearEasing))
+        while (true) {
+            delay(LOOP_PAUSE_MS)
+            rollOut.animateTo(outEnd, tween(outEnd.toInt(), easing = LinearEasing))
+            rollIn.snapTo(0f)
+            rollOut.snapTo(0f)
+            rollIn.animateTo(inEnd, tween(inEnd.toInt(), easing = LinearEasing))
+        }
+    }
+
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.96f else 1f, tween(120), label = "replay-year-press")
+    val haptics = LocalHapticFeedback.current
+    val fontSize = with(LocalDensity.current) { (height * 0.5f).toSp() }
+    val style = TextStyle(fontSize = fontSize, fontWeight = FontWeight.W900, color = Color.White, lineHeight = fontSize)
+
+    Row(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = press
+                scaleY = press
+            }
+            .height(height)
+            .clip(RoundedCornerShape(height / 2))
+            .replayFlow()
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
+                if (HapticsSettings.enabled) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+                badge.onOpen()
+            }
+            .semantics { contentDescription = badge.contentDescription }
+            .clipToBounds()
+            .padding(start = height * 0.42f, end = height * 0.3f),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start,
+    ) {
+        glyphs.forEachIndexed { index, char ->
+            val from = if (index % 2 == 0) -1f else 1f
+            Text(
+                text = char.toString(),
+                style = style,
+                maxLines = 1,
+                modifier = Modifier.graphicsLayer {
+                    val span = size.height + 4.dp.toPx()
+                    val p = window(rollIn.value, index * GLYPH_STAGGER, GLYPH_MS)
+                    val q = window(rollOut.value, index * OUT_STAGGER, OUT_MS)
+                    translationY = from * span * (1f - backOut(p)) - from * span * q * q
+                },
+            )
+        }
+        Spacer(Modifier.width(height * 0.16f))
+        Box(
+            Modifier.graphicsLayer {
+                val p = window(rollIn.value, glyphs.length * GLYPH_STAGGER + GLYPH_MS / 2, PLAY_MS)
+                val q = window(rollOut.value, 0f, OUT_MS)
+                val s = (0.6f + 0.4f * backOut(p)) * (1f - q)
+                scaleX = s
+                scaleY = s
+                alpha = min(1f, p * 2f) * (1f - q)
+            },
+        ) {
+            Icon(
+                imageVector = Glyphs.PlayArrow,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(height * 0.62f),
+            )
+        }
+    }
+}
+
+private fun window(t: Float, start: Float, duration: Float): Float =
+    ((t - start) / duration).coerceIn(0f, 1f)
+
+private fun backOut(x: Float): Float {
+    val c1 = 1.9f
+    val c3 = c1 + 1f
+    val y = x - 1f
+    return 1f + c3 * y * y * y + c1 * y * y
+}
+
+private const val GLYPH_STAGGER = 45f
+private const val GLYPH_MS = 380f
+private const val PLAY_MS = 300f
+private const val OUT_STAGGER = 30f
+private const val OUT_MS = 240f
+private const val LOOP_PAUSE_MS = 5_000L

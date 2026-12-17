@@ -1,2 +1,2 @@
-native/ffmpeg/build.sh text eol=lf
+shared/native/ffmpeg/build.sh text eol=lf
 *.bat text eol=crlf
