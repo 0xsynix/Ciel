@@ -1751,4 +1751,26 @@
     <string name="artist_catalog_progress">מוריד %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">הורד</string>
     <string name="artist_catalog_confirm">להוריד את כל %1$d הרצועות של האמן?</string>
+    <string name="yby_title">שנה אחר שנה</string>
+    <string name="yby_intro">בחרו את השיר האהוב עליכם מכל שנה. כל זוכה נכנס ישר לפלייליסט של האתגר, לפי סדר השנים.</string>
+    <string name="yby_start_year">שנת התחלה: %1$d</string>
+    <string name="yby_end_year">שנת סיום: %1$d</string>
+    <string name="yby_per_year">שירים לכל שנה: %1$d</string>
+    <string name="yby_genre_hint">ז\'אנר, שפה או אמן (לא חובה)</string>
+    <string name="yby_summary">%1$d שנים · %2$d שירים לשנה · זוכה אחד לכל שנה</string>
+    <string name="yby_start">התחלת האתגר</string>
+    <string name="yby_progress">%1$d מתוך %2$d שנים</string>
+    <string name="yby_not_selected">עדיין לא נבחר</string>
+    <string name="yby_pick_for">בחרו את השיר שלכם מ-%1$d</string>
+    <string name="yby_pick">בחירה</string>
+    <string name="yby_no_candidates">לא נמצאו שירים עבור %1$d.</string>
+    <string name="yby_complete">האתגר הושלם. הפלייליסט נמצא בספרייה שלכם.</string>
+    <string name="yby_play">הפעלת הפלייליסט</string>
+    <string name="yby_sync">שמירה ב-YouTube Music</string>
+    <string name="yby_synced">נשמר ב-YouTube Music</string>
+    <string name="yby_sync_failed">השמירה ב-YouTube Music נכשלה. הפלייליסט עדיין במכשיר הזה.</string>
+    <string name="yby_sync_sign_in">התחברו ל-YouTube Music כדי לשמור אותו גם שם.</string>
+    <string name="yby_delete">מחיקת האתגר</string>
+    <string name="yby_delete_unfinished">מחיקת האתגר והפלייליסט שלו</string>
+    <string name="yby_delete_finished">מחיקת האתגר ושמירת הפלייליסט</string>
 </resources>

@@ -77,6 +77,7 @@ fun StudioScreen(
     onMoreLike: (DraftTrack) -> Unit,
     onLessLike: (DraftTrack) -> Unit,
     onSave: (title: String) -> Unit,
+    onYearByYear: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -118,6 +119,7 @@ fun StudioScreen(
                             { focus.clearFocus(); onGenerate() }, enabled = state.prompt.isNotBlank())
                     }
                 }
+                AppleButton(stringResource(R.string.yby_title), onYearByYear, prominent = false)
                 state.brief?.let { BriefEditor(it, onBrief) }
                 state.progress?.let { Progress(it, state.running) }
             }

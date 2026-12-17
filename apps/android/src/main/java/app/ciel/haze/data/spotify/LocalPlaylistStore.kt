@@ -118,6 +118,14 @@ object LocalPlaylistStore {
         persist(updated)
     }
 
+    /** Sets the playlist at [id] to exactly [songs], in that order. */
+    fun replaceSongs(id: String, songs: List<Song>) {
+        val target = getPlaylist(id)?.id ?: return
+        val updated = _playlists.value.map { if (it.id == target) it.copy(songs = songs) else it }
+        _playlists.value = updated
+        persist(updated)
+    }
+
     fun getPlaylist(id: String): LocalPlaylist? {
         val cleanId = id.removePrefix("local:playlist:").removePrefix("VL")
         return _playlists.value.firstOrNull { it.id == cleanId || it.id == id || it.browseId == id }

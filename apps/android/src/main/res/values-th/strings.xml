@@ -1701,4 +1701,26 @@
     <string name="artist_catalog_progress">กำลังดาวน์โหลด %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">ดาวน์โหลดแล้ว</string>
     <string name="artist_catalog_confirm">ดาวน์โหลดทั้ง %1$d เพลงของศิลปินนี้หรือไม่</string>
+    <string name="yby_title">ปีต่อปี</string>
+    <string name="yby_intro">เลือกเพลงโปรดของคุณจากทุกปี ผู้ชนะแต่ละเพลงจะเข้าเพลย์ลิสต์ของชาเลนจ์ทันทีตามลำดับปี</string>
+    <string name="yby_start_year">ปีเริ่มต้น: %1$d</string>
+    <string name="yby_end_year">ปีสุดท้าย: %1$d</string>
+    <string name="yby_per_year">เพลงต่อปี: %1$d</string>
+    <string name="yby_genre_hint">แนวเพลง ภาษา หรือศิลปิน (ไม่บังคับ)</string>
+    <string name="yby_summary">%1$d ปี · ปีละ %2$d เพลง · ปีละหนึ่งผู้ชนะ</string>
+    <string name="yby_start">เริ่มชาเลนจ์</string>
+    <string name="yby_progress">%1$d จาก %2$d ปี</string>
+    <string name="yby_not_selected">ยังไม่ได้เลือก</string>
+    <string name="yby_pick_for">เลือกเพลงของคุณจากปี %1$d</string>
+    <string name="yby_pick">เลือก</string>
+    <string name="yby_no_candidates">ไม่พบเพลงของปี %1$d</string>
+    <string name="yby_complete">ชาเลนจ์เสร็จแล้ว เพลย์ลิสต์อยู่ในคลังของคุณ</string>
+    <string name="yby_play">เล่นเพลย์ลิสต์</string>
+    <string name="yby_sync">บันทึกลง YouTube Music</string>
+    <string name="yby_synced">บันทึกลง YouTube Music แล้ว</string>
+    <string name="yby_sync_failed">บันทึกลง YouTube Music ไม่ได้ เพลย์ลิสต์ยังอยู่ในอุปกรณ์นี้</string>
+    <string name="yby_sync_sign_in">ลงชื่อเข้าใช้ YouTube Music เพื่อบันทึกไว้ที่นั่นด้วย</string>
+    <string name="yby_delete">ลบชาเลนจ์</string>
+    <string name="yby_delete_unfinished">ลบชาเลนจ์และเพลย์ลิสต์</string>
+    <string name="yby_delete_finished">ลบชาเลนจ์ เก็บเพลย์ลิสต์ไว้</string>
 </resources>

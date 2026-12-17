@@ -1696,4 +1696,26 @@
     <string name="artist_catalog_progress">ダウンロード中 %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">ダウンロード済み</string>
     <string name="artist_catalog_confirm">このアーティストの全%1$d曲をダウンロードしますか？</string>
+    <string name="yby_title">イヤー・バイ・イヤー</string>
+    <string name="yby_intro">毎年からお気に入りの1曲を選びましょう。選んだ曲はすぐにチャレンジのプレイリストに年順で追加されます。</string>
+    <string name="yby_start_year">開始年: %1$d</string>
+    <string name="yby_end_year">終了年: %1$d</string>
+    <string name="yby_per_year">1年あたりの曲数: %1$d</string>
+    <string name="yby_genre_hint">ジャンル、言語、アーティスト(任意)</string>
+    <string name="yby_summary">%1$d年 · 1年あたり%2$d曲 · 各年1曲</string>
+    <string name="yby_start">チャレンジを始める</string>
+    <string name="yby_progress">%2$d年中%1$d年</string>
+    <string name="yby_not_selected">未選択</string>
+    <string name="yby_pick_for">%1$d年の曲を選ぶ</string>
+    <string name="yby_pick">選ぶ</string>
+    <string name="yby_no_candidates">%1$d年の曲が見つかりません。</string>
+    <string name="yby_complete">チャレンジ完了。プレイリストはライブラリにあります。</string>
+    <string name="yby_play">プレイリストを再生</string>
+    <string name="yby_sync">YouTube Music に保存</string>
+    <string name="yby_synced">YouTube Music に保存しました</string>
+    <string name="yby_sync_failed">YouTube Music に保存できませんでした。プレイリストはこのデバイスに残っています。</string>
+    <string name="yby_sync_sign_in">YouTube Music にも保存するにはサインインしてください。</string>
+    <string name="yby_delete">チャレンジを削除</string>
+    <string name="yby_delete_unfinished">チャレンジとプレイリストを削除</string>
+    <string name="yby_delete_finished">チャレンジを削除し、プレイリストは残す</string>
 </resources>

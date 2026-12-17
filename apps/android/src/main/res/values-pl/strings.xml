@@ -1779,4 +1779,26 @@
     <string name="artist_catalog_progress">Pobieranie %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Pobrano</string>
     <string name="artist_catalog_confirm">Pobrać wszystkie utwory tego artysty (%1$d)?</string>
+    <string name="yby_title">Rok po roku</string>
+    <string name="yby_intro">Wybierz ulubioną piosenkę z każdego roku. Każdy zwycięzca od razu trafia do playlisty wyzwania, w kolejności lat.</string>
+    <string name="yby_start_year">Rok początkowy: %1$d</string>
+    <string name="yby_end_year">Rok końcowy: %1$d</string>
+    <string name="yby_per_year">Utwory na rok: %1$d</string>
+    <string name="yby_genre_hint">Gatunek, język lub wykonawca (opcjonalnie)</string>
+    <string name="yby_summary">Lata: %1$d · %2$d utworów na rok · jeden zwycięzca na rok</string>
+    <string name="yby_start">Rozpocznij wyzwanie</string>
+    <string name="yby_progress">%1$d z %2$d lat</string>
+    <string name="yby_not_selected">Jeszcze nie wybrano</string>
+    <string name="yby_pick_for">Wybierz swoją piosenkę z %1$d</string>
+    <string name="yby_pick">Wybierz</string>
+    <string name="yby_no_candidates">Nie znaleziono utworów z %1$d.</string>
+    <string name="yby_complete">Wyzwanie ukończone. Playlista jest w Twojej bibliotece.</string>
+    <string name="yby_play">Odtwórz playlistę</string>
+    <string name="yby_sync">Zapisz w YouTube Music</string>
+    <string name="yby_synced">Zapisano w YouTube Music</string>
+    <string name="yby_sync_failed">Nie udało się zapisać w YouTube Music. Playlista nadal jest na tym urządzeniu.</string>
+    <string name="yby_sync_sign_in">Zaloguj się do YouTube Music, aby zapisać ją także tam.</string>
+    <string name="yby_delete">Usuń wyzwanie</string>
+    <string name="yby_delete_unfinished">Usuń wyzwanie i jego playlistę</string>
+    <string name="yby_delete_finished">Usuń wyzwanie, zachowaj playlistę</string>
 </resources>

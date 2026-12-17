@@ -1731,4 +1731,26 @@
     <string name="artist_catalog_progress">Téléchargement %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Téléchargé</string>
     <string name="artist_catalog_confirm">Télécharger les %1$d titres de cet artiste ?</string>
+    <string name="yby_title">Année par année</string>
+    <string name="yby_intro">Choisis ta chanson préférée de chaque année. Chaque gagnante entre directement dans la playlist du défi, dans l\'ordre des années.</string>
+    <string name="yby_start_year">Année de début : %1$d</string>
+    <string name="yby_end_year">Année de fin : %1$d</string>
+    <string name="yby_per_year">Chansons par année : %1$d</string>
+    <string name="yby_genre_hint">Genre, langue ou artiste (facultatif)</string>
+    <string name="yby_summary">%1$d ans · %2$d chansons par année · une gagnante chacune</string>
+    <string name="yby_start">Lancer le défi</string>
+    <string name="yby_progress">%1$d années sur %2$d</string>
+    <string name="yby_not_selected">Pas encore choisie</string>
+    <string name="yby_pick_for">Choisis ta chanson de %1$d</string>
+    <string name="yby_pick">Choisir</string>
+    <string name="yby_no_candidates">Aucune chanson trouvée pour %1$d.</string>
+    <string name="yby_complete">Défi terminé. La playlist est dans ta bibliothèque.</string>
+    <string name="yby_play">Lire la playlist</string>
+    <string name="yby_sync">Enregistrer dans YouTube Music</string>
+    <string name="yby_synced">Enregistrée dans YouTube Music</string>
+    <string name="yby_sync_failed">Impossible d\'enregistrer dans YouTube Music. La playlist reste sur cet appareil.</string>
+    <string name="yby_sync_sign_in">Connecte-toi à YouTube Music pour l\'y enregistrer aussi.</string>
+    <string name="yby_delete">Supprimer le défi</string>
+    <string name="yby_delete_unfinished">Supprimer le défi et sa playlist</string>
+    <string name="yby_delete_finished">Supprimer le défi, garder la playlist</string>
 </resources>

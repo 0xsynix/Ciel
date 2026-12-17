@@ -1665,4 +1665,26 @@
     <string name="artist_catalog_progress">Download %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Scaricato</string>
     <string name="artist_catalog_confirm">Scaricare tutti i %1$d brani di questo artista?</string>
+    <string name="yby_title">Anno per anno</string>
+    <string name="yby_intro">Scegli la tua canzone preferita di ogni anno. Ogni vincitrice entra subito nella playlist della sfida, in ordine di anno.</string>
+    <string name="yby_start_year">Anno di inizio: %1$d</string>
+    <string name="yby_end_year">Anno di fine: %1$d</string>
+    <string name="yby_per_year">Brani per anno: %1$d</string>
+    <string name="yby_genre_hint">Genere, lingua o artista (facoltativo)</string>
+    <string name="yby_summary">%1$d anni · %2$d brani per anno · una vincitrice ciascuno</string>
+    <string name="yby_start">Inizia la sfida</string>
+    <string name="yby_progress">%1$d anni su %2$d</string>
+    <string name="yby_not_selected">Non ancora scelta</string>
+    <string name="yby_pick_for">Scegli la tua canzone del %1$d</string>
+    <string name="yby_pick">Scegli</string>
+    <string name="yby_no_candidates">Nessun brano trovato per il %1$d.</string>
+    <string name="yby_complete">Sfida completata. La playlist è nella tua libreria.</string>
+    <string name="yby_play">Riproduci playlist</string>
+    <string name="yby_sync">Salva su YouTube Music</string>
+    <string name="yby_synced">Salvata su YouTube Music</string>
+    <string name="yby_sync_failed">Impossibile salvare su YouTube Music. La playlist resta su questo dispositivo.</string>
+    <string name="yby_sync_sign_in">Accedi a YouTube Music per salvarla anche lì.</string>
+    <string name="yby_delete">Elimina sfida</string>
+    <string name="yby_delete_unfinished">Elimina la sfida e la sua playlist</string>
+    <string name="yby_delete_finished">Elimina la sfida, tieni la playlist</string>
 </resources>

@@ -1580,4 +1580,26 @@
     <string name="artist_catalog_progress">Downloading %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Downloaded</string>
     <string name="artist_catalog_confirm">Download all %1$d tracks by this artist?</string>
+    <string name="yby_title">Year by Year</string>
+    <string name="yby_intro">Pick your favourite song from every year. Each winner goes straight into the challenge\'s playlist, in year order.</string>
+    <string name="yby_start_year">Starting year: %1$d</string>
+    <string name="yby_end_year">Ending year: %1$d</string>
+    <string name="yby_per_year">Songs per year: %1$d</string>
+    <string name="yby_genre_hint">Genre, language or artist (optional)</string>
+    <string name="yby_summary">%1$d years · %2$d songs per year · one winner each</string>
+    <string name="yby_start">Start challenge</string>
+    <string name="yby_progress">%1$d of %2$d years</string>
+    <string name="yby_not_selected">Not selected yet</string>
+    <string name="yby_pick_for">Choose your song of %1$d</string>
+    <string name="yby_pick">Pick</string>
+    <string name="yby_no_candidates">No songs found for %1$d.</string>
+    <string name="yby_complete">Challenge complete. The playlist is in your library.</string>
+    <string name="yby_play">Play playlist</string>
+    <string name="yby_sync">Save to YouTube Music</string>
+    <string name="yby_synced">Saved to YouTube Music</string>
+    <string name="yby_sync_failed">Couldn\'t save to YouTube Music. The playlist is still on this device.</string>
+    <string name="yby_sync_sign_in">Sign in to YouTube Music to save it there too.</string>
+    <string name="yby_delete">Delete challenge</string>
+    <string name="yby_delete_unfinished">Delete challenge and its playlist</string>
+    <string name="yby_delete_finished">Delete challenge, keep the playlist</string>
 </resources>

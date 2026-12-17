@@ -1725,4 +1725,26 @@
     <string name="artist_catalog_progress">डाउनलोड हो रहा है %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">डाउनलोड किया गया</string>
     <string name="artist_catalog_confirm">इस कलाकार के सभी %1$d ट्रैक डाउनलोड करें?</string>
+    <string name="yby_title">साल-दर-साल</string>
+    <string name="yby_intro">हर साल से अपना पसंदीदा गाना चुनें। हर विजेता सीधे चैलेंज की प्लेलिस्ट में साल के क्रम में जाता है।</string>
+    <string name="yby_start_year">शुरुआती साल: %1$d</string>
+    <string name="yby_end_year">आख़िरी साल: %1$d</string>
+    <string name="yby_per_year">हर साल गाने: %1$d</string>
+    <string name="yby_genre_hint">शैली, भाषा या कलाकार (वैकल्पिक)</string>
+    <string name="yby_summary">%1$d साल · हर साल %2$d गाने · हर साल एक विजेता</string>
+    <string name="yby_start">चैलेंज शुरू करें</string>
+    <string name="yby_progress">%2$d में से %1$d साल</string>
+    <string name="yby_not_selected">अभी नहीं चुना गया</string>
+    <string name="yby_pick_for">%1$d का अपना गाना चुनें</string>
+    <string name="yby_pick">चुनें</string>
+    <string name="yby_no_candidates">%1$d के लिए कोई गाना नहीं मिला।</string>
+    <string name="yby_complete">चैलेंज पूरा हुआ। प्लेलिस्ट आपकी लाइब्रेरी में है।</string>
+    <string name="yby_play">प्लेलिस्ट चलाएँ</string>
+    <string name="yby_sync">YouTube Music में सेव करें</string>
+    <string name="yby_synced">YouTube Music में सेव हो गई</string>
+    <string name="yby_sync_failed">YouTube Music में सेव नहीं हो सकी। प्लेलिस्ट इस डिवाइस पर बनी हुई है।</string>
+    <string name="yby_sync_sign_in">वहाँ भी सेव करने के लिए YouTube Music में साइन इन करें।</string>
+    <string name="yby_delete">चैलेंज हटाएँ</string>
+    <string name="yby_delete_unfinished">चैलेंज और उसकी प्लेलिस्ट हटाएँ</string>
+    <string name="yby_delete_finished">चैलेंज हटाएँ, प्लेलिस्ट रखें</string>
 </resources>

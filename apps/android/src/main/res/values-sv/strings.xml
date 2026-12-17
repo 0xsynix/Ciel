@@ -1564,4 +1564,26 @@
     <string name="artist_catalog_progress">Hämtar %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Hämtad</string>
     <string name="artist_catalog_confirm">Hämta alla %1$d spår av artisten?</string>
+    <string name="yby_title">År för år</string>
+    <string name="yby_intro">Välj din favoritlåt från varje år. Varje vinnare hamnar direkt i utmaningens spellista, i årsordning.</string>
+    <string name="yby_start_year">Startår: %1$d</string>
+    <string name="yby_end_year">Slutår: %1$d</string>
+    <string name="yby_per_year">Låtar per år: %1$d</string>
+    <string name="yby_genre_hint">Genre, språk eller artist (valfritt)</string>
+    <string name="yby_summary">%1$d år · %2$d låtar per år · en vinnare per år</string>
+    <string name="yby_start">Starta utmaningen</string>
+    <string name="yby_progress">%1$d av %2$d år</string>
+    <string name="yby_not_selected">Inte vald än</string>
+    <string name="yby_pick_for">Välj din låt från %1$d</string>
+    <string name="yby_pick">Välj</string>
+    <string name="yby_no_candidates">Inga låtar hittades för %1$d.</string>
+    <string name="yby_complete">Utmaningen är klar. Spellistan finns i ditt bibliotek.</string>
+    <string name="yby_play">Spela spellistan</string>
+    <string name="yby_sync">Spara i YouTube Music</string>
+    <string name="yby_synced">Sparad i YouTube Music</string>
+    <string name="yby_sync_failed">Kunde inte spara i YouTube Music. Spellistan finns kvar på den här enheten.</string>
+    <string name="yby_sync_sign_in">Logga in på YouTube Music för att spara den där också.</string>
+    <string name="yby_delete">Radera utmaningen</string>
+    <string name="yby_delete_unfinished">Radera utmaningen och dess spellista</string>
+    <string name="yby_delete_finished">Radera utmaningen, behåll spellistan</string>
 </resources>

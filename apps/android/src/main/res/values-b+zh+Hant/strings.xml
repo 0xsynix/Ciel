@@ -1695,4 +1695,26 @@
     <string name="artist_catalog_progress">正在下載 %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">已下載</string>
     <string name="artist_catalog_confirm">下載這位藝人的全部 %1$d 首曲目？</string>
+    <string name="yby_title">逐年挑戰</string>
+    <string name="yby_intro">從每一年中選出你最愛的歌曲。每首獲選歌曲會立即依年份順序加入挑戰的播放清單。</string>
+    <string name="yby_start_year">起始年份：%1$d</string>
+    <string name="yby_end_year">結束年份：%1$d</string>
+    <string name="yby_per_year">每年歌曲數：%1$d</string>
+    <string name="yby_genre_hint">曲風、語言或藝人（選填）</string>
+    <string name="yby_summary">%1$d 年 · 每年 %2$d 首 · 每年一首獲選</string>
+    <string name="yby_start">開始挑戰</string>
+    <string name="yby_progress">%1$d / %2$d 年</string>
+    <string name="yby_not_selected">尚未選擇</string>
+    <string name="yby_pick_for">選出你的 %1$d 年歌曲</string>
+    <string name="yby_pick">選擇</string>
+    <string name="yby_no_candidates">找不到 %1$d 年的歌曲。</string>
+    <string name="yby_complete">挑戰完成。播放清單已在你的音樂庫中。</string>
+    <string name="yby_play">播放播放清單</string>
+    <string name="yby_sync">儲存到 YouTube Music</string>
+    <string name="yby_synced">已儲存到 YouTube Music</string>
+    <string name="yby_sync_failed">無法儲存到 YouTube Music。播放清單仍保留在這部裝置上。</string>
+    <string name="yby_sync_sign_in">登入 YouTube Music 即可同時儲存到那裡。</string>
+    <string name="yby_delete">刪除挑戰</string>
+    <string name="yby_delete_unfinished">刪除挑戰及其播放清單</string>
+    <string name="yby_delete_finished">刪除挑戰，保留播放清單</string>
 </resources>

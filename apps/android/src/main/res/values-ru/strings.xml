@@ -1764,4 +1764,26 @@
     <string name="artist_catalog_progress">Скачивание %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Скачано</string>
     <string name="artist_catalog_confirm">Скачать все треки этого исполнителя (%1$d)?</string>
+    <string name="yby_title">Год за годом</string>
+    <string name="yby_intro">Выберите любимую песню каждого года. Каждый победитель сразу попадает в плейлист испытания, по порядку лет.</string>
+    <string name="yby_start_year">Начальный год: %1$d</string>
+    <string name="yby_end_year">Конечный год: %1$d</string>
+    <string name="yby_per_year">Песен на год: %1$d</string>
+    <string name="yby_genre_hint">Жанр, язык или исполнитель (необязательно)</string>
+    <string name="yby_summary">Лет: %1$d · %2$d песен на год · один победитель на год</string>
+    <string name="yby_start">Начать испытание</string>
+    <string name="yby_progress">%1$d из %2$d лет</string>
+    <string name="yby_not_selected">Ещё не выбрано</string>
+    <string name="yby_pick_for">Выберите песню %1$d года</string>
+    <string name="yby_pick">Выбрать</string>
+    <string name="yby_no_candidates">Песни за %1$d год не найдены.</string>
+    <string name="yby_complete">Испытание пройдено. Плейлист в вашей медиатеке.</string>
+    <string name="yby_play">Слушать плейлист</string>
+    <string name="yby_sync">Сохранить в YouTube Music</string>
+    <string name="yby_synced">Сохранено в YouTube Music</string>
+    <string name="yby_sync_failed">Не удалось сохранить в YouTube Music. Плейлист остался на этом устройстве.</string>
+    <string name="yby_sync_sign_in">Войдите в YouTube Music, чтобы сохранить его и там.</string>
+    <string name="yby_delete">Удалить испытание</string>
+    <string name="yby_delete_unfinished">Удалить испытание и его плейлист</string>
+    <string name="yby_delete_finished">Удалить испытание, оставить плейлист</string>
 </resources>

@@ -1678,4 +1678,26 @@
     <string name="artist_catalog_progress">İndiriliyor %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">İndirildi</string>
     <string name="artist_catalog_confirm">Bu sanatçının %1$d parçasının tümü indirilsin mi?</string>
+    <string name="yby_title">Yıl Yıl</string>
+    <string name="yby_intro">Her yıldan en sevdiğin şarkıyı seç. Her kazanan, yıl sırasıyla doğrudan meydan okumanın çalma listesine girer.</string>
+    <string name="yby_start_year">Başlangıç yılı: %1$d</string>
+    <string name="yby_end_year">Bitiş yılı: %1$d</string>
+    <string name="yby_per_year">Yıl başına şarkı: %1$d</string>
+    <string name="yby_genre_hint">Tür, dil veya sanatçı (isteğe bağlı)</string>
+    <string name="yby_summary">%1$d yıl · yıl başına %2$d şarkı · her yıla bir kazanan</string>
+    <string name="yby_start">Meydan okumayı başlat</string>
+    <string name="yby_progress">%2$d yılın %1$d tanesi</string>
+    <string name="yby_not_selected">Henüz seçilmedi</string>
+    <string name="yby_pick_for">%1$d yılının şarkını seç</string>
+    <string name="yby_pick">Seç</string>
+    <string name="yby_no_candidates">%1$d için şarkı bulunamadı.</string>
+    <string name="yby_complete">Meydan okuma tamamlandı. Çalma listesi kitaplığında.</string>
+    <string name="yby_play">Çalma listesini oynat</string>
+    <string name="yby_sync">YouTube Music\'e kaydet</string>
+    <string name="yby_synced">YouTube Music\'e kaydedildi</string>
+    <string name="yby_sync_failed">YouTube Music\'e kaydedilemedi. Çalma listesi bu cihazda duruyor.</string>
+    <string name="yby_sync_sign_in">Oraya da kaydetmek için YouTube Music\'te oturum aç.</string>
+    <string name="yby_delete">Meydan okumayı sil</string>
+    <string name="yby_delete_unfinished">Meydan okumayı ve çalma listesini sil</string>
+    <string name="yby_delete_finished">Meydan okumayı sil, çalma listesini tut</string>
 </resources>

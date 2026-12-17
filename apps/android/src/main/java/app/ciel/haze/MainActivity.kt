@@ -6221,7 +6221,17 @@ private fun CielApp(
                 val studio: app.ciel.haze.ai.StudioViewModel = viewModel()
                 val studioState by studio.state.collectAsStateWithLifecycle()
                 val studioLabel = stringResource(R.string.studio_title)
-                app.ciel.haze.ui.screens.StudioScreen(
+                var showYearByYear by rememberSaveable { mutableStateOf(false) }
+                if (showYearByYear) {
+                    val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
+                    app.ciel.haze.games.YearByYearScreen(
+                        vm = viewModel(),
+                        signedIn = signedIn,
+                        onPlay = { songs, i, title -> playFrom(songs, i, QueueSource(title, PlaybackSourceType.BROWSE)) },
+                        onBack = { showYearByYear = false },
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                    )
+                } else app.ciel.haze.ui.screens.StudioScreen(
                     state = studioState,
                     onPrompt = studio::setPrompt,
                     onInterpret = studio::interpret,
@@ -6246,6 +6256,7 @@ private fun CielApp(
                             )
                         }
                     },
+                    onYearByYear = { showYearByYear = true },
                     contentPadding = PaddingValues(bottom = 24.dp),
                 )
             }

@@ -1721,4 +1721,26 @@
     <string name="artist_catalog_progress">%1$d/%2$d werden heruntergeladen</string>
     <string name="artist_catalog_downloaded">Heruntergeladen</string>
     <string name="artist_catalog_confirm">Alle %1$d Titel dieses Künstlers herunterladen?</string>
+    <string name="yby_title">Jahr für Jahr</string>
+    <string name="yby_intro">Wähle deinen Lieblingssong aus jedem Jahr. Jeder Gewinner landet sofort in der Playlist der Challenge, nach Jahren sortiert.</string>
+    <string name="yby_start_year">Startjahr: %1$d</string>
+    <string name="yby_end_year">Endjahr: %1$d</string>
+    <string name="yby_per_year">Songs pro Jahr: %1$d</string>
+    <string name="yby_genre_hint">Genre, Sprache oder Künstler (optional)</string>
+    <string name="yby_summary">%1$d Jahre · %2$d Songs pro Jahr · je ein Gewinner</string>
+    <string name="yby_start">Challenge starten</string>
+    <string name="yby_progress">%1$d von %2$d Jahren</string>
+    <string name="yby_not_selected">Noch nicht gewählt</string>
+    <string name="yby_pick_for">Wähle deinen Song von %1$d</string>
+    <string name="yby_pick">Wählen</string>
+    <string name="yby_no_candidates">Keine Songs für %1$d gefunden.</string>
+    <string name="yby_complete">Challenge geschafft. Die Playlist ist in deiner Mediathek.</string>
+    <string name="yby_play">Playlist abspielen</string>
+    <string name="yby_sync">In YouTube Music speichern</string>
+    <string name="yby_synced">In YouTube Music gespeichert</string>
+    <string name="yby_sync_failed">Speichern in YouTube Music fehlgeschlagen. Die Playlist bleibt auf diesem Gerät.</string>
+    <string name="yby_sync_sign_in">Melde dich bei YouTube Music an, um sie auch dort zu speichern.</string>
+    <string name="yby_delete">Challenge löschen</string>
+    <string name="yby_delete_unfinished">Challenge und Playlist löschen</string>
+    <string name="yby_delete_finished">Challenge löschen, Playlist behalten</string>
 </resources>
