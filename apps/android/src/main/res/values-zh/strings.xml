@@ -1717,4 +1717,8 @@
     <string name="yby_delete">删除挑战</string>
     <string name="yby_delete_unfinished">删除挑战及其歌单</string>
     <string name="yby_delete_finished">删除挑战，保留歌单</string>
+    <string name="ai_music_report">举报为 AI</string>
+    <string name="ai_music_unreport">其实不是 AI</string>
+    <string name="ai_music_hide">隐藏 AI 音乐</string>
+    <string name="ai_music_hide_subtitle">将 YouTube 标注为“使用 AI 制作”以及名称注明 AI 的歌曲排除在首页和自动播放之外。你举报的歌曲始终隐藏。</string>
 </resources>

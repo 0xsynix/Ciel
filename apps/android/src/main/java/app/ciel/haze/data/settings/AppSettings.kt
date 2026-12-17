@@ -1119,6 +1119,7 @@ object AppSettings {
         moveSecretsOutOfSettings()
         app.ciel.haze.data.spotify.LocalPlaylistStore.init(context)
         app.ciel.haze.games.YearByYearStore.init(context)
+        app.ciel.haze.data.ai.AiMusicStore.init(context)
         app.ciel.haze.data.GuestLibrary.init(context)
         app.ciel.haze.data.OfflinePlaylists.init(
             context,

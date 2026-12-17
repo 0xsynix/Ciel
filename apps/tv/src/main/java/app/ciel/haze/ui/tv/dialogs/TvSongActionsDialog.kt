@@ -235,6 +235,16 @@ fun TvSongActionMenuDialog(
                     onClick = { AppSettings.setShowNerdStats(!nerdStats) },
                 )
             }
+            if (app.ciel.haze.data.ai.AiMusic.isYouTubeId(song.videoId)) item {
+                val reported by app.ciel.haze.data.ai.AiMusicStore.reported.collectAsState()
+                val isReported = song.videoId in reported
+                TvListRow(
+                    title = if (isReported) "Not AI after all" else "Report as AI",
+                    onClick = {
+                        if (isReported) app.ciel.haze.data.ai.AiMusicStore.unreport(song) else app.ciel.haze.data.ai.AiMusicStore.report(song)
+                    },
+                )
+            }
         }
     }
 }

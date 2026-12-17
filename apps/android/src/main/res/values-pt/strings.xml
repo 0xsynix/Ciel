@@ -1757,4 +1757,8 @@
     <string name="yby_delete">Excluir desafio</string>
     <string name="yby_delete_unfinished">Excluir o desafio e a playlist</string>
     <string name="yby_delete_finished">Excluir o desafio, manter a playlist</string>
+    <string name="ai_music_report">Denunciar como IA</string>
+    <string name="ai_music_unreport">Não é IA</string>
+    <string name="ai_music_hide">Ocultar música de IA</string>
+    <string name="ai_music_hide_subtitle">Tira do Início e da reprodução automática as músicas que o YouTube marca como feitas com IA e as que se apresentam como IA. As que você denunciar continuam ocultas de qualquer jeito.</string>
 </resources>

@@ -418,6 +418,19 @@ fun SongActionsMenu(
             }
         }
 
+        if (app.ciel.haze.data.ai.AiMusic.isYouTubeId(song.videoId)) {
+            val reported by app.ciel.haze.data.ai.AiMusicStore.reported.collectAsStateWithLifecycle()
+            val isReported = song.videoId in reported
+            ActionRow(
+                SfIcons.AutoAwesome,
+                stringResource(if (isReported) R.string.ai_music_unreport else R.string.ai_music_report),
+                accent = palette.accent,
+                destructive = !isReported,
+            ) {
+                if (isReported) app.ciel.haze.data.ai.AiMusicStore.unreport(song) else app.ciel.haze.data.ai.AiMusicStore.report(song)
+            }
+        }
+
         // The player's own: about the track playing right now rather than
         // about the song as a thing in a library.
         if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {

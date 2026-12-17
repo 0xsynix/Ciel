@@ -1577,4 +1577,8 @@
     <string name="yby_delete">챌린지 삭제</string>
     <string name="yby_delete_unfinished">챌린지와 재생목록 삭제</string>
     <string name="yby_delete_finished">챌린지 삭제, 재생목록은 유지</string>
+    <string name="ai_music_report">AI로 신고</string>
+    <string name="ai_music_unreport">AI 아님</string>
+    <string name="ai_music_hide">AI 음악 숨기기</string>
+    <string name="ai_music_hide_subtitle">YouTube가 \'AI로 제작됨\'으로 표시한 곡과 AI라고 밝힌 곡을 홈과 자동 재생에서 뺍니다. 신고한 곡은 항상 숨겨집니다.</string>
 </resources>

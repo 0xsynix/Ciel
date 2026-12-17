@@ -1586,4 +1586,8 @@
     <string name="yby_delete">Radera utmaningen</string>
     <string name="yby_delete_unfinished">Radera utmaningen och dess spellista</string>
     <string name="yby_delete_finished">Radera utmaningen, behåll spellistan</string>
+    <string name="ai_music_report">Rapportera som AI</string>
+    <string name="ai_music_unreport">Inte AI ändå</string>
+    <string name="ai_music_hide">Dölj AI-musik</string>
+    <string name="ai_music_hide_subtitle">Håller låtar som YouTube märker Skapad med AI och låtar som kallas AI borta från Hem och autouppspelning. Låtar du rapporterar förblir dolda oavsett.</string>
 </resources>

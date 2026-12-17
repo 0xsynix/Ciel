@@ -1,5 +1,6 @@
 package app.ciel.haze.data
 
+import app.ciel.haze.data.ai.AiMusic
 import app.ciel.haze.data.DebugLog as Log
 import app.ciel.haze.data.innertube.Innertube
 import app.ciel.haze.data.innertube.InnertubeParser
@@ -101,19 +102,19 @@ object YtMusicRepository {
     suspend fun home(chipParams: String? = null): Result<HomeFeed> =
         call(if (chipParams == null) "home" else "home:chip") {
             val home = Innertube.browse("FEmusic_home", chipParams)
-            HomeFeed(
+            AiMusic.visible(HomeFeed(
                 shelves = InnertubeParser.parseHome(home),
                 continuation = InnertubeParser.continuationToken(home),
                 chips = InnertubeParser.parseHomeChips(home),
-            )
+            ))
         }
 
     /** Recently played is rendered independently, at the top of the Play page. */
-    suspend fun homeRecentlyPlayed(): Result<HomeShelf?> = call("home:recent") { recentlyPlayed() }
+    suspend fun homeRecentlyPlayed(): Result<HomeShelf?> = call("home:recent") { recentlyPlayed()?.let { AiMusic.visibleShelves(listOf(it)).firstOrNull() } }
 
     /** Extra Play shelves are independently fetchable so each can appear as soon as it arrives. */
     suspend fun homeSupplement(browseId: String): Result<List<HomeShelf>> = call("home:$browseId") {
-        shelvesOf(browseId)
+        AiMusic.visibleShelves(shelvesOf(browseId))
     }
 
     val HOME_SUPPLEMENT_BROWSE_IDS = listOf(
@@ -129,10 +130,10 @@ object YtMusicRepository {
      */
     suspend fun moreHome(token: String): Result<HomeFeed> = call("home:more") {
         val response = Innertube.browseContinuation(token)
-        HomeFeed(
+        AiMusic.visible(HomeFeed(
             shelves = InnertubeParser.parseHomeContinuation(response),
             continuation = InnertubeParser.continuationToken(response),
-        )
+        ))
     }
 
     /**
@@ -696,7 +697,7 @@ object YtMusicRepository {
      */
     suspend fun radio(videoId: String, preferVideo: Boolean = false): Result<List<Song>> =
         call("radio:$videoId:$preferVideo") {
-            InnertubeParser.parseWatchQueue(Innertube.next(videoId), preferVideo = preferVideo)
+            AiMusic.visible(InnertubeParser.parseWatchQueue(Innertube.next(videoId), preferVideo = preferVideo))
         }
 
     /**

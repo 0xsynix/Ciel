@@ -1717,4 +1717,8 @@
     <string name="yby_delete">Hapus tantangan</string>
     <string name="yby_delete_unfinished">Hapus tantangan dan playlist-nya</string>
     <string name="yby_delete_finished">Hapus tantangan, simpan playlist</string>
+    <string name="ai_music_report">Laporkan sebagai AI</string>
+    <string name="ai_music_unreport">Ternyata bukan AI</string>
+    <string name="ai_music_hide">Sembunyikan musik AI</string>
+    <string name="ai_music_hide_subtitle">Menjauhkan lagu yang diberi label Dibuat dengan AI oleh YouTube dan lagu yang disebut AI dari Beranda dan putar otomatis. Lagu yang kamu laporkan tetap tersembunyi.</string>
 </resources>

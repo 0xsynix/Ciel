@@ -1700,4 +1700,8 @@
     <string name="yby_delete">Meydan okumayı sil</string>
     <string name="yby_delete_unfinished">Meydan okumayı ve çalma listesini sil</string>
     <string name="yby_delete_finished">Meydan okumayı sil, çalma listesini tut</string>
+    <string name="ai_music_report">Yapay zekâ olarak bildir</string>
+    <string name="ai_music_unreport">Yapay zekâ değilmiş</string>
+    <string name="ai_music_hide">Yapay zekâ müziğini gizle</string>
+    <string name="ai_music_hide_subtitle">YouTube\'un Yapay zekâ ile yapıldı diye işaretlediği ve kendini yapay zekâ olarak tanıtan şarkıları Ana sayfa ve otomatik oynatmadan uzak tutar. Bildirdiğin şarkılar her durumda gizli kalır.</string>
 </resources>

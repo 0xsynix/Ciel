@@ -1753,4 +1753,8 @@
     <string name="yby_delete">Supprimer le défi</string>
     <string name="yby_delete_unfinished">Supprimer le défi et sa playlist</string>
     <string name="yby_delete_finished">Supprimer le défi, garder la playlist</string>
+    <string name="ai_music_report">Signaler comme IA</string>
+    <string name="ai_music_unreport">Pas de l\'IA finalement</string>
+    <string name="ai_music_hide">Masquer la musique IA</string>
+    <string name="ai_music_hide_subtitle">Retire de l\'accueil et de la lecture auto les titres que YouTube indique comme créés avec l\'IA et ceux présentés comme IA. Les titres que tu signales restent masqués dans tous les cas.</string>
 </resources>

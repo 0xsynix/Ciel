@@ -223,6 +223,15 @@ fun TvSettingsScreen(
                     onClick = { AppSettings.setSkipSilence(!skipSilence) },
                 )
             }
+            item {
+                val hideAi by app.ciel.haze.data.ai.AiMusicStore.hideAll.collectAsState()
+                TvListRow(
+                    title = "Hide AI music",
+                    value = onOff(hideAi),
+                    onFocused = { blurb = "Keeps songs you reported as AI, songs YouTube labels Made with AI, and songs named as AI out of Home and autoplay." },
+                    onClick = { app.ciel.haze.data.ai.AiMusicStore.setHideAll(!hideAi) },
+                )
+            }
 
             item { TvListHeader("Sound") }
             item {

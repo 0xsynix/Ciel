@@ -1720,4 +1720,8 @@
     <string name="yby_delete">Eliminar reto</string>
     <string name="yby_delete_unfinished">Eliminar el reto y su playlist</string>
     <string name="yby_delete_finished">Eliminar el reto y conservar la playlist</string>
+    <string name="ai_music_report">Denunciar como IA</string>
+    <string name="ai_music_unreport">No es IA</string>
+    <string name="ai_music_hide">Ocultar música con IA</string>
+    <string name="ai_music_hide_subtitle">Quita de Inicio y la reproducción automática las canciones que YouTube marca como hechas con IA y las que se presentan como IA. Las que denuncies como IA siguen ocultas igualmente.</string>
 </resources>

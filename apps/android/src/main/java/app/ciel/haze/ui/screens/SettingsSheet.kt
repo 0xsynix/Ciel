@@ -2157,6 +2157,21 @@ fun SettingsScreen(
                     onClick = { AppSettings.setDontRepeatSuggestions(!dontRepeatSuggestions) },
                 )
             }
+            val hideAiMusic by app.ciel.haze.data.ai.AiMusicStore.hideAll.collectAsStateWithLifecycle()
+            val hideAiMusicTitle = stringResource(R.string.ai_music_hide)
+            row(hideAiMusicTitle, "ai", "generated", "suno", "udio", "report") {
+                SettingsRow(
+                    title = hideAiMusicTitle,
+                    subtitle = stringResource(R.string.ai_music_hide_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = hideAiMusic,
+                            onCheckedChange = app.ciel.haze.data.ai.AiMusicStore::setHideAll,
+                        )
+                    },
+                    onClick = { app.ciel.haze.data.ai.AiMusicStore.setHideAll(!hideAiMusic) },
+                )
+            }
             val stopMusicOnCloseTitle = stringResource(R.string.stop_music_on_close)
             row(stopMusicOnCloseTitle, "notification", "background") {
                 SettingsRow(

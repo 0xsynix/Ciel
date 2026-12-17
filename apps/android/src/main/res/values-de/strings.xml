@@ -1743,4 +1743,8 @@
     <string name="yby_delete">Challenge löschen</string>
     <string name="yby_delete_unfinished">Challenge und Playlist löschen</string>
     <string name="yby_delete_finished">Challenge löschen, Playlist behalten</string>
+    <string name="ai_music_report">Als KI melden</string>
+    <string name="ai_music_unreport">Doch keine KI</string>
+    <string name="ai_music_hide">KI-Musik ausblenden</string>
+    <string name="ai_music_hide_subtitle">Hält Songs, die YouTube als „Mit KI erstellt“ kennzeichnet oder die als KI benannt sind, aus Startseite und Autoplay fern. Von dir gemeldete Songs bleiben immer ausgeblendet.</string>
 </resources>

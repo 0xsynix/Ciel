@@ -1382,6 +1382,7 @@ class PlaybackService : MediaLibraryService() {
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
+            mediaItem?.let(::skipIfYouTubeLabelsAi)
             // The new track's subtitle and queue title now, not on the next lyric tick:
             // that ticker only runs while playing, so a change while paused kept the old ones.
             updateLyricSubtitle()
@@ -4336,6 +4337,17 @@ class PlaybackService : MediaLibraryService() {
      * replaced by a new one appended after the ones still waiting instead of
      * everything arriving in one burst at the end of the queue.
      */
+    private fun skipIfYouTubeLabelsAi(item: MediaItem) {
+        if (!app.ciel.haze.data.ai.AiMusicStore.hideAll.value) return
+        val videoId = item.mediaId.takeIf(app.ciel.haze.data.ai.AiMusic::isYouTubeId) ?: return
+        scope.launch {
+            if (!app.ciel.haze.data.ai.AiMusicStore.youtubeLabelsAi(videoId)) return@launch
+            val exoPlayer = player ?: return@launch
+            val now = exoPlayer.currentMediaItem ?: return@launch
+            if (now.mediaId == videoId && now.fromAutoplay && exoPlayer.hasNextMediaItem()) exoPlayer.seekToNextMediaItem()
+        }
+    }
+
     private fun loadAutoplayForCurrentTrack() {
         val exoPlayer = player ?: return
         if (isQueueUndoRestoring(exoPlayer)) return
@@ -4351,6 +4363,7 @@ class PlaybackService : MediaLibraryService() {
         }
         val current = exoPlayer.currentMediaItem?.toSong() ?: return
         if (AppSettings.dontRepeatSuggestions.value) sessionSongHistory += current
+        if (app.ciel.haze.data.ai.AiMusic.hides(current) && exoPlayer.currentMediaItem?.fromAutoplay == true) return
         // In a party the server's queue is the one being topped up, and this
         // player's copy of it lags behind by however long reconcile is held off
         // — read from the copy, a batch that had already landed counted as

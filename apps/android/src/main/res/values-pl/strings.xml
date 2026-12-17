@@ -1801,4 +1801,8 @@
     <string name="yby_delete">Usuń wyzwanie</string>
     <string name="yby_delete_unfinished">Usuń wyzwanie i jego playlistę</string>
     <string name="yby_delete_finished">Usuń wyzwanie, zachowaj playlistę</string>
+    <string name="ai_music_report">Zgłoś jako AI</string>
+    <string name="ai_music_unreport">Jednak nie AI</string>
+    <string name="ai_music_hide">Ukryj muzykę AI</string>
+    <string name="ai_music_hide_subtitle">Usuwa ze strony głównej i autoodtwarzania utwory oznaczone przez YouTube jako stworzone z AI oraz nazwane jako AI. Zgłoszone utwory pozostają ukryte zawsze.</string>
 </resources>

@@ -1,0 +1,66 @@
+package app.ciel.haze.data.ai
+
+import android.content.Context
+import android.content.SharedPreferences
+import app.ciel.haze.data.innertube.Innertube
+import app.ciel.haze.data.model.Song
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.Collections
+
+object AiMusicStore {
+    private const val PREF_NAME = "ciel_ai_music"
+    private const val KEY_HIDE = "hide_ai_music"
+    private const val KEY_REPORTED = "reported"
+    private const val KEY_LABELED = "labeled"
+
+    private var prefs: SharedPreferences? = null
+    private val checked: MutableSet<String> = Collections.synchronizedSet(HashSet())
+
+    private val _hideAll = MutableStateFlow(false)
+    val hideAll = _hideAll.asStateFlow()
+    private val _reported = MutableStateFlow<Set<String>>(emptySet())
+    val reported = _reported.asStateFlow()
+
+    fun init(context: Context) {
+        val p = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs = p
+        _hideAll.value = p.getBoolean(KEY_HIDE, false)
+        _reported.value = p.getStringSet(KEY_REPORTED, emptySet()).orEmpty().toSet()
+        AiMusic.hideAll = _hideAll.value
+        AiMusic.reported = _reported.value
+        AiMusic.labeled = p.getStringSet(KEY_LABELED, emptySet()).orEmpty().toSet()
+    }
+
+    fun setHideAll(value: Boolean) {
+        _hideAll.value = value
+        AiMusic.hideAll = value
+        prefs?.edit()?.putBoolean(KEY_HIDE, value)?.apply()
+    }
+
+    fun isReported(videoId: String) = videoId in _reported.value
+
+    fun report(song: Song) = setReported(_reported.value + song.videoId)
+
+    fun unreport(song: Song) = setReported(_reported.value - song.videoId)
+
+    private fun setReported(ids: Set<String>) {
+        _reported.value = ids
+        AiMusic.reported = ids
+        prefs?.edit()?.putStringSet(KEY_REPORTED, ids)?.apply()
+    }
+
+    suspend fun youtubeLabelsAi(videoId: String): Boolean {
+        if (videoId in AiMusic.labeled) return true
+        if (!checked.add(videoId)) return false
+        val labeled = runCatching { AiMusic.youtubeSaysAi(Innertube.webNext(videoId)) }
+            .onFailure { checked.remove(videoId) }
+            .getOrDefault(false)
+        if (labeled) {
+            val ids = AiMusic.labeled + videoId
+            AiMusic.labeled = ids
+            prefs?.edit()?.putStringSet(KEY_LABELED, ids)?.apply()
+        }
+        return labeled
+    }
+}

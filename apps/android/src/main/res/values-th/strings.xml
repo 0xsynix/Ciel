@@ -1723,4 +1723,8 @@
     <string name="yby_delete">ลบชาเลนจ์</string>
     <string name="yby_delete_unfinished">ลบชาเลนจ์และเพลย์ลิสต์</string>
     <string name="yby_delete_finished">ลบชาเลนจ์ เก็บเพลย์ลิสต์ไว้</string>
+    <string name="ai_music_report">รายงานว่าเป็น AI</string>
+    <string name="ai_music_unreport">ไม่ใช่ AI</string>
+    <string name="ai_music_hide">ซ่อนเพลง AI</string>
+    <string name="ai_music_hide_subtitle">กันเพลงที่ YouTube ติดป้ายว่าสร้างด้วย AI และเพลงที่ระบุว่าเป็น AI ออกจากหน้าแรกและการเล่นอัตโนมัติ เพลงที่คุณรายงานจะถูกซ่อนเสมอ</string>
 </resources>
