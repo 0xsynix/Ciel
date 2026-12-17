@@ -27,6 +27,7 @@ import app.ciel.haze.ui.tv.theme.CielTvTheme
 class TvActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+    private val yearByYear: app.ciel.haze.games.YearByYearViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +55,7 @@ class TvActivity : ComponentActivity() {
                     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         TvApp(
                             viewModel = viewModel,
+                            yearByYear = yearByYear,
                             mediaController = mediaController,
                             playerState = playerState,
                         )

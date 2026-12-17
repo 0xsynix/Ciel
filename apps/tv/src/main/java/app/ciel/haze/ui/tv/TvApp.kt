@@ -84,6 +84,7 @@ enum class TvDestination(val label: String) {
     HOME("Home"),
     EXPLORE("Explore"),
     LIBRARY("Library"),
+    YEAR_BY_YEAR("Year by Year"),
     SEARCH("Search"),
     SETTINGS("Settings"),
 }
@@ -101,6 +102,7 @@ typealias TvOpenDetail = (browseId: String, title: String, subtitle: String, thu
 @Composable
 fun TvApp(
     viewModel: MainViewModel,
+    yearByYear: app.ciel.haze.games.YearByYearViewModel,
     mediaController: MediaController?,
     playerState: PlayerState,
     modifier: Modifier = Modifier,
@@ -194,6 +196,7 @@ fun TvApp(
                 Box(modifier = Modifier.fillMaxSize()) {
                     TvMainShell(
                         viewModel = viewModel,
+                        yearByYear = yearByYear,
                         mediaController = mediaController,
                         playerState = playerState,
                         covered = isNowPlayingOpen,
@@ -267,6 +270,7 @@ private fun Modifier.tvCanvas(artworkUrl: String?): Modifier {
 @Composable
 private fun TvMainShell(
     viewModel: MainViewModel,
+    yearByYear: app.ciel.haze.games.YearByYearViewModel,
     mediaController: MediaController?,
     playerState: PlayerState,
     covered: Boolean,
@@ -425,6 +429,7 @@ private fun TvMainShell(
                                 onNavigateToNowPlaying = openNowPlaying,
                                 onOpenAccount = onOpenAccount,
                             )
+                            TvDestination.YEAR_BY_YEAR -> app.ciel.haze.ui.tv.screens.TvYearByYearScreen(yearByYear, mediaController, signedIn)
                             TvDestination.SEARCH -> TvSearchScreen(
                                 viewModel = viewModel,
                                 mediaController = mediaController,
@@ -543,7 +548,7 @@ private fun TvTopBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY).forEach { tab ->
+            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY, TvDestination.YEAR_BY_YEAR).forEach { tab ->
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
                 LaunchedEffect(focused) {
