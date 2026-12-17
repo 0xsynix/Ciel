@@ -58,6 +58,7 @@ class StemSeparator(
     }
 
     private fun open(path: String, level: OrtSession.SessionOptions.OptLevel): OrtSession {
+        app.ciel.haze.playback.smart.OrtNative.require()
         val options = OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(threads)
             setOptimizationLevel(level)

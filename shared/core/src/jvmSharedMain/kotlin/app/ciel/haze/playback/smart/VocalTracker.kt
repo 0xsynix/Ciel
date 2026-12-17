@@ -111,6 +111,7 @@ class VocalTracker(
     }
 
     private fun open(path: String, threads: Int, level: OrtSession.SessionOptions.OptLevel): OrtSession {
+        OrtNative.require()
         val options = OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(threads)
             setOptimizationLevel(level)

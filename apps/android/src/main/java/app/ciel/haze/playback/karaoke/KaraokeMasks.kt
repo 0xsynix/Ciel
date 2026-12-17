@@ -26,7 +26,7 @@ class KaraokeMasks(context: Context) {
     private val resolver = context.applicationContext.contentResolver
     private val separator = StemSeparator(
         modelPath = { AutomixModels.path(AutomixModels.STEMS) },
-        threads = 2,
+        threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4),
     )
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))

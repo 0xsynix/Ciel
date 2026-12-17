@@ -82,10 +82,10 @@ object KaraokeDevice {
     private const val KEY_VERSION = "version"
     private const val KEY_MODEL = "model"
     private const val KEY_REVISION = "benchmark_revision"
-    private const val BENCHMARK_REVISION = 2
+    private const val BENCHMARK_REVISION = 3
 
     private const val MIN_MEMORY_BYTES = 7_000_000_000L
     private const val MIN_CORES = 8
 
-    private const val MIN_SPEED = 1.8
+    private const val MIN_SPEED = 1.25
 }

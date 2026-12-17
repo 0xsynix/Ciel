@@ -41,9 +41,29 @@ object AutomixModels {
         26_844_529,
         "232235bc4db7dd0d3a8af381a15e17136be11fdd471da190237332da0d2f65c3",
     )
-    private val AUTOMIX = listOf(BEAT, VOCALS)
-    private val KARAOKE = listOf(STEMS)
-    private val EVERY = AUTOMIX + KARAOKE
+    private val ENGINES = mapOf(
+        "arm64-v8a" to Model("libonnxruntime-arm64-v8a.so", 18_344_112, "a4a0bc1aa09e536077a71fa602fd6c3076180c43f0b27a216b1ed044efa37f62"),
+        "armeabi-v7a" to Model("libonnxruntime-armeabi-v7a.so", 12_201_940, "7248d80245580fb2afbe473849b1702b6a32e5e9d73e9b2e98ba21c4d35b4c5c"),
+        "x86_64" to Model("libonnxruntime-x86_64.so", 20_320_552, "deb19a13c5fd2b958dccda61694695aac1997652bc4b208fb8ff72bd617d0c5f"),
+    )
+    private val ENGINE: Model? = run {
+        val abis = if (android.os.Process.is64Bit()) android.os.Build.SUPPORTED_64_BIT_ABIS else android.os.Build.SUPPORTED_32_BIT_ABIS
+        abis.firstNotNullOfOrNull { ENGINES[it] }
+    }
+    private val AUTOMIX = listOfNotNull(ENGINE, BEAT, VOCALS)
+    private val KARAOKE = listOfNotNull(ENGINE, STEMS)
+    private val EVERY = (AUTOMIX + KARAOKE).distinct()
+    @Volatile private var engineLoaded = false
+
+    private fun loadEngine(): Boolean = synchronized(lock) {
+        if (engineLoaded) return true
+        val engine = ENGINE ?: return false
+        val file = runCatching { path(engine) }.getOrNull() ?: return false
+        engineLoaded = runCatching { System.load(file) }
+            .onFailure { Log.w(TAG, "AI engine failed to load", it) }
+            .isSuccess
+        engineLoaded
+    }
 
     private fun wanted(): List<Model> =
         if (app.ciel.haze.data.settings.AppSettings.karaokeFeature.value &&
@@ -82,6 +102,7 @@ object AutomixModels {
             filesDir = context.applicationContext.filesDir
             assetSource = context.applicationContext.assets
         }
+        OrtNative.ready = ::loadEngine
         if (wanted().all(::isPresent)) _state.value = State.Ready
         scope.launch {
             AppSettings.smartFadeEnabled.collect { on ->
