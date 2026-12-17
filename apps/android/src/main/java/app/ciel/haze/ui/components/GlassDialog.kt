@@ -123,10 +123,15 @@ internal fun Modifier.sheetGlass(shape: Shape): Modifier {
     val host = LocalSheetBackdrop.current
     val rounded = shape as? CornerBasedShape
     val spec = rememberGlassSpec(GlassMaterial.Sheet)
-    if (host != null && rounded != null && LocalLiquidGlassEnabled.current && isGlassSupported() && !spec.opaque) {
-        return liquidGlass(rounded, material = GlassMaterial.Sheet, backdropOverride = host.layer)
+    val tinted by AppSettings.tintedPopups.collectAsStateWithLifecycle()
+    val glass = host != null && rounded != null && !tinted && LocalLiquidGlassEnabled.current && isGlassSupported() && !spec.opaque
+    DisposableEffect(host, glass) {
+        if (glass) host?.attach()
+        onDispose { if (glass) host?.detach() }
     }
-    return clip(shape).background(MaterialTheme.colorScheme.surface, shape).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+    if (glass) return liquidGlass(rounded!!, material = GlassMaterial.Sheet, backdropOverride = host!!.layer)
+    GlassWindowBlur()
+    return clip(shape).background(glassPopupColor(), shape).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
 }
 
 private fun View.dialogWindow(): android.view.Window? {
@@ -149,11 +154,6 @@ fun GlassSheet(
         androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, bottom = 18.dp),
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
-    val host = LocalSheetBackdrop.current
-    DisposableEffect(host) {
-        host?.attach()
-        onDispose { host?.detach() }
-    }
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(1f) }
     var heightPx by remember { mutableFloatStateOf(0f) }
@@ -244,12 +244,13 @@ fun GlassAlertDialog(
     properties: DialogProperties = DialogProperties(),
 ) {
     Dialog(onDismissRequest = onDismissRequest, properties = properties) {
-        GlassWindowBlur()
         val divider = MaterialTheme.colorScheme.outlineVariant
         Column(
             modifier = modifier.widthIn(max = 340.dp).fillMaxWidth()
-                .clip(shape).background(if (containerColor == Color.Unspecified) glassPopupColor() else containerColor)
-                .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape),
+                .then(
+                    if (containerColor == Color.Unspecified) Modifier.sheetGlass(shape)
+                    else Modifier.clip(shape).background(containerColor).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape),
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(

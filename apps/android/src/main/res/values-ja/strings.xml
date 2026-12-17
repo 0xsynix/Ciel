@@ -1714,4 +1714,6 @@
     <string name="ai_music_hide_subtitle">YouTube が「AI で作成」と表示した曲や AI と名乗る曲を、ホーム、探索、検索、ミックス、ラジオ、自動再生から外します。曲を AI として報告すると、そのアーティストは常にすべて非表示になります。</string>
     <string name="onboarding_taste_title">Ciel を自分好みに</string>
     <string name="onboarding_hide_ai_subtitle">AI で作られた曲をフィードに出さない</string>
+    <string name="tinted_popups">色付きポップアップ</string>
+    <string name="tinted_popups_summary">メニュー、シート、ダイアログでリキッドグラスの代わりにすりガラス風の色付きパネルを使う</string>
 </resources>

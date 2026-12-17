@@ -1797,4 +1797,6 @@
     <string name="ai_music_hide_subtitle">Usuwa ze strony głównej, Odkrywaj, wyszukiwania, miksów, radia i autoodtwarzania utwory oznaczone przez YouTube jako stworzone z AI oraz nazwane jako AI. Zgłoszenie utworu jako AI zawsze ukrywa całego wykonawcę.</string>
     <string name="onboarding_taste_title">Dopasuj Ciel do siebie</string>
     <string name="onboarding_hide_ai_subtitle">Trzymaj utwory stworzone przez AI z dala od feedu</string>
+    <string name="tinted_popups">Barwione okna</string>
+    <string name="tinted_popups_summary">Matowe, barwione panele zamiast płynnego szkła w menu, arkuszach i oknach</string>
 </resources>

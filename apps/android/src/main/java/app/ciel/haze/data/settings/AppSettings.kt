@@ -297,6 +297,8 @@ object AppSettings {
 
     val glassPerformance = MutableStateFlow(true)
 
+    val tintedPopups = MutableStateFlow(false)
+
     val glassTuning = MutableStateFlow(GlassTuning())
 
     val progressiveBlur = MutableStateFlow(false)
@@ -714,6 +716,7 @@ object AppSettings {
         homeRecognitionButton.value = prefs.getBoolean(KEY_HOME_RECOGNITION_BUTTON, false)
         searchPopup.value = prefs.getBoolean(KEY_SEARCH_POPUP, true)
         glassPerformance.value = prefs.getBoolean(KEY_GLASS_PERFORMANCE, true)
+        tintedPopups.value = prefs.getBoolean(KEY_TINTED_POPUPS, false)
         glassTuning.value = GlassTuning(
             blurDp = prefs.getFloat(KEY_GLASS_BLUR, 4f),
             lensHeight = prefs.getFloat(KEY_GLASS_LENS_HEIGHT, 0.5f),
@@ -1388,6 +1391,11 @@ object AppSettings {
     fun setGlassPerformance(value: Boolean) {
         glassPerformance.value = value
         prefs.edit().putBoolean(KEY_GLASS_PERFORMANCE, value).apply()
+    }
+
+    fun setTintedPopups(value: Boolean) {
+        tintedPopups.value = value
+        prefs.edit().putBoolean(KEY_TINTED_POPUPS, value).apply()
     }
 
     fun setGlassTuning(value: GlassTuning) {
@@ -2201,6 +2209,7 @@ object AppSettings {
     private const val KEY_HOME_RECOGNITION_BUTTON = "home_recognition_button"
     private const val KEY_SEARCH_POPUP = "search_popup"
     private const val KEY_GLASS_PERFORMANCE = "glass_performance"
+    private const val KEY_TINTED_POPUPS = "tinted_popups"
     private const val KEY_GLASS_BLUR = "glass_blur_dp"
     private const val KEY_GLASS_LENS_HEIGHT = "glass_lens_height"
     private const val KEY_GLASS_LENS_AMOUNT = "glass_lens_amount"

@@ -3495,6 +3495,9 @@ private fun CielApp(
                                     DropdownMenu(
                                         expanded = librarySortMenuOpen,
                                         onDismissRequest = { librarySortMenuOpen = false },
+                                        modifier = Modifier.sheetGlass(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                        containerColor = Color.Transparent,
                                     ) {
                                         LibrarySort.entries.forEach { option ->
                                             DropdownMenuItem(

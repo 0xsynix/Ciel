@@ -42,7 +42,7 @@ private val appleBlue: Color
 
 @Composable
 fun AppleNavBar(title: String, collapsed: Boolean, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().sheetGlass(androidx.compose.foundation.shape.RoundedCornerShape(0.dp))) {
+    Column(modifier.fillMaxWidth().liquidGlass(androidx.compose.foundation.shape.RoundedCornerShape(0.dp))) {
         Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
             if (collapsed) Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }

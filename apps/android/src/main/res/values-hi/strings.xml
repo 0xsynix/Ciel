@@ -1739,4 +1739,6 @@
     <string name="ai_music_hide_subtitle">जिन गानों को YouTube \'AI से बना\' बताता है या जिनके नाम में AI है, उन्हें होम, एक्सप्लोर, सर्च, मिक्स, रेडियो और ऑटोप्ले से हटाता है। किसी गाने को AI के रूप में रिपोर्ट करने पर उस कलाकार को पूरी तरह छिपा दिया जाता है।</string>
     <string name="onboarding_taste_title">Ciel को अपना बनाएँ</string>
     <string name="onboarding_hide_ai_subtitle">AI से बने गानों को अपनी फ़ीड से दूर रखें</string>
+    <string name="tinted_popups">रंगीन पॉप-अप</string>
+    <string name="tinted_popups_summary">मेन्यू, शीट और डायलॉग पर लिक्विड ग्लास की जगह धुंधले रंगीन पैनल</string>
 </resources>

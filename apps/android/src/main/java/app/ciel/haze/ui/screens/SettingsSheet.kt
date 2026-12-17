@@ -205,6 +205,7 @@ fun SettingsScreen(
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
+    val tintedPopups by AppSettings.tintedPopups.collectAsStateWithLifecycle()
     val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val liquidGlassSupported = isGlassSupported()
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
@@ -1368,6 +1369,15 @@ fun SettingsScreen(
                         title = glassPerformanceTitle,
                         checked = glassPerformance,
                         onCheckedChange = AppSettings::setGlassPerformance,
+                    )
+                }
+                val tintedPopupsTitle = stringResource(R.string.tinted_popups)
+                row(tintedPopupsTitle, "glass", "popup", "menu", "sheet", "dialog", "tint", "frosted", divided = false) {
+                    SettingsSubRow(
+                        title = tintedPopupsTitle,
+                        subtitle = stringResource(R.string.tinted_popups_summary),
+                        checked = tintedPopups,
+                        onCheckedChange = AppSettings::setTintedPopups,
                     )
                 }
                 val glassTuningTitle = stringResource(R.string.glass_tuning)

@@ -1713,4 +1713,6 @@
     <string name="ai_music_hide_subtitle">將 YouTube 標示為「使用 AI 製作」以及名稱註明 AI 的歌曲排除在首頁、探索、搜尋、合輯、電台和自動播放之外。檢舉一首歌為 AI 後，該藝人的全部作品都會被隱藏。</string>
     <string name="onboarding_taste_title">打造你的 Ciel</string>
     <string name="onboarding_hide_ai_subtitle">不讓 AI 製作的歌曲出現在推薦中</string>
+    <string name="tinted_popups">著色彈出視窗</string>
+    <string name="tinted_popups_summary">選單、面板和對話框使用磨砂著色面板，而非液態玻璃</string>
 </resources>

@@ -1713,4 +1713,6 @@
     <string name="ai_music_hide_subtitle">Menjauhkan lagu berlabel Dibuat dengan AI dari YouTube dan lagu yang disebut AI dari Beranda, Jelajahi, penelusuran, mix, radio, dan putar otomatis. Melaporkan lagu sebagai AI selalu menyembunyikan seluruh artisnya.</string>
     <string name="onboarding_taste_title">Jadikan Ciel milikmu</string>
     <string name="onboarding_hide_ai_subtitle">Jauhkan lagu buatan AI dari feed-mu</string>
+    <string name="tinted_popups">Pop-up berwarna</string>
+    <string name="tinted_popups_summary">Panel buram berwarna, bukan liquid glass, pada menu, lembar, dan dialog</string>
 </resources>

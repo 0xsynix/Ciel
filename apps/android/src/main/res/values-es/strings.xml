@@ -1716,4 +1716,6 @@
     <string name="ai_music_hide_subtitle">Quita de Inicio, Explorar, la búsqueda, los mixes, la radio y la reproducción automática las canciones que YouTube marca como hechas con IA y las que se presentan como IA. Denunciar una canción como IA oculta siempre a todo ese artista.</string>
     <string name="onboarding_taste_title">Haz Ciel a tu manera</string>
     <string name="onboarding_hide_ai_subtitle">Mantén las canciones hechas con IA fuera de tu feed</string>
+    <string name="tinted_popups">Ventanas tintadas</string>
+    <string name="tinted_popups_summary">Paneles esmerilados y tintados en lugar de cristal líquido en menús, hojas y diálogos</string>
 </resources>

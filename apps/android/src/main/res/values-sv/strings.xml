@@ -1583,4 +1583,6 @@
     <string name="ai_music_hide_subtitle">Håller låtar som YouTube märker Skapad med AI, och låtar som kallas AI, borta från Hem, Utforska, sök, mixar, radio och autouppspelning. Rapporterar du en låt som AI döljs alltid hela artisten.</string>
     <string name="onboarding_taste_title">Gör Ciel till ditt</string>
     <string name="onboarding_hide_ai_subtitle">Håll AI-gjorda låtar borta från ditt flöde</string>
+    <string name="tinted_popups">Tonade popupfönster</string>
+    <string name="tinted_popups_summary">Frostade, tonade paneler i stället för flytande glas i menyer, ark och dialoger</string>
 </resources>

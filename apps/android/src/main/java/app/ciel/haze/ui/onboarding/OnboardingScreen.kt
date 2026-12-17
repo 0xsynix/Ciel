@@ -93,7 +93,6 @@ import app.ciel.haze.ui.components.CielAccountDialog
 import app.ciel.haze.ui.components.rememberCielAccountOpener
 import app.ciel.haze.ui.components.encodeAvatar
 import app.ciel.haze.ui.screens.countOfMonths
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import app.ciel.haze.data.ai.AiMusicStore
 import app.ciel.haze.data.settings.AppSettings
@@ -274,13 +273,13 @@ private fun <T> ChoiceRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         options.forEach { (value, label) ->
             val on = value == selected
-            val fill by animateColorAsState(if (on) Color.White else Color.White.copy(alpha = 0.1f), tween(180), label = "choiceFill")
             Box(
                 Modifier
                     .weight(1f)
                     .height(52.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(fill)
+                    .background(Color.White.copy(alpha = 0.1f))
+                    .liveBlue(on)
                     .clickable { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -289,7 +288,7 @@ private fun <T> ChoiceRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T
                     style = MaterialTheme.typography.titleMedium,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.W600,
-                    color = if (on) Color.Black else Color.White,
+                    color = Color.White,
                     maxLines = 1,
                 )
             }
@@ -299,13 +298,13 @@ private fun <T> ChoiceRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T
 
 @Composable
 private fun ToggleTile(title: String, subtitle: String, on: Boolean, onToggle: () -> Unit) {
-    val fill by animateColorAsState(if (on) Color.White else Color.White.copy(alpha = 0.1f), tween(180), label = "toggleFill")
-    val ink = if (on) Color.Black else Color.White
+    val ink = Color.White
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(fill)
+            .background(Color.White.copy(alpha = 0.1f))
+            .liveBlue(on)
             .clickable(onClick = onToggle)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -320,10 +319,10 @@ private fun ToggleTile(title: String, subtitle: String, on: Boolean, onToggle: (
             Modifier
                 .size(26.dp)
                 .clip(CircleShape)
-                .background(if (on) Color.Black else Color.White.copy(alpha = 0.18f)),
+                .background(if (on) Color.White else Color.White.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center,
         ) {
-            if (on) Icon(imageVector = CielIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+            if (on) Icon(imageVector = CielIcons.Check, contentDescription = null, tint = Color(0xFF0A84FF), modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -613,7 +612,8 @@ internal fun PillButton(
                 this.alpha = alpha
             }
             .clip(CircleShape)
-            .background(if (primary) Color.White else Color.White.copy(alpha = 0.16f))
+            .background(Color.White.copy(alpha = 0.16f))
+            .liveBlue(primary)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -632,7 +632,7 @@ internal fun PillButton(
             style = MaterialTheme.typography.titleMedium,
             fontSize = 17.sp,
             fontWeight = FontWeight.W700,
-            color = if (primary) Color.Black else Color.White,
+            color = Color.White,
             textAlign = TextAlign.Center,
             maxLines = 1,
         )
