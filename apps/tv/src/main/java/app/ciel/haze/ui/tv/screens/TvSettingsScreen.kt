@@ -23,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import app.ciel.haze.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +62,7 @@ fun TvSettingsScreen(
     viewModel: MainViewModel,
     onOpenAccount: () -> Unit,
     onRunSetupAgain: () -> Unit,
+    onOpenListenTogether: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TvChromePinned()
@@ -167,6 +170,15 @@ fun TvSettingsScreen(
                     onClick = { sheet = SettingsSheet.Devices },
                 )
             }
+            item {
+                val party by app.ciel.haze.data.listentogether.ListenTogether.state.collectAsState()
+                TvListRow(
+                    title = stringResource(app.ciel.haze.R.string.listen_together),
+                    value = party.code,
+                    onFocused = { blurb = "Listen in sync with friends on Ciel." },
+                    onClick = onOpenListenTogether,
+                )
+            }
 
             item { TvListHeader("Playback") }
             item {
@@ -218,10 +230,11 @@ fun TvSettingsScreen(
             }
             item {
                 val hideAi by app.ciel.haze.data.ai.AiMusicStore.hideAll.collectAsState()
+                val hideAiSubtitle = stringResource(R.string.ai_music_hide_subtitle)
                 TvListRow(
-                    title = "Hide AI music",
+                    title = stringResource(R.string.ai_music_hide),
                     value = onOff(hideAi),
-                    onFocused = { blurb = "Keeps songs you reported as AI, songs YouTube labels Made with AI, and songs named as AI out of Home and autoplay." },
+                    onFocused = { blurb = hideAiSubtitle },
                     onClick = { app.ciel.haze.data.ai.AiMusicStore.setHideAll(!hideAi) },
                 )
             }

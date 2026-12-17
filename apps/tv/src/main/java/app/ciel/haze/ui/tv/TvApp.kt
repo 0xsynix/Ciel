@@ -50,6 +50,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.tv.material3.MaterialTheme
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -84,6 +86,9 @@ enum class TvDestination(val label: String) {
     HOME("Home"),
     EXPLORE("Explore"),
     LIBRARY("Library"),
+    STUDIO("Playlist Studio"),
+    YEAR_BY_YEAR("Year by Year"),
+    LISTEN_TOGETHER("Listen Together"),
     SEARCH("Search"),
     SETTINGS("Settings"),
 }
@@ -101,6 +106,7 @@ typealias TvOpenDetail = (browseId: String, title: String, subtitle: String, thu
 @Composable
 fun TvApp(
     viewModel: MainViewModel,
+    yearByYear: app.ciel.haze.games.YearByYearViewModel,
     mediaController: MediaController?,
     playerState: PlayerState,
     modifier: Modifier = Modifier,
@@ -194,6 +200,7 @@ fun TvApp(
                 Box(modifier = Modifier.fillMaxSize()) {
                     TvMainShell(
                         viewModel = viewModel,
+                        yearByYear = yearByYear,
                         mediaController = mediaController,
                         playerState = playerState,
                         covered = isNowPlayingOpen,
@@ -267,6 +274,7 @@ private fun Modifier.tvCanvas(artworkUrl: String?): Modifier {
 @Composable
 private fun TvMainShell(
     viewModel: MainViewModel,
+    yearByYear: app.ciel.haze.games.YearByYearViewModel,
     mediaController: MediaController?,
     playerState: PlayerState,
     covered: Boolean,
@@ -282,6 +290,7 @@ private fun TvMainShell(
     }
     val stateHolder = rememberSaveableStateHolder()
     var destination by remember { mutableStateOf(TvDestination.HOME) }
+    val partyInvite by app.ciel.haze.data.listentogether.JamInviteLink.pending.collectAsState()
     val detailStack = remember { mutableStateListOf<TvDetailRoute>() }
     val tabFocus = remember { FocusRequester() }
     var barHasFocus by remember { mutableStateOf(false) }
@@ -303,6 +312,9 @@ private fun TvMainShell(
             returnFocus.clear()
             viewModel.clearDetail()
         }
+    }
+    LaunchedEffect(partyInvite, signedIn) {
+        if (partyInvite != null) destination = TvDestination.LISTEN_TOGETHER
     }
 
     val select: (TvDestination) -> Unit = { next ->
@@ -353,6 +365,7 @@ private fun TvMainShell(
                 chrome.scrollToTopRequests++
                 runCatching { tabFocus.requestFocus() }
             }
+            destination == TvDestination.LISTEN_TOGETHER -> select(TvDestination.SETTINGS)
             else -> select(TvDestination.HOME)
         }
     }
@@ -425,6 +438,12 @@ private fun TvMainShell(
                                 onNavigateToNowPlaying = openNowPlaying,
                                 onOpenAccount = onOpenAccount,
                             )
+                            TvDestination.YEAR_BY_YEAR -> app.ciel.haze.ui.tv.screens.TvYearByYearScreen(yearByYear, mediaController, signedIn)
+                            TvDestination.STUDIO -> {
+                                val studio = androidx.lifecycle.viewmodel.compose.viewModel<app.ciel.haze.ai.StudioViewModel>()
+                                app.ciel.haze.ui.tv.screens.TvStudioScreen(studio, viewModel, mediaController)
+                            }
+                            TvDestination.LISTEN_TOGETHER -> app.ciel.haze.ui.tv.screens.TvListenTogetherScreen(signedIn)
                             TvDestination.SEARCH -> TvSearchScreen(
                                 viewModel = viewModel,
                                 mediaController = mediaController,
@@ -435,6 +454,7 @@ private fun TvMainShell(
                                 viewModel = viewModel,
                                 onOpenAccount = onOpenAccount,
                                 onRunSetupAgain = onRunSetupAgain,
+                                onOpenListenTogether = { select(TvDestination.LISTEN_TOGETHER) },
                             )
                         }
                     }
@@ -519,9 +539,9 @@ private fun TvTopBar(
             .padding(top = 18.dp, start = 38.dp, end = 38.dp),
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_logo),
+            painter = painterResource(R.drawable.ic_tv_wave),
             contentDescription = "Ciel",
-            tint = TvGlass.TextPrimary,
+            tint = tvLogoTint(),
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .height(21.dp)
@@ -543,7 +563,7 @@ private fun TvTopBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY).forEach { tab ->
+            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY, TvDestination.STUDIO, TvDestination.YEAR_BY_YEAR).forEach { tab ->
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
                 LaunchedEffect(focused) {
@@ -576,9 +596,9 @@ private fun TvTopBar(
             TvTabIcon(
                 icon = Glyphs.Settings,
                 contentDescription = "Settings",
-                selected = destination == TvDestination.SETTINGS,
+                selected = destination == TvDestination.SETTINGS || destination == TvDestination.LISTEN_TOGETHER,
                 onClick = { onSelect(TvDestination.SETTINGS) },
-                modifier = downToContent.then(if (destination == TvDestination.SETTINGS) Modifier.focusRequester(tabFocus) else Modifier),
+                modifier = downToContent.then(if (destination == TvDestination.SETTINGS || destination == TvDestination.LISTEN_TOGETHER) Modifier.focusRequester(tabFocus) else Modifier),
             )
         }
     }
@@ -613,21 +633,17 @@ private fun TvAvatarButton(
 }
 
 @Composable
+private fun tvLogoTint(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) Color.Black else Color.White
+
+@Composable
 fun TvAppMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 96.dp) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.225f))
-            .background(
-                Brush.linearGradient(listOf(Color(0xFFFF5468), Color(0xFFE3173A))),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Icon(
-            painter = painterResource(R.drawable.ic_logo),
+            painter = painterResource(R.drawable.ic_tv_wave),
             contentDescription = "Ciel",
-            tint = Color.White,
-            modifier = Modifier.size(size * 0.52f),
+            tint = tvLogoTint(),
+            modifier = Modifier.size(size * 0.82f),
         )
     }
 }

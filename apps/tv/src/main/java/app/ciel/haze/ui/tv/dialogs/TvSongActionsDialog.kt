@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import app.ciel.haze.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -230,7 +232,7 @@ fun TvSongActionMenuDialog(
                 val reported by app.ciel.haze.data.ai.AiMusicStore.reported.collectAsState()
                 val isReported = song.videoId in reported
                 TvListRow(
-                    title = if (isReported) "Not AI after all" else "Report as AI",
+                    title = stringResource(if (isReported) R.string.ai_music_unreport else R.string.ai_music_report),
                     onClick = {
                         if (isReported) app.ciel.haze.data.ai.AiMusicStore.unreport(song) else app.ciel.haze.data.ai.AiMusicStore.report(song)
                     },

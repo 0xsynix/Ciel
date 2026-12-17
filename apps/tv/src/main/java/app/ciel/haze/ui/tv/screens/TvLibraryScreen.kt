@@ -53,6 +53,7 @@ private sealed class LibraryCategory(val key: String, val title: String) {
     data object RecentlyPlayed : LibraryCategory("recent", "Recently Played")
     data object Liked : LibraryCategory("liked", "Liked Songs")
     data object Songs : LibraryCategory("songs", "Songs")
+    data object Replay : LibraryCategory("replay", "Replay")
     class Collection(val shelf: HomeShelf) : LibraryCategory("shelf:${shelf.title}", shelf.title)
 }
 
@@ -76,6 +77,7 @@ fun TvLibraryScreen(
     val categories = remember(library, signedIn) {
         buildList {
             add(LibraryCategory.RecentlyPlayed)
+            add(LibraryCategory.Replay)
             if (signedIn && library != null) {
                 if (library.likedSongs.isNotEmpty()) add(LibraryCategory.Liked)
                 if (library.librarySongs.isNotEmpty()) add(LibraryCategory.Songs)
@@ -144,6 +146,7 @@ fun TvLibraryScreen(
                 .fillMaxHeight(),
         ) {
             when (selected) {
+                LibraryCategory.Replay -> TvReplayScreen(mediaController, onNavigateToDetail)
                 LibraryCategory.RecentlyPlayed -> TvRecentlyPlayed(
                     viewModel = viewModel,
                     playingId = playerState.song?.videoId,

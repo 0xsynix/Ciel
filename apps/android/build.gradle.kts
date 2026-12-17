@@ -27,11 +27,7 @@ val lastfmSecret: String = (
         ?: ""
     ).trim()
 
-val listenTogetherServer: String = (
-    localProps.getProperty("LISTEN_TOGETHER_SERVER")
-        ?: System.getenv("LISTEN_TOGETHER_SERVER")
-        ?: "https://listen.ciel.party"
-    ).trim().trimEnd('/').ifBlank { "https://listen.ciel.party" }
+val listenTogetherServer = "https://listen.ciel.party"
 
 val addonAuthServer: String = (
     localProps.getProperty("ADDON_AUTH_SERVER")
