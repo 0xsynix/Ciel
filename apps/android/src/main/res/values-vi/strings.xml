@@ -1651,5 +1651,5 @@
     <string name="ai_music_report">Báo cáo là AI</string>
     <string name="ai_music_unreport">Không phải AI</string>
     <string name="ai_music_hide">Ẩn nhạc AI</string>
-    <string name="ai_music_hide_subtitle">Loại khỏi Trang chủ và tự động phát những bài YouTube gắn nhãn Tạo bằng AI và những bài tự gọi là AI. Bài bạn đã báo cáo luôn bị ẩn.</string>
+    <string name="ai_music_hide_subtitle">Loại khỏi Trang chủ, Khám phá, tìm kiếm, mix, radio và tự động phát những bài YouTube gắn nhãn Tạo bằng AI và những bài tự gọi là AI. Báo cáo một bài là AI sẽ luôn ẩn toàn bộ nghệ sĩ đó.</string>
 </resources>

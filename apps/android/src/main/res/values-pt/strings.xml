@@ -1746,5 +1746,5 @@
     <string name="ai_music_report">Denunciar como IA</string>
     <string name="ai_music_unreport">Não é IA</string>
     <string name="ai_music_hide">Ocultar música de IA</string>
-    <string name="ai_music_hide_subtitle">Tira do Início e da reprodução automática as músicas que o YouTube marca como feitas com IA e as que se apresentam como IA. As que você denunciar continuam ocultas de qualquer jeito.</string>
+    <string name="ai_music_hide_subtitle">Tira do Início, Explorar, da busca, dos mixes, do rádio e da reprodução automática as músicas que o YouTube marca como feitas com IA e as que se apresentam como IA. Denunciar uma música como IA sempre oculta o artista inteiro.</string>
 </resources>

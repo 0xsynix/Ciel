@@ -1736,5 +1736,5 @@
     <string name="ai_music_report">AI के रूप में रिपोर्ट करें</string>
     <string name="ai_music_unreport">AI नहीं है</string>
     <string name="ai_music_hide">AI संगीत छिपाएँ</string>
-    <string name="ai_music_hide_subtitle">जिन गानों को YouTube \'AI से बना\' बताता है या जिनके नाम में AI लिखा है, उन्हें होम और ऑटोप्ले से हटाता है। आपके रिपोर्ट किए गाने हर हाल में छिपे रहते हैं।</string>
+    <string name="ai_music_hide_subtitle">जिन गानों को YouTube \'AI से बना\' बताता है या जिनके नाम में AI है, उन्हें होम, एक्सप्लोर, सर्च, मिक्स, रेडियो और ऑटोप्ले से हटाता है। किसी गाने को AI के रूप में रिपोर्ट करने पर उस कलाकार को पूरी तरह छिपा दिया जाता है।</string>
 </resources>

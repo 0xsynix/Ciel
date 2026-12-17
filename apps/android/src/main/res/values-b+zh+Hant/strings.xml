@@ -1710,5 +1710,5 @@
     <string name="ai_music_report">檢舉為 AI</string>
     <string name="ai_music_unreport">其實不是 AI</string>
     <string name="ai_music_hide">隱藏 AI 音樂</string>
-    <string name="ai_music_hide_subtitle">將 YouTube 標示為「使用 AI 製作」以及名稱註明 AI 的歌曲排除在首頁和自動播放之外。你檢舉的歌曲一律隱藏。</string>
+    <string name="ai_music_hide_subtitle">將 YouTube 標示為「使用 AI 製作」以及名稱註明 AI 的歌曲排除在首頁、探索、搜尋、合輯、電台和自動播放之外。檢舉一首歌為 AI 後，該藝人的全部作品都會被隱藏。</string>
 </resources>

@@ -234,7 +234,7 @@ object YtMusicRepository {
         if (topped.isNotEmpty()) return@call topped
 
         allHomeTrackSongs.ifEmpty { exploreSongs }
-    }
+    }.map(AiMusic::visible)
 
     private const val HISTORY = "FEmusic_history"
     const val RECENT_TITLE = "Recents"
@@ -250,10 +250,11 @@ object YtMusicRepository {
 
     suspend fun moodGenreShelves(browseId: String, params: String?): Result<List<HomeShelf>> {
         val key = "$browseId:${params.orEmpty()}"
-        moodGenreShelfCache[key]?.let { return Result.success(it) }
+        moodGenreShelfCache[key]?.let { return Result.success(AiMusic.visibleShelves(it)) }
         return call("mood-genre:$browseId") {
             InnertubeParser.parseHome(Innertube.browse(browseId, params))
         }.also { result -> result.getOrNull()?.let { moodGenreShelfCache.putIfAbsent(key, it) } }
+            .map(AiMusic::visibleShelves)
     }
 
     suspend fun moodGenreArtwork(browseId: String, params: String?): Result<String?> =
@@ -274,7 +275,7 @@ object YtMusicRepository {
                 Innertube.search(query, filter.params, anonymous),
                 includeVideos = filter == SearchFilter.VIDEOS,
             ).let { page ->
-                SearchPage(page.rows.distinctBy { it.identityKey() }, page.continuation)
+                SearchPage(AiMusic.visibleResults(page.rows.distinctBy { it.identityKey() }), page.continuation)
             }
         }
 
@@ -283,7 +284,7 @@ object YtMusicRepository {
             Innertube.searchContinuation(token),
             includeVideos = filter == SearchFilter.VIDEOS,
         ).let { page ->
-            SearchPage(page.rows.distinctBy { it.identityKey() }, page.continuation)
+            SearchPage(AiMusic.visibleResults(page.rows.distinctBy { it.identityKey() }), page.continuation)
         }
     }
 
@@ -305,12 +306,12 @@ object YtMusicRepository {
         call("typeahead:$input") {
             val cards = InnertubeParser.parseSearchSuggestionEntities(Innertube.searchSuggestions(input))
                 .distinctBy { it.identityKey() }
-            if (cards.isNotEmpty()) return@call SearchPage(cards, continuation = null)
+            if (cards.isNotEmpty()) return@call SearchPage(AiMusic.visibleResults(cards), continuation = null)
             InnertubeParser.parseSearchPage(
                 Innertube.searchTypeahead(input),
                 includeVideos = false,
             ).let { page ->
-                SearchPage(page.rows.distinctBy { it.identityKey() }, page.continuation)
+                SearchPage(AiMusic.visibleResults(page.rows.distinctBy { it.identityKey() }), page.continuation)
             }
         }
 
@@ -771,7 +772,7 @@ object YtMusicRepository {
     suspend fun watchQueue(target: WatchTarget): Result<List<Song>> = call("watch:${target.playlistId}") {
         InnertubeParser.parseWatchQueue(
             Innertube.nextPlaylist(target.playlistId, target.videoId, target.params),
-        ).filterNot { it.isVideo }
+        ).filterNot { it.isVideo || AiMusic.hides(it) }
     }
 
     suspend fun playlistAsAudio(playlistId: String): Result<List<Song>> = call("watchAudio:$playlistId") {
@@ -784,7 +785,7 @@ object YtMusicRepository {
 
     suspend fun mixedForYou(): Result<List<ShelfItem>> = call("mixedForYou") {
         if (Innertube.cookie == null) return@call emptyList()
-        InnertubeParser.parseTwoRowItemsDeep(Innertube.browse("FEmusic_mixed_for_you"))
+        InnertubeParser.parseTwoRowItemsDeep(Innertube.browse("FEmusic_mixed_for_you")).filterNot(AiMusic::hides)
     }
 
     suspend fun mixedForYouKeyed(): Result<List<KeyedMix>> = call("mixedForYouKeyed") {

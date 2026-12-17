@@ -1710,5 +1710,5 @@
     <string name="ai_music_report">Laporkan sebagai AI</string>
     <string name="ai_music_unreport">Ternyata bukan AI</string>
     <string name="ai_music_hide">Sembunyikan musik AI</string>
-    <string name="ai_music_hide_subtitle">Menjauhkan lagu yang diberi label Dibuat dengan AI oleh YouTube dan lagu yang disebut AI dari Beranda dan putar otomatis. Lagu yang kamu laporkan tetap tersembunyi.</string>
+    <string name="ai_music_hide_subtitle">Menjauhkan lagu berlabel Dibuat dengan AI dari YouTube dan lagu yang disebut AI dari Beranda, Jelajahi, penelusuran, mix, radio, dan putar otomatis. Melaporkan lagu sebagai AI selalu menyembunyikan seluruh artisnya.</string>
 </resources>

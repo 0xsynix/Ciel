@@ -13,6 +13,7 @@ object AiMusicStore {
     private const val KEY_HIDE = "hide_ai_music"
     private const val KEY_REPORTED = "reported"
     private const val KEY_LABELED = "labeled"
+    private const val KEY_ARTISTS = "blocked_artists"
 
     private var prefs: SharedPreferences? = null
     private val checked: MutableSet<String> = Collections.synchronizedSet(HashSet())
@@ -21,6 +22,8 @@ object AiMusicStore {
     val hideAll = _hideAll.asStateFlow()
     private val _reported = MutableStateFlow<Set<String>>(emptySet())
     val reported = _reported.asStateFlow()
+    private val _revision = MutableStateFlow(0)
+    val revision = _revision.asStateFlow()
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -30,24 +33,28 @@ object AiMusicStore {
         AiMusic.hideAll = _hideAll.value
         AiMusic.reported = _reported.value
         AiMusic.labeled = p.getStringSet(KEY_LABELED, emptySet()).orEmpty().toSet()
+        AiMusic.blockedArtists = p.getStringSet(KEY_ARTISTS, emptySet()).orEmpty().toSet()
     }
 
     fun setHideAll(value: Boolean) {
         _hideAll.value = value
         AiMusic.hideAll = value
         prefs?.edit()?.putBoolean(KEY_HIDE, value)?.apply()
+        _revision.value++
     }
 
     fun isReported(videoId: String) = videoId in _reported.value
 
-    fun report(song: Song) = setReported(_reported.value + song.videoId)
+    fun report(song: Song) = setReported(_reported.value + song.videoId, AiMusic.blockedArtists + AiMusic.artistKeys(song))
 
-    fun unreport(song: Song) = setReported(_reported.value - song.videoId)
+    fun unreport(song: Song) = setReported(_reported.value - song.videoId, AiMusic.blockedArtists - AiMusic.artistKeys(song))
 
-    private fun setReported(ids: Set<String>) {
+    private fun setReported(ids: Set<String>, artists: Set<String>) {
         _reported.value = ids
         AiMusic.reported = ids
-        prefs?.edit()?.putStringSet(KEY_REPORTED, ids)?.apply()
+        AiMusic.blockedArtists = artists
+        prefs?.edit()?.putStringSet(KEY_REPORTED, ids)?.putStringSet(KEY_ARTISTS, artists)?.apply()
+        _revision.value++
     }
 
     suspend fun youtubeLabelsAi(videoId: String): Boolean {

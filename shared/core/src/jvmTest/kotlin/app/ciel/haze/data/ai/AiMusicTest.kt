@@ -1,7 +1,11 @@
 package app.ciel.haze.data.ai
 
 import app.ciel.haze.data.model.HomeFeed
+import app.ciel.haze.data.model.ArtistRef
+import app.ciel.haze.data.model.BrowseItem
+import app.ciel.haze.data.model.BrowseType
 import app.ciel.haze.data.model.HomeShelf
+import app.ciel.haze.data.model.SearchResult
 import app.ciel.haze.data.model.ShelfItem
 import app.ciel.haze.data.model.Song
 import kotlinx.serialization.json.Json
@@ -18,6 +22,7 @@ class AiMusicTest {
         AiMusic.hideAll = false
         AiMusic.reported = emptySet()
         AiMusic.labeled = emptySet()
+        AiMusic.blockedArtists = emptySet()
     }
 
     private fun next(header: String, article: String) = Json.parseToJsonElement(
@@ -74,5 +79,24 @@ class AiMusicTest {
         assertEquals(listOf("Mixed"), shown.shelves.map { it.title })
         assertEquals(listOf("ccccccccccc"), shown.shelves.single().items.map { it.videoId })
         assertEquals("next", shown.continuation)
+    }
+
+    @Test
+    fun `a reported song blocks its artist's whole catalog`() {
+        val reported = Song(
+            videoId = "aaaaaaaaaaa", title = "One", artist = "Velvet Bot", thumbnailUrl = null,
+            artists = listOf(ArtistRef("Velvet Bot", "UCvelvet")),
+        )
+        AiMusic.blockedArtists = AiMusic.artistKeys(reported)
+        assertTrue(AiMusic.hides(song("bbbbbbbbbbb", title = "Two", artist = "Velvet Bot")))
+        assertTrue(AiMusic.hides(song("ccccccccccc", artist = "Someone, Velvet Bot")))
+        assertFalse(AiMusic.hides(song("ddddddddddd", artist = "Velvet Underground")))
+        assertTrue(AiMusic.hides(ShelfItem("Three", "Song • Velvet Bot • 2:01", null, "eeeeeeeeeee", null)))
+        val results = listOf(
+            SearchResult.Browse(BrowseItem("UCvelvet", "Velvet Bot", "Artist", null, BrowseType.ARTIST)),
+            SearchResult.Browse(BrowseItem("MPREb_x", "Album", "Album • Velvet Bot • 2026", null, BrowseType.ALBUM)),
+            SearchResult.Track(song("fffffffffff", artist = "Real Band")),
+        )
+        assertEquals(listOf("fffffffffff"), AiMusic.visibleResults(results).map { (it as SearchResult.Track).song.videoId })
     }
 }

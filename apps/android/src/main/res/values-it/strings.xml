@@ -1680,5 +1680,5 @@
     <string name="ai_music_report">Segnala come IA</string>
     <string name="ai_music_unreport">Non è IA</string>
     <string name="ai_music_hide">Nascondi musica IA</string>
-    <string name="ai_music_hide_subtitle">Tiene fuori da Home e riproduzione automatica i brani che YouTube indica come creati con l\'IA e quelli presentati come IA. I brani che segnali restano comunque nascosti.</string>
+    <string name="ai_music_hide_subtitle">Tiene fuori da Home, Esplora, ricerca, mix, radio e riproduzione automatica i brani che YouTube indica come creati con l\'IA e quelli presentati come IA. Segnalare un brano come IA nasconde sempre l\'intero artista.</string>
 </resources>

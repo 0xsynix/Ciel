@@ -1693,5 +1693,5 @@
     <string name="ai_music_report">Yapay zekâ olarak bildir</string>
     <string name="ai_music_unreport">Yapay zekâ değilmiş</string>
     <string name="ai_music_hide">Yapay zekâ müziğini gizle</string>
-    <string name="ai_music_hide_subtitle">YouTube\'un Yapay zekâ ile yapıldı diye işaretlediği ve kendini yapay zekâ olarak tanıtan şarkıları Ana sayfa ve otomatik oynatmadan uzak tutar. Bildirdiğin şarkılar her durumda gizli kalır.</string>
+    <string name="ai_music_hide_subtitle">YouTube\'un Yapay zekâ ile yapıldı diye işaretlediği ve kendini yapay zekâ olarak tanıtan şarkıları Ana sayfa, Keşfet, arama, mixler, radyo ve otomatik oynatmadan uzak tutar. Bir şarkıyı yapay zekâ olarak bildirmek o sanatçıyı her zaman tamamen gizler.</string>
 </resources>

@@ -1591,5 +1591,5 @@
     <string name="ai_music_report">Report as AI</string>
     <string name="ai_music_unreport">Not AI after all</string>
     <string name="ai_music_hide">Hide AI music</string>
-    <string name="ai_music_hide_subtitle">Keeps songs YouTube labels Made with AI and songs named as AI out of Home and autoplay. Songs you report as AI stay hidden either way.</string>
+    <string name="ai_music_hide_subtitle">Keeps songs YouTube labels Made with AI, and songs named as AI, out of Home, Explore, search, mixes, radio and autoplay. Reporting a song as AI always hides that artist entirely.</string>
 </resources>

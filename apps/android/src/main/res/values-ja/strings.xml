@@ -1711,5 +1711,5 @@
     <string name="ai_music_report">AI として報告</string>
     <string name="ai_music_unreport">AI ではなかった</string>
     <string name="ai_music_hide">AI 音楽を非表示</string>
-    <string name="ai_music_hide_subtitle">YouTube が「AI で作成」と表示している曲や AI と名乗る曲を、ホームと自動再生から外します。報告した曲は常に非表示のままです。</string>
+    <string name="ai_music_hide_subtitle">YouTube が「AI で作成」と表示した曲や AI と名乗る曲を、ホーム、探索、検索、ミックス、ラジオ、自動再生から外します。曲を AI として報告すると、そのアーティストは常にすべて非表示になります。</string>
 </resources>

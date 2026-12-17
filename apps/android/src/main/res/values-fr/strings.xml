@@ -1742,5 +1742,5 @@
     <string name="ai_music_report">Signaler comme IA</string>
     <string name="ai_music_unreport">Pas de l\'IA finalement</string>
     <string name="ai_music_hide">Masquer la musique IA</string>
-    <string name="ai_music_hide_subtitle">Retire de l\'accueil et de la lecture auto les titres que YouTube indique comme créés avec l\'IA et ceux présentés comme IA. Les titres que tu signales restent masqués dans tous les cas.</string>
+    <string name="ai_music_hide_subtitle">Retire de l\'accueil, d\'Explorer, de la recherche, des mix, de la radio et de la lecture auto les titres que YouTube indique comme créés avec l\'IA et ceux présentés comme IA. Signaler un titre comme IA masque toujours tout l\'artiste.</string>
 </resources>

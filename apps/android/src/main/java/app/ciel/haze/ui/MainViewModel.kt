@@ -2,6 +2,8 @@
 
 package app.ciel.haze.ui
 
+import app.ciel.haze.data.ai.AiMusic
+import app.ciel.haze.data.ai.AiMusicStore
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -136,7 +138,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val signedIn: StateFlow<Boolean> = _signedIn.asStateFlow()
 
     private val _home = MutableStateFlow<UiState<List<HomeShelf>>>(UiState.Loading)
-    val home: StateFlow<UiState<List<HomeShelf>>> = _home.asStateFlow()
+    val home: StateFlow<UiState<List<HomeShelf>>> = _home.withoutAi { it.mapData(AiMusic::visibleShelves) }
 
     private var homeContinuation: String? = null
 
@@ -149,7 +151,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val selectedHomeChip: StateFlow<HomeChip?> = _selectedHomeChip.asStateFlow()
 
     private val _homeChipFeed = MutableStateFlow<UiState<List<HomeShelf>>>(UiState.Loading)
-    val homeChipFeed: StateFlow<UiState<List<HomeShelf>>> = _homeChipFeed.asStateFlow()
+    val homeChipFeed: StateFlow<UiState<List<HomeShelf>>> = _homeChipFeed.withoutAi { it.mapData(AiMusic::visibleShelves) }
     private var homeChipContinuation: String? = null
     private val homeChipSeenTitles = mutableSetOf<String>()
     private val _homeChipLoadingMore = MutableStateFlow(false)
@@ -178,25 +180,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val explore: StateFlow<UiState<List<MoodGenreSection>>> = _explore.asStateFlow()
 
     private val _exploreReleases = MutableStateFlow<List<HomeShelf>>(emptyList())
-    val exploreReleases: StateFlow<List<HomeShelf>> = _exploreReleases.asStateFlow()
+    val exploreReleases: StateFlow<List<HomeShelf>> = _exploreReleases.withoutAi(AiMusic::visibleShelves)
 
     private val _recentStations = MutableStateFlow<List<ShelfItem>>(emptyList())
-    val recentStations: StateFlow<List<ShelfItem>> = _recentStations.asStateFlow()
+    val recentStations: StateFlow<List<ShelfItem>> = _recentStations.withoutAi { items -> items.filterNot(AiMusic::hides) }
 
     private val _mixes = MutableStateFlow<UiState<List<KeyedMix>>>(UiState.Loading)
-    val mixes: StateFlow<UiState<List<KeyedMix>>> = _mixes.asStateFlow()
+    val mixes: StateFlow<UiState<List<KeyedMix>>> = _mixes.withoutAi { it.mapData { mixes -> mixes.filterNot { mix -> AiMusic.hides(mix.item) } } }
 
     private val _selectedMoodGenre = MutableStateFlow<MoodGenre?>(null)
     val selectedMoodGenre: StateFlow<MoodGenre?> = _selectedMoodGenre.asStateFlow()
 
     private val _moodGenreShelves = MutableStateFlow<UiState<List<HomeShelf>>>(UiState.Loading)
-    val moodGenreShelves: StateFlow<UiState<List<HomeShelf>>> = _moodGenreShelves.asStateFlow()
+    val moodGenreShelves: StateFlow<UiState<List<HomeShelf>>> = _moodGenreShelves.withoutAi { it.mapData(AiMusic::visibleShelves) }
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
     private val _results = MutableStateFlow<UiState<List<SearchResult>>?>(null)
-    val results: StateFlow<UiState<List<SearchResult>>?> = _results.asStateFlow()
+    val results: StateFlow<UiState<List<SearchResult>>?> = _results.withoutAi { it?.mapData(AiMusic::visibleResults) }
 
     private val _filter = MutableStateFlow(SearchFilter.ALL)
     val filter: StateFlow<SearchFilter> = _filter.asStateFlow()
@@ -213,16 +215,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val suggestions: StateFlow<List<String>> = _suggestions.asStateFlow()
 
     private val _typeaheadResults = MutableStateFlow<List<SearchResult>>(emptyList())
-    val typeaheadResults: StateFlow<List<SearchResult>> = _typeaheadResults.asStateFlow()
+    val typeaheadResults: StateFlow<List<SearchResult>> = _typeaheadResults.withoutAi(AiMusic::visibleResults)
 
     private val _searchSource = MutableStateFlow(SearchSource.YOUTUBE)
     val searchSource: StateFlow<SearchSource> = _searchSource.asStateFlow()
 
     private val _addonResults = MutableStateFlow<UiState<List<Song>>?>(null)
-    val addonResults: StateFlow<UiState<List<Song>>?> = _addonResults.asStateFlow()
+    val addonResults: StateFlow<UiState<List<Song>>?> = _addonResults.withoutAi { it?.mapData(AiMusic::visible) }
     private var addonSearchJob: Job? = null
     private val _videoResults = MutableStateFlow<UiState<List<Song>>?>(null)
-    val videoResults: StateFlow<UiState<List<Song>>?> = _videoResults.asStateFlow()
+    val videoResults: StateFlow<UiState<List<Song>>?> = _videoResults.withoutAi { it?.mapData(AiMusic::visible) }
     private var videoSearchJob: Job? = null
     private var videoQuery: String? = null
 
@@ -1327,6 +1329,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _refreshing = MutableStateFlow(emptySet<Feed>())
     val refreshing: StateFlow<Set<Feed>> = _refreshing.asStateFlow()
+
+    private fun <T> StateFlow<T>.withoutAi(filter: (T) -> T): StateFlow<T> =
+        combine(this, AiMusicStore.revision) { value, _ -> filter(value) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, filter(value))
+
+    private fun <T> UiState<T>.mapData(transform: (T) -> T): UiState<T> =
+        if (this is UiState.Success) UiState.Success(transform(data)) else this
 
     fun refresh(feed: Feed) {
         if (feed in _refreshing.value) return
