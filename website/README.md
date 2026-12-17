@@ -22,7 +22,7 @@ The repository currently publishes an AI model prerelease, not a stable app rele
 
 The homepage cover grid loads `/api/top-songs` from the Worker (Apple Music's public US top 20, cached 6 hours); each cover opens `/play?q=`, which finds the song on YouTube Music and opens it on Ciel Web. When the API fails, the 9 built-in covers stay.
 
-Every page carries JSON-LD (`@graph` linked by `@id`); `public/llms.txt` summarizes the site for AI crawlers. Keep both, and `sitemap.xml`'s `lastmod`, in step with page changes. See `CLAUDE.md` for the content rules.
+Every page carries JSON-LD (`@graph` linked by `@id`); `public/llms.txt` summarizes the site for AI crawlers, and `public/llms-full.txt` adds every page's content (rebuild it with `node website/llms-full.mjs` after copy changes). Keep them, and `sitemap.xml`'s `lastmod`, in step with page changes. See `CLAUDE.md` for the content rules.
 
 ## Deploy
 
