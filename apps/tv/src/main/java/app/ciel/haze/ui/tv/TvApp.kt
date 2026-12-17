@@ -86,7 +86,9 @@ enum class TvDestination(val label: String) {
     HOME("Home"),
     EXPLORE("Explore"),
     LIBRARY("Library"),
+    STUDIO("Playlist Studio"),
     YEAR_BY_YEAR("Year by Year"),
+    LISTEN_TOGETHER("Listen Together"),
     SEARCH("Search"),
     SETTINGS("Settings"),
 }
@@ -288,6 +290,7 @@ private fun TvMainShell(
     }
     val stateHolder = rememberSaveableStateHolder()
     var destination by remember { mutableStateOf(TvDestination.HOME) }
+    val partyInvite by app.ciel.haze.data.listentogether.JamInviteLink.pending.collectAsState()
     val detailStack = remember { mutableStateListOf<TvDetailRoute>() }
     val tabFocus = remember { FocusRequester() }
     var barHasFocus by remember { mutableStateOf(false) }
@@ -309,6 +312,9 @@ private fun TvMainShell(
             returnFocus.clear()
             viewModel.clearDetail()
         }
+    }
+    LaunchedEffect(partyInvite, signedIn) {
+        if (partyInvite != null) destination = TvDestination.LISTEN_TOGETHER
     }
 
     val select: (TvDestination) -> Unit = { next ->
@@ -359,6 +365,7 @@ private fun TvMainShell(
                 chrome.scrollToTopRequests++
                 runCatching { tabFocus.requestFocus() }
             }
+            destination == TvDestination.LISTEN_TOGETHER -> select(TvDestination.SETTINGS)
             else -> select(TvDestination.HOME)
         }
     }
@@ -432,6 +439,11 @@ private fun TvMainShell(
                                 onOpenAccount = onOpenAccount,
                             )
                             TvDestination.YEAR_BY_YEAR -> app.ciel.haze.ui.tv.screens.TvYearByYearScreen(yearByYear, mediaController, signedIn)
+                            TvDestination.STUDIO -> {
+                                val studio = androidx.lifecycle.viewmodel.compose.viewModel<app.ciel.haze.ai.StudioViewModel>()
+                                app.ciel.haze.ui.tv.screens.TvStudioScreen(studio, viewModel, mediaController)
+                            }
+                            TvDestination.LISTEN_TOGETHER -> app.ciel.haze.ui.tv.screens.TvListenTogetherScreen(signedIn)
                             TvDestination.SEARCH -> TvSearchScreen(
                                 viewModel = viewModel,
                                 mediaController = mediaController,
@@ -442,6 +454,7 @@ private fun TvMainShell(
                                 viewModel = viewModel,
                                 onOpenAccount = onOpenAccount,
                                 onRunSetupAgain = onRunSetupAgain,
+                                onOpenListenTogether = { select(TvDestination.LISTEN_TOGETHER) },
                             )
                         }
                     }
@@ -550,7 +563,7 @@ private fun TvTopBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY, TvDestination.YEAR_BY_YEAR).forEach { tab ->
+            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY, TvDestination.STUDIO, TvDestination.YEAR_BY_YEAR).forEach { tab ->
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
                 LaunchedEffect(focused) {
@@ -583,9 +596,9 @@ private fun TvTopBar(
             TvTabIcon(
                 icon = Glyphs.Settings,
                 contentDescription = "Settings",
-                selected = destination == TvDestination.SETTINGS,
+                selected = destination == TvDestination.SETTINGS || destination == TvDestination.LISTEN_TOGETHER,
                 onClick = { onSelect(TvDestination.SETTINGS) },
-                modifier = downToContent.then(if (destination == TvDestination.SETTINGS) Modifier.focusRequester(tabFocus) else Modifier),
+                modifier = downToContent.then(if (destination == TvDestination.SETTINGS || destination == TvDestination.LISTEN_TOGETHER) Modifier.focusRequester(tabFocus) else Modifier),
             )
         }
     }

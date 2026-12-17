@@ -62,6 +62,7 @@ fun TvSettingsScreen(
     viewModel: MainViewModel,
     onOpenAccount: () -> Unit,
     onRunSetupAgain: () -> Unit,
+    onOpenListenTogether: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TvChromePinned()
@@ -167,6 +168,15 @@ fun TvSettingsScreen(
                     value = linked.size.takeIf { it > 0 }?.toString(),
                     onFocused = { blurb = "Pair your phone by QR or code, then control this TV from it." },
                     onClick = { sheet = SettingsSheet.Devices },
+                )
+            }
+            item {
+                val party by app.ciel.haze.data.listentogether.ListenTogether.state.collectAsState()
+                TvListRow(
+                    title = stringResource(app.ciel.haze.R.string.listen_together),
+                    value = party.code,
+                    onFocused = { blurb = "Listen in sync with friends on Ciel." },
+                    onClick = onOpenListenTogether,
                 )
             }
 

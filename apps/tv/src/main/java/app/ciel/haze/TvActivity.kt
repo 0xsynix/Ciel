@@ -31,6 +31,7 @@ class TvActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent?.let(::consumeLinks)
         app.ciel.haze.data.link.LinkHub.init(applicationContext, "tv")
         app.ciel.haze.data.link.LinkRelay.connect()
 
