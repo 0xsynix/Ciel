@@ -1780,4 +1780,6 @@
     <string name="onboarding_hide_ai_subtitle">Не показывать в ленте песни, созданные ИИ</string>
     <string name="tinted_popups">Тонированные окна</string>
     <string name="tinted_popups_summary">Матовые тонированные панели вместо жидкого стекла в меню, листах и диалогах</string>
+    <string name="hide_long_songs">Пропускать песни длиннее 5 минут</string>
+    <string name="hide_long_songs_subtitle">Убирает длинные треки из главной, поиска, миксов, радио и автовоспроизведения. Легенды вроде Майкла Джексона и Queen остаются.</string>
 </resources>

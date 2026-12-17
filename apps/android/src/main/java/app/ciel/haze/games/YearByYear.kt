@@ -2,6 +2,7 @@ package app.ciel.haze.games
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.ciel.haze.data.ai.LongSongs
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.spotify.LocalPlaylistStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,28 +60,7 @@ data class YbySession(
 
 object YearByYear {
 
-    const val MAX_SECONDS = 300
-
-    private val LEGENDS = setOf(
-        "michael jackson", "queen", "prince", "the beatles", "led zeppelin", "pink floyd", "eagles",
-        "guns n' roses", "whitney houston", "madonna", "elton john", "david bowie", "fleetwood mac",
-        "stevie wonder", "bee gees", "abba", "u2", "bon jovi", "metallica", "nirvana", "bob marley",
-        "elvis presley", "the rolling stones", "aerosmith", "ac/dc", "mariah carey", "celine dion",
-    )
-
-    private val ARTIST_SPLIT = Regex("""\s*(?:,|&|•|·|\bfeat\.?|\bft\.?|\bx\b)\s*""", RegexOption.IGNORE_CASE)
-
-    fun seconds(durationText: String?): Int? {
-        val parts = durationText?.trim()?.split(":")?.map { it.toIntOrNull() ?: return null } ?: return null
-        if (parts.isEmpty() || parts.size > 3) return null
-        return parts.fold(0) { total, part -> total * 60 + part }
-    }
-
-    fun fits(song: Song): Boolean {
-        val length = seconds(song.durationText) ?: return true
-        if (length <= MAX_SECONDS) return true
-        return song.artist.split(ARTIST_SPLIT).any { it.trim().lowercase() in LEGENDS }
-    }
+    fun fits(song: Song): Boolean = LongSongs.fits(song)
 
     fun pick(s: YbySession, year: Int, song: Song, now: Long): YbySession {
         require(year in s.years) { "$year is outside ${s.years}" }

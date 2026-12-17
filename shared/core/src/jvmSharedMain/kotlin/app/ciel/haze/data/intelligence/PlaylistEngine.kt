@@ -1,5 +1,6 @@
 package app.ciel.haze.data.intelligence
 
+import app.ciel.haze.data.ai.LongSongs
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.sources.TrackMatcher
 import kotlinx.coroutines.flow.Flow
@@ -155,7 +156,7 @@ class PlaylistEngine(
         pool.mapValues { (_, c) -> c.hits.maxOf { byQuery[it.query.text] ?: 0f } }
 
     private fun add(pool: LinkedHashMap<String, Candidate>, song: Song, hit: Hit) {
-        if (song.videoId.isBlank() || song.isPodcast) return
+        if (song.videoId.isBlank() || song.isPodcast || !LongSongs.fits(song)) return
         val key = PlaylistRanker.identity(song)
         val existing = pool[key]
         if (existing == null) pool[key] = Candidate(song, mutableListOf(hit))

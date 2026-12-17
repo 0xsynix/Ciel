@@ -1721,4 +1721,6 @@
     <string name="onboarding_hide_ai_subtitle">กันเพลงที่สร้างด้วย AI ออกจากฟีดของคุณ</string>
     <string name="tinted_popups">ป๊อปอัปแบบสีทึบ</string>
     <string name="tinted_popups_summary">ใช้แผงฝ้าแบบมีสีแทนกระจกเหลวในเมนู ชีต และกล่องโต้ตอบ</string>
+    <string name="hide_long_songs">ข้ามเพลงที่ยาวเกิน 5 นาที</string>
+    <string name="hide_long_songs_subtitle">กันเพลงยาวออกจากหน้าแรก การค้นหา มิกซ์ วิทยุ และเล่นอัตโนมัติ ตำนานอย่าง Michael Jackson และ Queen ยังอยู่</string>
 </resources>

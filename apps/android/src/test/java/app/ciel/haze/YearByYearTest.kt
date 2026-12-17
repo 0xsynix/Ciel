@@ -37,8 +37,6 @@ class YearByYearTest {
         assertTrue(YearByYear.fits(s("Michael Jackson", "5:57")))
         assertTrue(YearByYear.fits(s("Someone feat. Queen", "6:00")))
         assertTrue(YearByYear.fits(s("Nobody", null)))
-        assertEquals(300, YearByYear.seconds("5:00"))
-        assertNull(YearByYear.seconds("live"))
     }
 
     private fun start(from: Int = 2000, to: Int = 2002) =

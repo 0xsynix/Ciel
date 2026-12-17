@@ -1715,4 +1715,6 @@
     <string name="onboarding_hide_ai_subtitle">不让 AI 制作的歌曲出现在推荐中</string>
     <string name="tinted_popups">着色弹窗</string>
     <string name="tinted_popups_summary">菜单、面板和对话框使用磨砂着色面板，而不是液态玻璃</string>
+    <string name="hide_long_songs">跳过超过 5 分钟的歌曲</string>
+    <string name="hide_long_songs_subtitle">让长曲目不出现在首页、搜索、混音、电台和自动播放中。迈克尔·杰克逊、皇后乐队等传奇除外。</string>
 </resources>

@@ -1685,4 +1685,6 @@
     <string name="onboarding_hide_ai_subtitle">Tieni i brani creati con l\'IA fuori dal tuo feed</string>
     <string name="tinted_popups">Popup colorati</string>
     <string name="tinted_popups_summary">Pannelli smerigliati e colorati al posto del vetro liquido su menu, schede e finestre</string>
+    <string name="hide_long_songs">Salta i brani oltre 5 minuti</string>
+    <string name="hide_long_songs_subtitle">Tiene i brani lunghi fuori da Home, ricerca, mix, radio e riproduzione automatica. Leggende come Michael Jackson e i Queen restano.</string>
 </resources>

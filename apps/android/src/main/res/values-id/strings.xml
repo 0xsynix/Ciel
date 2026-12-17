@@ -1715,4 +1715,6 @@
     <string name="onboarding_hide_ai_subtitle">Jauhkan lagu buatan AI dari feed-mu</string>
     <string name="tinted_popups">Pop-up berwarna</string>
     <string name="tinted_popups_summary">Panel buram berwarna, bukan liquid glass, pada menu, lembar, dan dialog</string>
+    <string name="hide_long_songs">Lewati lagu lebih dari 5 menit</string>
+    <string name="hide_long_songs_subtitle">Menjauhkan lagu panjang dari Beranda, pencarian, mix, radio, dan putar otomatis. Legenda seperti Michael Jackson dan Queen tetap ada.</string>
 </resources>

@@ -50,7 +50,7 @@ object AiMusic {
     }
 
     fun hides(song: Song): Boolean =
-        artistKeys(song).any { it in blockedArtists } || hides(song.videoId, song.title, song.artist, song.albumName)
+        LongSongs.hides(song) || artistKeys(song).any { it in blockedArtists } || hides(song.videoId, song.title, song.artist, song.albumName)
 
     fun hides(item: ShelfItem): Boolean =
         item.browseId in blockedArtists || blockedName(item.subtitle) ||

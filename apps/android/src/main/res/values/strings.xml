@@ -1596,4 +1596,6 @@
     <string name="onboarding_hide_ai_subtitle">Keep AI-made songs out of your feed</string>
     <string name="tinted_popups">Tinted popups</string>
     <string name="tinted_popups_summary">Frosted, tinted panels instead of liquid glass on menus, sheets and dialogs</string>
+    <string name="hide_long_songs">Skip songs over 5 minutes</string>
+    <string name="hide_long_songs_subtitle">Keeps long tracks out of Home, search, mixes, radio and autoplay. Legends like Michael Jackson and Queen stay.</string>
 </resources>

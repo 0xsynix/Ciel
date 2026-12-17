@@ -1656,4 +1656,6 @@
     <string name="onboarding_hide_ai_subtitle">Giữ nhạc do AI tạo ngoài nguồn cấp của bạn</string>
     <string name="tinted_popups">Cửa sổ bật lên có màu</string>
     <string name="tinted_popups_summary">Bảng mờ có màu thay cho kính lỏng ở menu, trang và hộp thoại</string>
+    <string name="hide_long_songs">Bỏ qua bài dài hơn 5 phút</string>
+    <string name="hide_long_songs_subtitle">Giữ bài dài ngoài Trang chủ, tìm kiếm, mix, radio và tự phát. Huyền thoại như Michael Jackson và Queen vẫn được giữ.</string>
 </resources>

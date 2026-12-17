@@ -48,7 +48,7 @@ class YearByYearViewModel : ViewModel() {
         load?.cancel()
         _state.update { it.copy(year = year, loading = false, loadFailed = false) }
         val s = _state.value.openId?.let(YearByYearStore::get) ?: return
-        if (year == null || s.candidates[year].orEmpty().any { YearByYear.fits(it.toSong()) }) return
+        if (year == null || s.candidates[year].orEmpty().count { YearByYear.fits(it.toSong()) } >= s.perYear) return
         _state.update { it.copy(loading = true) }
         load = viewModelScope.launch {
             val query = listOf(s.genre, "$year", "hits").filter { it.isNotBlank() }.joinToString(" ")

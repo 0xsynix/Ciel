@@ -1799,4 +1799,6 @@
     <string name="onboarding_hide_ai_subtitle">Trzymaj utwory stworzone przez AI z dala od feedu</string>
     <string name="tinted_popups">Barwione okna</string>
     <string name="tinted_popups_summary">Matowe, barwione panele zamiast płynnego szkła w menu, arkuszach i oknach</string>
+    <string name="hide_long_songs">Pomijaj utwory dłuższe niż 5 minut</string>
+    <string name="hide_long_songs_subtitle">Trzyma długie utwory z dala od strony głównej, wyszukiwania, miksów, radia i autoodtwarzania. Legendy jak Michael Jackson i Queen zostają.</string>
 </resources>

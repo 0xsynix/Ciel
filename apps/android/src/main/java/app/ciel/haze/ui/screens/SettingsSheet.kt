@@ -2026,6 +2026,22 @@ fun SettingsScreen(
                     onClick = { app.ciel.haze.data.ai.AiMusicStore.setHideAll(!hideAiMusic) },
                 )
             }
+            val hideLongSongs by app.ciel.haze.data.ai.AiMusicStore.hideLong.collectAsStateWithLifecycle()
+            val hideLongSongsTitle = stringResource(R.string.hide_long_songs)
+            row(hideLongSongsTitle, "long", "length", "minutes", "duration", "skip") {
+                SettingsRow(
+                    icon = SfIcons.Clock,
+                    title = hideLongSongsTitle,
+                    subtitle = stringResource(R.string.hide_long_songs_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = hideLongSongs,
+                            onCheckedChange = app.ciel.haze.data.ai.AiMusicStore::setHideLong,
+                        )
+                    },
+                    onClick = { app.ciel.haze.data.ai.AiMusicStore.setHideLong(!hideLongSongs) },
+                )
+            }
             val stopMusicOnCloseTitle = stringResource(R.string.stop_music_on_close)
             row(stopMusicOnCloseTitle, "notification", "background") {
                 SettingsRow(

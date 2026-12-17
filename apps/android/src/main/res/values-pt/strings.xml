@@ -1751,4 +1751,6 @@
     <string name="onboarding_hide_ai_subtitle">Mantenha músicas feitas por IA fora do seu feed</string>
     <string name="tinted_popups">Pop-ups com tom</string>
     <string name="tinted_popups_summary">Painéis foscos com tom em vez de vidro líquido em menus, folhas e diálogos</string>
+    <string name="hide_long_songs">Pular músicas com mais de 5 minutos</string>
+    <string name="hide_long_songs_subtitle">Mantém faixas longas fora do Início, busca, mixes, rádio e reprodução automática. Lendas como Michael Jackson e Queen ficam.</string>
 </resources>

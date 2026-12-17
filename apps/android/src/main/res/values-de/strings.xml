@@ -1741,4 +1741,6 @@
     <string name="onboarding_hide_ai_subtitle">KI-Songs aus deinem Feed fernhalten</string>
     <string name="tinted_popups">Getönte Pop-ups</string>
     <string name="tinted_popups_summary">Mattierte, getönte Flächen statt Liquid Glass bei Menüs, Sheets und Dialogen</string>
+    <string name="hide_long_songs">Songs über 5 Minuten überspringen</string>
+    <string name="hide_long_songs_subtitle">Hält lange Titel aus Startseite, Suche, Mixen, Radio und Autoplay fern. Legenden wie Michael Jackson und Queen bleiben.</string>
 </resources>

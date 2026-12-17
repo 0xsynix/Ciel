@@ -1698,4 +1698,6 @@
     <string name="onboarding_hide_ai_subtitle">Yapay zekâyla yapılmış şarkıları akışından uzak tut</string>
     <string name="tinted_popups">Renkli açılır pencereler</string>
     <string name="tinted_popups_summary">Menülerde, sayfalarda ve iletişim kutularında sıvı cam yerine buzlu, renkli paneller</string>
+    <string name="hide_long_songs">5 dakikadan uzun şarkıları atla</string>
+    <string name="hide_long_songs_subtitle">Uzun parçaları Ana Sayfa, arama, mix\'ler, radyo ve otomatik oynatmadan uzak tutar. Michael Jackson ve Queen gibi efsaneler kalır.</string>
 </resources>

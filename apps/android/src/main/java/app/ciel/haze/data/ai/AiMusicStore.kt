@@ -14,12 +14,15 @@ object AiMusicStore {
     private const val KEY_REPORTED = "reported"
     private const val KEY_LABELED = "labeled"
     private const val KEY_ARTISTS = "blocked_artists"
+    private const val KEY_HIDE_LONG = "hide_long_songs"
 
     private var prefs: SharedPreferences? = null
     private val checked: MutableSet<String> = Collections.synchronizedSet(HashSet())
 
     private val _hideAll = MutableStateFlow(false)
     val hideAll = _hideAll.asStateFlow()
+    private val _hideLong = MutableStateFlow(false)
+    val hideLong = _hideLong.asStateFlow()
     private val _reported = MutableStateFlow<Set<String>>(emptySet())
     val reported = _reported.asStateFlow()
     private val _revision = MutableStateFlow(0)
@@ -31,6 +34,8 @@ object AiMusicStore {
         _hideAll.value = p.getBoolean(KEY_HIDE, false)
         _reported.value = p.getStringSet(KEY_REPORTED, emptySet()).orEmpty().toSet()
         AiMusic.hideAll = _hideAll.value
+        _hideLong.value = p.getBoolean(KEY_HIDE_LONG, false)
+        LongSongs.hideAll = _hideLong.value
         AiMusic.reported = _reported.value
         AiMusic.labeled = p.getStringSet(KEY_LABELED, emptySet()).orEmpty().toSet()
         AiMusic.blockedArtists = p.getStringSet(KEY_ARTISTS, emptySet()).orEmpty().toSet()
@@ -40,6 +45,13 @@ object AiMusicStore {
         _hideAll.value = value
         AiMusic.hideAll = value
         prefs?.edit()?.putBoolean(KEY_HIDE, value)?.apply()
+        _revision.value++
+    }
+
+    fun setHideLong(value: Boolean) {
+        _hideLong.value = value
+        LongSongs.hideAll = value
+        prefs?.edit()?.putBoolean(KEY_HIDE_LONG, value)?.apply()
         _revision.value++
     }
 

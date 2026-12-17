@@ -1771,4 +1771,6 @@
     <string name="onboarding_hide_ai_subtitle">השאירו שירים שנוצרו ב-AI מחוץ לפיד</string>
     <string name="tinted_popups">חלונות קופצים כהים</string>
     <string name="tinted_popups_summary">לוחות מושחרים במקום זכוכית נוזלית בתפריטים, גיליונות ודיאלוגים</string>
+    <string name="hide_long_songs">דילוג על שירים ארוכים מ-5 דקות</string>
+    <string name="hide_long_songs_subtitle">מרחיק רצועות ארוכות מהבית, החיפוש, המיקסים, הרדיו וההשמעה האוטומטית. אגדות כמו מייקל ג׳קסון וקווין נשארים.</string>
 </resources>

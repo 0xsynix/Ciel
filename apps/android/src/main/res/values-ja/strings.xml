@@ -1716,4 +1716,6 @@
     <string name="onboarding_hide_ai_subtitle">AI で作られた曲をフィードに出さない</string>
     <string name="tinted_popups">色付きポップアップ</string>
     <string name="tinted_popups_summary">メニュー、シート、ダイアログでリキッドグラスの代わりにすりガラス風の色付きパネルを使う</string>
+    <string name="hide_long_songs">5分を超える曲をスキップ</string>
+    <string name="hide_long_songs_subtitle">長い曲をホーム、検索、ミックス、ラジオ、自動再生から外します。マイケル・ジャクソンやクイーンなどのレジェンドは残ります。</string>
 </resources>

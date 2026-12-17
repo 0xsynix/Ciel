@@ -1585,4 +1585,6 @@
     <string name="onboarding_hide_ai_subtitle">Håll AI-gjorda låtar borta från ditt flöde</string>
     <string name="tinted_popups">Tonade popupfönster</string>
     <string name="tinted_popups_summary">Frostade, tonade paneler i stället för flytande glas i menyer, ark och dialoger</string>
+    <string name="hide_long_songs">Hoppa över låtar över 5 minuter</string>
+    <string name="hide_long_songs_subtitle">Håller långa spår borta från Hem, sök, mixar, radio och autouppspelning. Legender som Michael Jackson och Queen stannar.</string>
 </resources>

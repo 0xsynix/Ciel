@@ -1718,4 +1718,6 @@
     <string name="onboarding_hide_ai_subtitle">Mantén las canciones hechas con IA fuera de tu feed</string>
     <string name="tinted_popups">Ventanas tintadas</string>
     <string name="tinted_popups_summary">Paneles esmerilados y tintados en lugar de cristal líquido en menús, hojas y diálogos</string>
+    <string name="hide_long_songs">Omitir canciones de más de 5 minutos</string>
+    <string name="hide_long_songs_subtitle">Mantiene las pistas largas fuera de Inicio, búsqueda, mixes, radio y reproducción automática. Leyendas como Michael Jackson y Queen se quedan.</string>
 </resources>

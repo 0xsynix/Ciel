@@ -52,48 +52,6 @@ private val iosBlue: Color
     @Composable get() = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFF007AFF) else Color(0xFF0A84FF)
 
 @Composable
-fun IosButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    prominent: Boolean = true,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(), label = "iosButtonPress")
-    val haptics = LocalHapticFeedback.current
-    val blue = iosBlue
-    Row(
-        modifier
-            .scale(scale)
-            .alpha(if (enabled) 1f else 0.4f)
-            .clip(CircleShape)
-            .background(if (prominent) blue else blue.copy(alpha = 0.14f))
-            .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button) {
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onClick()
-            }
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides if (prominent) Color.White else blue) {
-            ProvideTextStyle(MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)) { content() }
-        }
-    }
-}
-
-@Composable
-fun IosOutlinedButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    content: @Composable RowScope.() -> Unit,
-) = IosButton(onClick, modifier, enabled, prominent = false, content)
-
-@Composable
 fun IosProgressBar(
     modifier: Modifier = Modifier,
     progress: (() -> Float)? = null,

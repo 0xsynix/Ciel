@@ -1747,4 +1747,6 @@
     <string name="onboarding_hide_ai_subtitle">Garde les titres créés par IA hors de ton fil</string>
     <string name="tinted_popups">Fenêtres teintées</string>
     <string name="tinted_popups_summary">Panneaux dépolis et teintés au lieu du verre liquide pour les menus, feuilles et dialogues</string>
+    <string name="hide_long_songs">Ignorer les titres de plus de 5 minutes</string>
+    <string name="hide_long_songs_subtitle">Écarte les titres longs de l’accueil, de la recherche, des mix, de la radio et de la lecture auto. Les légendes comme Michael Jackson et Queen restent.</string>
 </resources>

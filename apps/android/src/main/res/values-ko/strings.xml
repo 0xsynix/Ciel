@@ -1575,4 +1575,6 @@
     <string name="onboarding_hide_ai_subtitle">AI로 만든 곡을 피드에서 빼기</string>
     <string name="tinted_popups">색조 팝업</string>
     <string name="tinted_popups_summary">메뉴, 시트, 대화상자에 리퀴드 글래스 대신 반투명 색조 패널 사용</string>
+    <string name="hide_long_songs">5분 넘는 곡 건너뛰기</string>
+    <string name="hide_long_songs_subtitle">긴 곡을 홈, 검색, 믹스, 라디오, 자동 재생에서 뺍니다. 마이클 잭슨, 퀸 같은 전설은 남습니다.</string>
 </resources>
